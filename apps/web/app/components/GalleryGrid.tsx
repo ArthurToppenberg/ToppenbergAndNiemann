@@ -35,7 +35,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
 
   return (
     <>
-      <ul className="columns-2 gap-4 sm:columns-3 [&>li]:mb-4">
+      <ul className="columns-2 gap-4 sm:columns-3 lg:columns-4 [&>li]:mb-4">
         {items.map((item, index) => (
           <li key={item.slug} className="break-inside-avoid">
             <button

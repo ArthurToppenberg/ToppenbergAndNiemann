@@ -1,21 +1,34 @@
 import type { Metadata } from "next";
 import { GalleryGrid } from "../components/GalleryGrid";
+import { LoopVideo } from "../components/LoopVideo";
 import { gallery } from "../lib/gallery";
+
+const clips = ["dj-crowd", "blue-floor", "truss-green", "truss-blue", "subwoofers"];
 
 export const metadata: Metadata = {
   title: "Gallery",
-  description: "Photos from weddings, club nights, and events played by Toppenberg & Niemann.",
+  description: "Photos and video from events by Toppenberg & Niemann.",
 };
 
 export default function GalleryPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl px-6 py-16 sm:py-20">
+    <main className="mx-auto w-full max-w-6xl px-6 py-16 sm:py-20">
       <div className="flex flex-col gap-1 pb-10">
         <h1 className="text-3xl font-semibold tracking-tight">Gallery</h1>
         <p className="text-sm text-muted-foreground">
           A look at recent nights — click a photo to enlarge it.
         </p>
       </div>
+      <ul className="mb-10 flex snap-x gap-4 overflow-x-auto pb-2">
+        {clips.map((name) => (
+          <li
+            key={name}
+            className="relative aspect-[9/16] w-44 shrink-0 snap-start overflow-hidden rounded-xl border bg-muted sm:w-52"
+          >
+            <LoopVideo name={name} className="absolute inset-0 size-full object-cover" />
+          </li>
+        ))}
+      </ul>
       <GalleryGrid items={gallery} />
     </main>
   );

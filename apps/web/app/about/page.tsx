@@ -3,7 +3,7 @@ import Image from "next/image";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "The DJ duo behind Toppenberg & Niemann.",
+  description: "The event crew behind Toppenberg & Niemann.",
 };
 
 const founders = [
@@ -21,7 +21,7 @@ const founders = [
 
 export default function AboutPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl px-6 py-16 sm:py-20">
+    <main className="mx-auto w-full max-w-6xl px-6 py-16 sm:py-20">
       <div className="flex flex-col gap-1 pb-10">
         <h1 className="text-3xl font-semibold tracking-tight">About us</h1>
         <p className="max-w-xl text-sm text-muted-foreground">

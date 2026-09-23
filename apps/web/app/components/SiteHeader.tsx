@@ -7,7 +7,7 @@ import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 
 const NAV_LINKS = [
-  { href: "/catalog", label: "Catalog" },
+  { href: "/catalog", label: "What we bring" },
   { href: "/gallery", label: "Gallery" },
   { href: "/about", label: "About" },
 ] as const;
@@ -22,7 +22,7 @@ export function SiteHeader() {
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.35, ease: "easeOut" }}
     >
-      <nav className="mx-auto flex max-w-3xl items-center justify-between px-6 py-4">
+      <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         <Link
           href="/"
           aria-label="Toppenberg & Niemann"

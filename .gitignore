@@ -26,3 +26,7 @@ next-env.d.ts
 # misc
 .DS_Store
 *.pem
+
+# raw source media (large; web-ready assets live in apps/web/public)
+/media/
+apps/web/media/

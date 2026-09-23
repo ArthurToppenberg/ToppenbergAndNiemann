@@ -3,40 +3,45 @@ export type CatalogItem = {
   title: string;
   description: string;
   image: string;
-  priceFrom: string;
+  video?: string;
+  points: string[];
 };
 
 export const catalog: CatalogItem[] = [
   {
-    slug: "weddings",
-    title: "Weddings",
+    slug: "truss-lighting",
+    title: "Truss & lighting",
     description:
-      "Ceremony, dinner, and dance floor sets tailored to your guest list and timeline.",
-    image: "/placeholders/catalog-weddings.svg",
-    priceFrom: "From 8,000 DKK",
+      "Truss rigs, LED bars, moving heads and strobes that turn a tent, hall or field into a stage.",
+    image: "/images/rig/rig-4685.jpg",
+    video: "truss-red",
+    points: ["Ground-supported truss", "LED bars & moving heads", "Programmed light shows"],
   },
   {
-    slug: "club-nights",
-    title: "Club Nights",
+    slug: "sound",
+    title: "Speakers & subwoofers",
     description:
-      "High-energy open-format sets for clubs and late-night venues.",
-    image: "/placeholders/catalog-club.svg",
-    priceFrom: "From 4,500 DKK",
+      "Full-range PA and subwoofers — many of them built in-house — with the punch to fill a big tent.",
+    image: "/images/build/build-4673.jpg",
+    video: "subwoofers",
+    points: ["Custom-built subs", "Tops sized to the room", "Monitors for the booth"],
   },
   {
-    slug: "corporate-events",
-    title: "Corporate Events",
+    slug: "dj",
+    title: "DJ & music",
     description:
-      "Background-to-dancefloor sets for conferences, launches, and company parties.",
-    image: "/placeholders/catalog-corporate.svg",
-    priceFrom: "From 6,000 DKK",
+      "Open-format sets that read the room, from warm-up to the last song, on proper club gear.",
+    image: "/images/promo/dj-crew.jpg",
+    video: "dj-crowd",
+    points: ["Open-format sets", "Club-standard decks & mixer", "Mic and MC on request"],
   },
   {
-    slug: "private-parties",
-    title: "Private Parties",
+    slug: "full-production",
+    title: "Full event production",
     description:
-      "Birthdays, anniversaries, and house parties, scaled to any size venue.",
-    image: "/placeholders/catalog-private.svg",
-    priceFrom: "From 3,500 DKK",
+      "We build, run and strike it all — rig, sound, lights and music — so you only worry about the guest list.",
+    image: "/images/tent/tent-purple.jpg",
+    video: "blue-floor",
+    points: ["Site visit & rig plan", "Build & soundcheck", "Crew on the night"],
   },
 ];

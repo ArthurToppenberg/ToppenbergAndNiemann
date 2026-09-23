@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     default: "Toppenberg & Niemann",
     template: "%s — Toppenberg & Niemann",
   },
-  description: "DJ duo for weddings, clubs, and private events.",
+  description: "Truss lighting, sound systems and DJs for events, parties and festivals.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -29,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+        <ThemeProvider attribute="class" defaultTheme="dark">
           <div className="flex min-h-screen flex-col bg-background text-foreground">
             <SiteHeader />
             <div className="flex min-h-0 flex-1 flex-col">{children}</div>
