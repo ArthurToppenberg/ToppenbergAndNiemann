@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 
 const NAV_LINKS = [
@@ -23,9 +24,10 @@ export function SiteHeader() {
       <nav className="mx-auto flex max-w-3xl items-center justify-between px-6 py-4">
         <Link
           href="/"
-          className="text-sm font-semibold tracking-tight transition-colors hover:opacity-80"
+          aria-label="Toppenberg & Niemann"
+          className="transition-opacity hover:opacity-80"
         >
-          Toppenberg &amp; Niemann
+          <Logo />
         </Link>
         <div className="flex items-center gap-4">
           {NAV_LINKS.map((link) => {

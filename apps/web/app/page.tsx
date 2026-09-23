@@ -1,3 +1,4 @@
+import { Logo } from "./components/Logo";
 import { buttonVariants } from "@app/ui/components/button";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
@@ -35,10 +36,10 @@ export default function Home() {
         variants={staggerContainer}
       >
         <MotionH1
-          className="text-4xl font-semibold tracking-tight sm:text-5xl"
+          className="flex"
           variants={fadeInUp}
         >
-          Toppenberg &amp; Niemann
+          <Logo size="lg" />
         </MotionH1>
         <MotionP
           className="max-w-xl text-lg leading-relaxed text-muted-foreground"
