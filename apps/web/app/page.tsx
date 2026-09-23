@@ -1,4 +1,3 @@
-import { Logo } from "./components/Logo";
 import { buttonVariants } from "@app/ui/components/button";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
@@ -36,17 +35,17 @@ export default function Home() {
         variants={staggerContainer}
       >
         <MotionH1
-          className="flex"
+          className="max-w-2xl text-3xl font-semibold leading-tight tracking-tight sm:text-5xl"
           variants={fadeInUp}
         >
-          <Logo size="lg" />
+          <span className="sr-only">Toppenberg &amp; Niemann — </span>
+          A DJ duo for weddings, club nights, and private events.
         </MotionH1>
         <MotionP
           className="max-w-xl text-lg leading-relaxed text-muted-foreground"
           variants={fadeInUp}
         >
-          A DJ duo for weddings, club nights, and private events — book us for
-          a set built around your crowd.
+          Book us for a set built around your crowd.
         </MotionP>
         <MotionDiv className="flex items-center gap-3 pt-2" variants={fadeInUp}>
           <Link href="/catalog" className={buttonVariants({ variant: "default" })}>
