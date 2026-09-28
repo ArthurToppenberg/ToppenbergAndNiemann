@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ContactCTA } from "./components/ContactCTA";
 import { CatalogCard } from "./components/CatalogCard";
+import { HeroVideo } from "./components/HeroVideo";
 import { MotionDiv, MotionH1, MotionP, MotionSection } from "./components/motion";
 import { catalog } from "./lib/catalog";
 
@@ -27,14 +28,9 @@ export default function Home() {
   return (
     <main className="w-full">
       <section className="relative isolate flex min-h-[80vh] items-end overflow-hidden">
-        <Image
-          src={placeholder}
-          alt=""
-          fill
-          priority
-          unoptimized
-          className="-z-20 object-cover"
-          sizes="100vw"
+        <HeroVideo
+          src="/pitbull%202026/att.S_N-slklcPxxuVgG04fH1RGhae2HeDBotHrGDilaOPc.mp4"
+          className="absolute inset-0 -z-20 size-full object-cover"
         />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black via-black/60 to-black/20" />
         <MotionSection
@@ -43,25 +39,18 @@ export default function Home() {
           animate="visible"
           variants={stagger}
         >
-          <MotionP
-            className={`text-xs font-bold uppercase tracking-[0.3em] ${accent}`}
-            variants={fadeInUp}
-          >
-            Event · DJ · Party
-          </MotionP>
           <MotionH1
             className="max-w-4xl text-5xl font-black uppercase leading-[0.95] tracking-tight sm:text-7xl"
             variants={fadeInUp}
           >
             <span className="sr-only">Toppenberg &amp; Niemann — </span>
-            Truss lights. <span className={accent}>Big sound.</span> Your party.
+            We bring the festival experience to you
           </MotionH1>
           <MotionP
             className="max-w-xl text-lg leading-relaxed text-white/80"
             variants={fadeInUp}
           >
-            We bring the rig, the speakers and the music — and build it into a
-            night people talk about.
+            Upgrade your next event / party to the next level. We handle the Speakers, Lights, and DJ.
           </MotionP>
           <MotionDiv className="flex flex-wrap items-center gap-3 pt-2" variants={fadeInUp}>
             <Link href="/catalog" className={buttonVariants({ variant: "default" })}>
