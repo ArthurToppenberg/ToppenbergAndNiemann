@@ -9,17 +9,16 @@ export type GalleryItem = {
   category: GalleryCategory;
 };
 
-const landscape = { width: 1600, height: 1066 };
-const portrait = { width: 1200, height: 1600 };
+const placeholder = { width: 1200, height: 1200 };
 
 const party = Array.from({ length: 23 }, (_, i): GalleryItem => {
   const n = String(i + 1).padStart(2, "0");
   return {
     slug: `party-${n}`,
     title: "Kampsax Sommerfest — the crowd",
-    image: `/images/party/party-${n}.jpg`,
+    image: "/placeholder.svg",
     category: "party",
-    ...landscape,
+    ...placeholder,
   };
 });
 
@@ -31,9 +30,9 @@ const shots = (
   files.map((file) => ({
     slug: file,
     title,
-    image: `/images/${category}/${file}.jpg`,
+    image: "/placeholder.svg",
     category,
-    ...portrait,
+    ...placeholder,
   }));
 
 export const gallery: GalleryItem[] = [

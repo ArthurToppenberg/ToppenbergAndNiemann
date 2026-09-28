@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ContactCTA } from "./components/ContactCTA";
 import { CatalogCard } from "./components/CatalogCard";
-import { LoopVideo } from "./components/LoopVideo";
 import { MotionDiv, MotionH1, MotionP, MotionSection } from "./components/motion";
 import { catalog } from "./lib/catalog";
 
@@ -20,6 +19,7 @@ const stagger = {
 
 const reels = ["truss-red", "truss-green", "truss-blue", "crowd", "speaker-tent"];
 const strip = ["party-03", "party-06", "party-10", "party-14", "party-17", "party-21"];
+const placeholder = "/placeholder.svg";
 
 const accent = "text-[#f5c242]";
 
@@ -28,7 +28,7 @@ export default function Home() {
     <main className="w-full">
       <section className="relative isolate flex min-h-[80vh] items-end overflow-hidden">
         <Image
-          src="/images/promo/sommerfest-crowd.jpg"
+          src={placeholder}
           alt=""
           fill
           priority
@@ -106,7 +106,15 @@ export default function Home() {
                 key={name}
                 className="relative aspect-[9/16] w-52 shrink-0 snap-start overflow-hidden rounded-2xl border border-white/10 sm:w-60"
               >
-                <LoopVideo name={name} className="absolute inset-0 size-full object-cover" />
+                <Image
+                  src={placeholder}
+                  alt=""
+                  fill
+                  unoptimized
+                  loading="lazy"
+                  className="object-cover"
+                  sizes="15rem"
+                />
               </li>
             ))}
           </ul>
@@ -134,8 +142,8 @@ export default function Home() {
         </div>
         <div className="relative mx-auto aspect-[990/1400] w-full max-w-sm overflow-hidden rounded-2xl border">
           <Image
-            src="/images/promo/poster.jpg"
-            alt="Kampsax Sommerfest poster"
+            src={placeholder}
+            alt=""
             fill
             unoptimized
             className="object-cover"
@@ -149,8 +157,8 @@ export default function Home() {
           {strip.map((id) => (
             <li key={id} className="relative aspect-square overflow-hidden rounded-lg">
               <Image
-                src={`/images/party/${id}.jpg`}
-                alt="Guests at Kampsax Sommerfest"
+                src={placeholder}
+                alt=""
                 fill
                 unoptimized
                 loading="lazy"

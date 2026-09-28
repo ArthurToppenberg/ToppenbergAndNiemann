@@ -9,12 +9,12 @@ export const metadata: Metadata = {
 const founders = [
   {
     name: "Toppenberg",
-    image: "/placeholders/founder-toppenberg.svg",
+    image: "/placeholder.svg",
     bio: "Bio placeholder — background, specialties, and go-to genres go here.",
   },
   {
     name: "Niemann",
-    image: "/placeholders/founder-niemann.svg",
+    image: "/placeholder.svg",
     bio: "Bio placeholder — background, specialties, and go-to genres go here.",
   },
 ];

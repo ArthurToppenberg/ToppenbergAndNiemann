@@ -3,7 +3,6 @@ export type CatalogItem = {
   title: string;
   description: string;
   image: string;
-  video?: string;
   points: string[];
 };
 
@@ -13,8 +12,7 @@ export const catalog: CatalogItem[] = [
     title: "Truss & lighting",
     description:
       "Truss rigs, LED bars, moving heads and strobes that turn a tent, hall or field into a stage.",
-    image: "/images/rig/rig-4685.jpg",
-    video: "truss-red",
+    image: "/placeholder.svg",
     points: ["Ground-supported truss", "LED bars & moving heads", "Programmed light shows"],
   },
   {
@@ -22,8 +20,7 @@ export const catalog: CatalogItem[] = [
     title: "Speakers & subwoofers",
     description:
       "Full-range PA and subwoofers — many of them built in-house — with the punch to fill a big tent.",
-    image: "/images/build/build-4673.jpg",
-    video: "subwoofers",
+    image: "/placeholder.svg",
     points: ["Custom-built subs", "Tops sized to the room", "Monitors for the booth"],
   },
   {
@@ -31,8 +28,7 @@ export const catalog: CatalogItem[] = [
     title: "DJ & music",
     description:
       "Open-format sets that read the room, from warm-up to the last song, on proper club gear.",
-    image: "/images/promo/dj-crew.jpg",
-    video: "dj-crowd",
+    image: "/placeholder.svg",
     points: ["Open-format sets", "Club-standard decks & mixer", "Mic and MC on request"],
   },
   {
@@ -40,8 +36,7 @@ export const catalog: CatalogItem[] = [
     title: "Full event production",
     description:
       "We build, run and strike it all — rig, sound, lights and music — so you only worry about the guest list.",
-    image: "/images/tent/tent-purple.jpg",
-    video: "blue-floor",
+    image: "/placeholder.svg",
     points: ["Site visit & rig plan", "Build & soundcheck", "Crew on the night"],
   },
 ];

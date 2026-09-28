@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { GalleryGrid } from "../components/GalleryGrid";
-import { LoopVideo } from "../components/LoopVideo";
 import { gallery } from "../lib/gallery";
 
 const clips = ["dj-crowd", "blue-floor", "truss-green", "truss-blue", "subwoofers"];
@@ -25,7 +25,15 @@ export default function GalleryPage() {
             key={name}
             className="relative aspect-[9/16] w-44 shrink-0 snap-start overflow-hidden rounded-xl border bg-muted sm:w-52"
           >
-            <LoopVideo name={name} className="absolute inset-0 size-full object-cover" />
+            <Image
+              src="/placeholder.svg"
+              alt=""
+              fill
+              unoptimized
+              loading="lazy"
+              className="object-cover"
+              sizes="13rem"
+            />
           </li>
         ))}
       </ul>
