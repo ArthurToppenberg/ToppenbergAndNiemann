@@ -1,6 +1,5 @@
 import { buttonVariants } from "@app/ui/components/button";
 import { ArrowRight } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { ContactCTA } from "./components/ContactCTA";
 import { CatalogCard } from "./components/CatalogCard";
@@ -17,12 +16,6 @@ const stagger = {
   hidden: { opacity: 0 },
   visible: { opacity: 1, transition: { staggerChildren: 0.08, delayChildren: 0.05 } },
 };
-
-const reels = ["truss-red", "truss-green", "truss-blue", "crowd", "speaker-tent"];
-const strip = ["party-03", "party-06", "party-10", "party-14", "party-17", "party-21"];
-const placeholder = "/placeholder.svg";
-
-const accent = "text-[#f5c242]";
 
 export default function Home() {
   return (
@@ -81,92 +74,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="border-y bg-black py-16 text-white sm:py-24">
-        <div className="mx-auto w-full max-w-6xl px-6">
-          <div className="flex flex-col gap-1 pb-8">
-            <h2 className="text-3xl font-black uppercase tracking-tight">
-              <span className={accent}>Live</span> from the rig
-            </h2>
-            <p className="text-sm text-white/60">Clips from our own builds and nights.</p>
-          </div>
-          <ul className="flex snap-x gap-4 overflow-x-auto pb-4 [scrollbar-width:thin]">
-            {reels.map((name) => (
-              <li
-                key={name}
-                className="relative aspect-[9/16] w-52 shrink-0 snap-start overflow-hidden rounded-2xl border border-white/10 sm:w-60"
-              >
-                <Image
-                  src={placeholder}
-                  alt=""
-                  fill
-                  unoptimized
-                  loading="lazy"
-                  className="object-cover"
-                  sizes="15rem"
-                />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="mx-auto grid w-full max-w-6xl items-center gap-10 px-6 py-16 sm:py-24 md:grid-cols-2">
-        <div className="flex flex-col gap-4">
-          <p className={`text-xs font-bold uppercase tracking-[0.3em] ${accent}`}>Case</p>
-          <h2 className="text-4xl font-black uppercase leading-none tracking-tight">
-            Kampsax Sommerfest
-          </h2>
-          <p className="text-muted-foreground">
-            A tent, a bare floor and a few days: we built the truss, hung the
-            lights, flew the speakers and ran the decks for the whole party.
-            Two nights of build turned into a packed dance floor.
-          </p>
-          <Link
-            href="/gallery"
-            className="inline-flex items-center gap-1.5 text-sm font-medium hover:underline"
-          >
-            See more from the build and the night
-            <ArrowRight className="size-4" />
-          </Link>
-        </div>
-        <div className="relative mx-auto aspect-[990/1400] w-full max-w-sm overflow-hidden rounded-2xl border">
-          <Image
-            src={placeholder}
-            alt=""
-            fill
-            unoptimized
-            className="object-cover"
-            sizes="(min-width: 768px) 24rem, 90vw"
-          />
-        </div>
-      </section>
-
-      <section className="mx-auto w-full max-w-6xl px-6 pb-16 sm:pb-24">
-        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-          {strip.map((id) => (
-            <li key={id} className="relative aspect-square overflow-hidden rounded-lg">
-              <Image
-                src={placeholder}
-                alt=""
-                fill
-                unoptimized
-                loading="lazy"
-                className="object-cover"
-                sizes="(min-width: 1024px) 16vw, 33vw"
-              />
-            </li>
-          ))}
-        </ul>
-        <div className="pt-6">
-          <Link
-            href="/gallery"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            Full gallery
-            <ArrowRight className="size-4" />
-          </Link>
-        </div>
-      </section>
       <ContactCTA />
     </main>
   );
