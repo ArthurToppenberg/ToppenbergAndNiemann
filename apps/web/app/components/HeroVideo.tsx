@@ -9,9 +9,6 @@ export function HeroVideo({ src, className }: { src: string; className?: string 
       loop
       playsInline
       className={className}
-      ref={(el) => {
-        if (el) el.playbackRate = 0.6;
-      }}
     />
   );
 }
