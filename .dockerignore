@@ -11,3 +11,12 @@
 !.env.example
 media
 apps/web/media
+
+# Ship only the public/ media the site actually references. Everything else in
+# public/ stays in git but is kept out of the build context and the image.
+# When a page starts using a new file, add a `!` line for it here.
+apps/web/public/**
+!apps/web/public/placeholder.svg
+!apps/web/public/kampsax sommerfest 2026/
+apps/web/public/kampsax sommerfest 2026/**
+!apps/web/public/kampsax sommerfest 2026/aftermovie.mp4
