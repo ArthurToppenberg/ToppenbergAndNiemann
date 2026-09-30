@@ -22,7 +22,7 @@ export default function Home() {
     <main className="w-full">
       <section className="relative isolate flex min-h-[80vh] items-end overflow-hidden">
         <HeroVideo
-          src="/pitbull%202026/att.S_N-slklcPxxuVgG04fH1RGhae2HeDBotHrGDilaOPc.mp4"
+          src="/kampsax%20sommerfest%202026/aftermovie.mp4"
           className="absolute inset-0 -z-20 size-full object-cover"
         />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black via-black/60 to-black/20" />
