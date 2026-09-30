@@ -26,13 +26,23 @@ export function CatalogCard({
           {item.title}
         </h3>
         <p className="leading-relaxed text-muted-foreground">{item.description}</p>
-        <ul className="mt-auto flex flex-wrap gap-x-4 gap-y-1 border-t pt-4">
-          {item.points.map((p) => (
-            <li key={p} className="eyebrow text-foreground/80">
-              {p}
-            </li>
-          ))}
-        </ul>
+        {item.points && (
+          <ul className="text-muted-foreground list-disc pl-5 marker:text-signal">
+            {item.points.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        )}
+        {item.link && (
+          <a
+            href={item.link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-fit text-signal underline underline-offset-4"
+          >
+            {item.link.label}
+          </a>
+        )}
       </div>
     </article>
   );

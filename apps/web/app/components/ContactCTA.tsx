@@ -6,14 +6,12 @@ export function ContactCTA() {
   return (
     <section id="contact" className="scroll-mt-16 bg-signal text-ink">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-5 py-16 sm:px-8 sm:py-24">
-        <p className="eyebrow">Get a quote</p>
         <h2 className="text-balance max-w-3xl font-display text-6xl font-black uppercase leading-[0.9] sm:text-8xl">
-          Tell us about the event
+          Get a quote
         </h2>
         <p className="max-w-xl text-lg leading-relaxed">
-          Send the date, the venue and roughly how many guests. We plan the rig
-          for that space and come back with one quote for stage, lighting,
-          sound and music.
+          Send us the date, the venue and the guest count. You get a price for
+          truss, lighting, speakers and DJ.
         </p>
         <div className="flex flex-wrap gap-3">
           <Link

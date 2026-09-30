@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { ContactCTA } from "../components/ContactCTA";
-import { Steps } from "../components/Steps";
 import { catalog } from "../lib/catalog";
 
 export const metadata: Metadata = {
@@ -15,14 +14,9 @@ export default function CatalogPage() {
     <main className="w-full">
       <div className="mx-auto w-full max-w-6xl px-5 pb-20 pt-16 sm:px-8 sm:pb-28 sm:pt-24">
         <div className="flex flex-col gap-5 pb-14">
-          <p className="eyebrow text-muted-foreground">Included in every quote</p>
           <h1 className="font-display text-6xl font-black uppercase leading-[0.9] sm:text-8xl">
             What we bring
           </h1>
-          <p className="max-w-xl text-lg leading-relaxed text-muted-foreground">
-            Every setup is planned for your venue after a site visit. Get in
-            touch and we build the rig with you.
-          </p>
         </div>
 
         <div className="flex flex-col border-t">
@@ -51,25 +45,27 @@ export default function CatalogPage() {
                   {item.title}
                 </h2>
                 <p className="max-w-md text-lg leading-relaxed">{item.description}</p>
-                <ul className="flex flex-col gap-2 border-t pt-4">
-                  {item.points.map((p) => (
-                    <li key={p} className="eyebrow text-foreground/80">
-                      {p}
-                    </li>
-                  ))}
-                </ul>
+        {item.points && (
+          <ul className="text-lg list-disc pl-5 marker:text-signal">
+            {item.points.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        )}
+        {item.link && (
+          <a
+            href={item.link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-fit text-lg text-signal underline underline-offset-4"
+          >
+            {item.link.label}
+          </a>
+        )}
               </div>
             </article>
           ))}
         </div>
-
-        <div className="flex flex-col gap-3 pb-10 pt-20">
-          <p className="eyebrow text-muted-foreground">How an event works</p>
-          <h2 className="font-display text-5xl font-extrabold uppercase leading-none sm:text-6xl">
-            From site visit to strike
-          </h2>
-        </div>
-        <Steps />
       </div>
       <ContactCTA />
     </main>
