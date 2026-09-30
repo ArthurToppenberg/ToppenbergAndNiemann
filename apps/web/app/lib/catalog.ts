@@ -8,35 +8,71 @@ export type CatalogItem = {
 
 export const catalog: CatalogItem[] = [
   {
-    slug: "truss-lighting",
-    title: "Truss & lighting",
+    slug: "stage",
+    title: "Stage",
     description:
-      "Truss rigs, LED bars, moving heads and strobes that turn a tent, hall or field into a stage.",
+      "Ground-supported truss rigs that turn a tent, hall or field into a stage.",
     image: "/placeholder.svg",
-    points: ["Ground-supported truss", "LED bars & moving heads", "Programmed light shows"],
+    points: ["Ground-supported truss", "Tent, hall or field", "Planned on a site visit"],
+  },
+  {
+    slug: "lighting",
+    title: "Lighting",
+    description:
+      "LED bars, moving heads and strobes, with programmed light shows.",
+    image: "/placeholder.svg",
+    points: ["LED bars", "Moving heads", "Strobes", "Programmed light shows"],
   },
   {
     slug: "sound",
-    title: "Speakers & subwoofers",
+    title: "Sound",
     description:
-      "Full-range PA and subwoofers — many of them built in-house — with the punch to fill a big tent.",
+      "Full-range PA and subwoofers, many of them built in-house, with tops sized to the room and monitors for the booth.",
     image: "/placeholder.svg",
-    points: ["Custom-built subs", "Tops sized to the room", "Monitors for the booth"],
+    points: ["Full-range PA", "In-house subwoofers", "Tops sized to the room", "Booth monitors"],
   },
   {
-    slug: "dj",
-    title: "DJ & music",
+    slug: "music",
+    title: "Music",
     description:
-      "Open-format sets that read the room, from warm-up to the last song, on proper club gear.",
+      "Open-format DJ sets that read the room, from warm-up to the last song, on club-standard decks and a mixer.",
     image: "/placeholder.svg",
-    points: ["Open-format sets", "Club-standard decks & mixer", "Mic and MC on request"],
-  },
-  {
-    slug: "full-production",
-    title: "Full event production",
-    description:
-      "We build, run and strike it all — rig, sound, lights and music — so you only worry about the guest list.",
-    image: "/placeholder.svg",
-    points: ["Site visit & rig plan", "Build & soundcheck", "Crew on the night"],
+    points: ["Open-format sets", "Warm-up to last song", "Club-standard decks", "Mic and MC on request"],
   },
 ];
+
+export const commitments = [
+  {
+    title: "One quote",
+    body: "Stage, lighting, sound and music are priced together. No separate suppliers to compare.",
+  },
+  {
+    title: "One team",
+    body: "The same people do the site visit, the build, the soundcheck, the show and the strike.",
+  },
+  {
+    title: "One contact",
+    body: "One person answers for all of it, so nothing falls between suppliers.",
+  },
+];
+
+export const steps = [
+  {
+    title: "Site visit and rig plan",
+    body: "We look at the venue and plan the stage, lighting and sound for that space.",
+  },
+  {
+    title: "Build and soundcheck",
+    body: "We set up the rig and check everything before the doors open.",
+  },
+  {
+    title: "Crew on the night",
+    body: "We run the show: lights, sound and music.",
+  },
+  {
+    title: "Strike",
+    body: "We take it all down, so you only worry about the guest list.",
+  },
+];
+
+export const events = ["Kampsax BBQ 2026", "Pitbull 2026", "Sensommer 2026"];
