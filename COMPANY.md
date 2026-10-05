@@ -8,12 +8,12 @@ You don't hire a rig company, a sound company and a DJ separately, and you don't
 
 Everything is included in a single quote:
 
-| Part | What you get |
-| --- | --- |
-| **Stage** | Ground-supported truss rigs that turn a tent, hall or field into a stage. |
-| **Lighting** | LED bars, moving heads and strobes, with programmed light shows. |
-| **Sound** | Full-range PA and subwoofers, many of them built in-house, with tops sized to the room and monitors for the booth. |
-| **Music** | Open-format DJ sets that read the room, from warm-up to the last song, on club-standard decks and a mixer. A mic and MC are available on request. |
+| Part         | What you get                                                                                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Stage**    | Ground-supported truss rigs that turn a tent, hall or field into a stage.                                                                         |
+| **Lighting** | LED bars, moving heads and strobes, with programmed light shows.                                                                                  |
+| **Sound**    | Full-range PA and subwoofers, many of them built in-house, with tops sized to the room and monitors for the booth.                                |
+| **Music**    | Open-format DJ sets that read the room, from warm-up to the last song, on club-standard decks and a mixer. A mic and MC are available on request. |
 
 ## One price, one point of contact
 
@@ -27,10 +27,6 @@ Everything is included in a single quote:
 2. **Build and soundcheck.** We set up the rig and check everything before the doors open.
 3. **Crew on the night.** We run the show: lights, sound and music.
 4. **Strike.** We take it all down, so you only worry about the guest list.
-
-## Where we work
-
-Tents, halls and open fields. We've produced events such as Kampsax BBQ 2026, Pitbull 2026 and Sensommer 2026. Photos and video of our rigs and events are on the website.
 
 ## Get in touch
 

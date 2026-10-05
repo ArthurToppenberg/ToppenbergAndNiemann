@@ -40,4 +40,4 @@ export const catalog: CatalogItem[] = [
   },
 ];
 
-export const events = ["Kampsax BBQ 2026", "Pitbull 2026", "Sensommer 2026"];
+export const events = ["Kampsax Summer Party 2026", "Pitbull 2026", "Sensommer 2026", "DTU Internatinal Party 2026"];
