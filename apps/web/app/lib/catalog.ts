@@ -13,7 +13,7 @@ export const catalog: CatalogItem[] = [
     title: "DJ",
     description:
       "International DJ who adapts the set to any setting.",
-    image: "/kampsax%20sommerfest%202026/toppenbergDJ.jpg",
+    image: "/events/kampsax-sommerfest-2026/photos/toppenbergDJ.jpg",
     link: { href: "https://www.instagram.com/toppenbergdj/", label: "Instagram" },
   },
   {
@@ -21,7 +21,7 @@ export const catalog: CatalogItem[] = [
     title: "Lighting",
     description:
       "Light technician who DJs the lights live, all night.",
-    image: "/kampsax%20sommerfest%202026/lights.png",
+    image: "/events/kampsax-sommerfest-2026/photos/lights.png",
     points: ["Moving heads", "Light bars", "Strobes", "Smoke machine"],
   },
   {

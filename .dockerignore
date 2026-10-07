@@ -17,8 +17,14 @@ apps/web/media
 # When a page starts using a new file, add a `!` line for it here.
 apps/web/public/**
 !apps/web/public/placeholder.svg
-!apps/web/public/kampsax sommerfest 2026/
-apps/web/public/kampsax sommerfest 2026/**
-!apps/web/public/kampsax sommerfest 2026/aftermovie.mp4
-!apps/web/public/kampsax sommerfest 2026/toppenbergDJ.jpg
-!apps/web/public/kampsax sommerfest 2026/lights.png
+!apps/web/public/events/
+apps/web/public/events/**
+!apps/web/public/events/kampsax-sommerfest-2026/
+apps/web/public/events/kampsax-sommerfest-2026/**
+!apps/web/public/events/kampsax-sommerfest-2026/photos/
+apps/web/public/events/kampsax-sommerfest-2026/photos/**
+!apps/web/public/events/kampsax-sommerfest-2026/photos/toppenbergDJ.jpg
+!apps/web/public/events/kampsax-sommerfest-2026/photos/lights.png
+!apps/web/public/events/kampsax-sommerfest-2026/videos/
+apps/web/public/events/kampsax-sommerfest-2026/videos/**
+!apps/web/public/events/kampsax-sommerfest-2026/videos/aftermovie.mp4
