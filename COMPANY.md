@@ -27,9 +27,3 @@ Everything is included in a single quote:
 2. **Build and soundcheck.** We set up the rig and check everything before the doors open.
 3. **Crew on the night.** We run the show: lights, sound and music.
 4. **Strike.** We take it all down, so you only worry about the guest list.
-
-## Get in touch
-
-- **Phone:** [+45 60220639](tel:+4560220639)
-- **Email:** [arthur.toppenberg@gmail.com](mailto:arthur.toppenberg@gmail.com)
-- **Web:** [tn.arthurtoppenberg.dk](https://tn.arthurtoppenberg.dk)
