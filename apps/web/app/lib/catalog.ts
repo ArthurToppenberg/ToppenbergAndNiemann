@@ -21,7 +21,7 @@ export const catalog: CatalogItem[] = [
     title: "Lighting",
     description:
       "Light technician who DJs the lights live, all night.",
-    image: "/events/kampsax-sommerfest-2026/photos/lights.png",
+    image: "/gear/lights/shus-moving-heads.jpg",
     points: ["Moving heads", "Light bars", "Strobes", "Smoke machine"],
   },
   {
@@ -29,14 +29,14 @@ export const catalog: CatalogItem[] = [
     title: "Truss",
     description:
       "Ground-supported truss rigs that turn a tent, hall or field into a stage.",
-    image: "/placeholder.svg",
+    image: "/gear/truss-setup/large-virtural-stage.jpg",
   },
   {
     slug: "sound",
     title: "Speakers",
     description:
       "Full-range PA and subwoofers, many of them built in-house, with tops sized to the room and monitors for the booth.",
-    image: "/placeholder.svg",
+    image: "/gear/speaker-build/cubo18_subwoofer.jpg",
   },
 ];
 
