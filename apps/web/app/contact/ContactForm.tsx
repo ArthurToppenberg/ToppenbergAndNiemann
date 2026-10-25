@@ -64,11 +64,6 @@ export function ContactForm() {
           <Mail className="size-4" />
           Open email draft
         </button>
-        <p className="max-w-xl text-sm text-muted-foreground" aria-live="polite">
-          {opened
-            ? `Your email app should now show a draft addressed to ${contact.email}. Press send there. If nothing opened, write to us directly.`
-            : "This opens a draft in your email app. Nothing is sent until you press send."}
-        </p>
       </div>
     </form>
   );

@@ -42,7 +42,7 @@ export default function Home() {
               <ArrowRight className="size-4" />
             </Link>
             <Link
-              href="/catalog"
+              href="/what-we-bring"
               className="eyebrow inline-flex h-12 items-center border border-white/40 px-6 transition-colors hover:bg-white/10"
             >
               What we bring

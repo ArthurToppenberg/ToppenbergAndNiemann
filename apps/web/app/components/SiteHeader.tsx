@@ -8,8 +8,8 @@ import { useState } from "react";
 import { Logo } from "./Logo";
 
 const NAV_LINKS = [
-  { href: "/catalog", label: "What we bring" },
-  { href: "/gear", label: "Catalog" },
+  { href: "/what-we-bring", label: "What we bring" },
+  { href: "/catalog", label: "Catalog" },
   { href: "/events", label: "Events" },
 ] as const;
 

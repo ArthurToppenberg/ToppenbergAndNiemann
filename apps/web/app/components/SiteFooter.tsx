@@ -8,14 +8,11 @@ export function SiteFooter() {
       <div className="mx-auto flex max-w-6xl flex-col gap-10 px-5 py-12 sm:px-8 md:flex-row md:justify-between">
         <div className="flex max-w-xs flex-col gap-4">
           <Logo className="self-start" />
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            End-to-end events: stage, lighting, sound and music from one team.
-          </p>
         </div>
         <div className="flex flex-wrap gap-x-16 gap-y-8 text-sm">
           <div className="flex flex-col gap-2">
             <span className="eyebrow text-muted-foreground">Pages</span>
-            <Link href="/catalog" className="hover:text-signal">What we bring</Link>
+            <Link href="/what-we-bring" className="hover:text-signal">What we bring</Link>
             <Link href="/events" className="hover:text-signal">Events</Link>
             <Link href="/contact" className="hover:text-signal">Get a quote</Link>
           </div>

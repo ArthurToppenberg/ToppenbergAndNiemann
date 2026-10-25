@@ -13,19 +13,44 @@ export const metadata: Metadata = {
 // Events with more photos than this show a rotating 3x3 mosaic instead.
 const MOSAIC_THRESHOLD = 9;
 
+const slugify = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
 export default function EventsPage() {
   return (
     <main className="w-full">
       <div className="mx-auto w-full max-w-6xl px-5 pb-20 pt-16 sm:px-8 sm:pb-28 sm:pt-24">
-        <div className="flex flex-col gap-5 pb-14">
+        <div className="flex flex-col gap-5 pb-8">
           <h1 className="font-display text-6xl font-black uppercase leading-[0.9] sm:text-8xl">
             Events
           </h1>
         </div>
 
+        <nav aria-label="Events" className="pb-14">
+          <ul className="flex flex-col gap-2 font-display text-2xl font-bold uppercase">
+            {events.map(({ name }) => (
+              <li key={name}>
+                <a
+                  href={`#${slugify(name)}`}
+                  className="underline-offset-4 hover:text-signal hover:underline"
+                >
+                  {name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
         <div className="flex flex-col border-t">
           {events.map(({ name, photos, videos = [] }, eventIndex) => (
-            <section key={name} className="flex flex-col gap-6 border-b py-10">
+            <section
+              key={name}
+              id={slugify(name)}
+              className="flex scroll-mt-20 flex-col gap-6 border-b py-10"
+            >
               <h2 className="font-display text-5xl font-extrabold uppercase leading-none text-signal sm:text-6xl">
                 {name}
               </h2>
