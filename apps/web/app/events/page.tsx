@@ -18,14 +18,9 @@ export default function EventsPage() {
     <main className="w-full">
       <div className="mx-auto w-full max-w-6xl px-5 pb-20 pt-16 sm:px-8 sm:pb-28 sm:pt-24">
         <div className="flex flex-col gap-5 pb-14">
-          <p className="eyebrow text-muted-foreground">Tents, halls and open fields</p>
           <h1 className="font-display text-6xl font-black uppercase leading-[0.9] sm:text-8xl">
             Events
           </h1>
-          <p className="max-w-xl text-lg leading-relaxed text-muted-foreground">
-            A look at the rigs and the nights we have produced, from the build to
-            the last song.
-          </p>
         </div>
 
         <div className="flex flex-col border-t">

@@ -9,6 +9,7 @@ import { Logo } from "./Logo";
 
 const NAV_LINKS = [
   { href: "/catalog", label: "What we bring" },
+  { href: "/gear", label: "Catalog" },
   { href: "/events", label: "Events" },
 ] as const;
 
