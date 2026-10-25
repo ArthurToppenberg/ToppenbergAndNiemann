@@ -14,7 +14,7 @@ export const catalog: CatalogItem[] = [
     description:
       "International DJ who adapts the set to any setting.",
     image: "/events/kampsax-sommerfest-2026/photos/toppenbergDJ.jpg",
-    link: { href: "https://www.instagram.com/toppenbergdj/", label: "Instagram" },
+    link: { href: "https://www.instagram.com/djtutudk/", label: "Instagram" },
   },
   {
     slug: "lighting",
@@ -178,7 +178,7 @@ export const events: EventItem[] = [
   },
   {
     name: "Pitbull 2026",
-    photos: photos("pitbull-2026", ["dj-crowd-1.jpg"]),
+    photos: [],
     videos: videos("pitbull-2026", [
       "att.-ZYZ00dUOUKkord3Ugcw6H-u_I2oMdZPtaSxpYsq5bQ.mp4",
       "att.L3j8oGzrSyTCJOsK5RlufK7RVpHOhyUbp2EMS0KVvVc.mp4",

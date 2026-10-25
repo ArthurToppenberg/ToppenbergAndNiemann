@@ -28,7 +28,7 @@ export default function Home() {
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black via-black/55 to-transparent" />
 
         <MotionSection
-          className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-5 pb-20 pt-32 sm:px-8 sm:pb-28"
+          className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-5 pb-32 pt-32 sm:px-8 sm:pb-44"
           initial="hidden"
           animate="visible"
           variants={stagger}
