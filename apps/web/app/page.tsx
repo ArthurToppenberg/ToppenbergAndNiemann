@@ -33,17 +33,6 @@ export default function Home() {
           animate="visible"
           variants={stagger}
         >
-          <MotionH1
-            className="text-balance font-display text-[clamp(3.5rem,min(13vw,14svh),9rem)] font-black uppercase leading-[0.86]"
-            variants={fadeInUp}
-          >
-            <span className="sr-only">Toppenberg &amp; Niemann. </span>
-            The whole show.{" "}
-            <span className="text-signal">One team.</span>
-          </MotionH1>
-          <MotionP className="max-w-xl text-lg leading-relaxed text-white/85" variants={fadeInUp}>
-            Planning an event? Take a look below. Tell us what you need and we&rsquo;ll send you a quote.
-          </MotionP>
           <MotionDiv className="flex flex-wrap items-center gap-3" variants={fadeInUp}>
             <Link
               href="/contact"
@@ -64,9 +53,8 @@ export default function Home() {
 
       <section className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
         <div className="flex flex-col gap-3 pb-10">
-          <p className="eyebrow text-muted-foreground">One package, one price</p>
           <h2 className="font-display text-5xl font-extrabold uppercase leading-none sm:text-7xl">
-            Stage, lights, speakers and a DJ
+            Stage - lights - speakers
           </h2>
         </div>
         <div className="grid gap-5 md:grid-cols-2">

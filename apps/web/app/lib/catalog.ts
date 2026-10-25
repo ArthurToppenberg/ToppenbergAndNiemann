@@ -21,7 +21,7 @@ export const catalog: CatalogItem[] = [
     title: "Lighting",
     description:
       "Light technician who DJs the lights live, all night.",
-    image: "/gear/lights/shus-moving-heads.jpg",
+    image: "/gear/lights/kampsax-sommerfest.jpeg",
     points: ["Moving heads", "Light bars", "Strobes", "Smoke machine"],
   },
   {
