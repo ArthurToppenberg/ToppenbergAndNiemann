@@ -85,7 +85,7 @@ export const sections: GearSection[] = [
       item("lights", "led-flat-par-rgb.jpg", "LED flat par RGB", { quantity: 1 }),
       item("lights", "euro-light-long.jpg", "Euro light, long", { quantity: stocked("Euro light, long", 8), specs: [{ label: "Length", value: "1 m" }, { label: "Segments", value: "4" }] }),
       item("lights", "euro-light-short.jpg", "Euro light, short", { quantity: stocked("Euro light, short", 6), specs: [{ label: "Length", value: "50 cm" }, { label: "Segments", value: "1" }] }),
-      item("lights", "stariville.jpg", "Stairville", { specs: [{ label: "Length", value: "1 m" }, { label: "Segments", value: "8" }] }),
+      item("lights", "stariville.jpg", "Stairville", { quantity: 2, specs: [{ label: "Length", value: "1 m" }, { label: "Segments", value: "8" }] }),
     ],
   },
   {
