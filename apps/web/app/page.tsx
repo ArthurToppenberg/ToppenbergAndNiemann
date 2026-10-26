@@ -35,6 +35,11 @@ export default function Home() {
           animate="visible"
           variants={stagger}
         >
+          <MotionDiv variants={fadeInUp}>
+            <p className="font-display text-3xl font-extrabold uppercase leading-none sm:text-5xl">
+              Want to level up your next party?
+            </p>
+          </MotionDiv>
           <MotionDiv className="flex flex-wrap items-center gap-3" variants={fadeInUp}>
             <Link
               href="/contact"
