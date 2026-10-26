@@ -8,6 +8,10 @@ const item = (folder: string, file: string, name: string) => ({
 
 export const sections: GearSection[] = [
   {
+    title: "Configurations",
+    items: [{ name: "Coming soon", src: "/placeholder.svg" }],
+  },
+  {
     title: "Lights",
     items: [
       item("lights", "prolights-fury-400s-moving-head.jpg", "Prolights Fury 400S moving head"),

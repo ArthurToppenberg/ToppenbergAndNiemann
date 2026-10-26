@@ -49,6 +49,12 @@ export default function Home() {
             >
               What we bring
             </Link>
+            <Link
+              href="/events"
+              className="eyebrow inline-flex h-12 items-center border border-white/40 px-6 transition-colors hover:bg-white/10"
+            >
+              See previous events
+            </Link>
           </MotionDiv>
         </MotionSection>
       </section>
