@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import { ContactCTA } from "../components/ContactCTA";
+import { GearCard } from "../components/GearCard";
 import { sections } from "../lib/gear";
 
 export const metadata: Metadata = {
@@ -26,20 +25,8 @@ export default function CatalogPage() {
                 {section.title}
               </h2>
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {section.items.map(({ name, src }) => (
-                  <figure key={src} className="flex flex-col gap-3">
-                    <div className="relative aspect-[16/10] w-full overflow-hidden border bg-muted">
-                      <Image
-                        src={src}
-                        alt={name}
-                        fill
-                        unoptimized
-                        className="object-cover"
-                        sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                      />
-                    </div>
-                    <figcaption className="text-lg">{name}</figcaption>
-                  </figure>
+                {section.items.map((item) => (
+                  <GearCard key={item.name} item={item} />
                 ))}
               </div>
             </section>

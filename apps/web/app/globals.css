@@ -71,3 +71,24 @@ body {
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
+
+/* Lights in the U stage diagram: each addressable segment flickers on its own. */
+@keyframes segment-flicker {
+  0%, 100% { opacity: 1; }
+  12% { opacity: 0.15; }
+  24% { opacity: 0.9; }
+  41% { opacity: 0.25; }
+  58% { opacity: 1; }
+  73% { opacity: 0.35; }
+  86% { opacity: 1; }
+}
+
+.segment-flicker {
+  animation: segment-flicker 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segment-flicker {
+    animation: none;
+  }
+}
