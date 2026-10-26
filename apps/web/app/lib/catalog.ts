@@ -29,7 +29,7 @@ export const catalog: CatalogItem[] = [
     title: "Truss",
     description:
       "Ground-supported truss rigs that turn a tent, hall or field into a stage. We will make it work, no matter the space.",
-    image: "/gear/truss-setup/large-virtural-stage.jpg",
+    image: "/gear/truss/large-virtural-stage.jpg",
   },
   {
     slug: "sound",

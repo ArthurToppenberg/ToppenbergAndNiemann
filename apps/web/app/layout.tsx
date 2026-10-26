@@ -14,6 +14,8 @@ const bigShoulders = Big_Shoulders({
   variable: "--font-big-shoulders",
   subsets: ["latin"],
   weight: ["700", "800", "900"],
+  // next/font has no fallback metrics for Big Shoulders and warns on every build.
+  adjustFontFallback: false,
 });
 
 const plexMono = IBM_Plex_Mono({

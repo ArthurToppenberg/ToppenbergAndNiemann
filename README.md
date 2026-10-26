@@ -34,7 +34,7 @@ pnpm build
 apps/web/public/
   placeholder.svg
   events/<event-slug>/{photos,videos}/   # kampsax-sommerfest-2026, kampsax-bbq-2026, pitbull-2026, sensommer-2026
-  gear/{speaker-build,truss-setup}/      # build / setup photos and clips
+  gear/{speaker-build,truss}/      # build / setup photos and clips
 ```
 
 ## Media in Docker images (temporary solution)

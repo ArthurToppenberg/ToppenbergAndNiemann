@@ -8,10 +8,38 @@ export const metadata: Metadata = {
     "Every component in the Toppenberg & Niemann rig: lighting, truss and sound.",
 };
 
+const item = (folder: string, file: string, name: string) => ({
+  name,
+  src: `/catalog/${folder}/${file}`,
+});
+
 const sections = [
-  { title: "Configurations", items: ["Configuration 1", "Configuration 2", "Configuration 3"] },
-  { title: "Lights", items: ["Stage 1", "Stage 2", "Stage 3", "Stage 4", "Stage 5", "Stage 6"] },
-  { title: "Sound", items: ["Audio 1", "Audio 2", "Audio 3", "Audio 4", "Audio 5", "Audio 6"] },
+  {
+    title: "Lights",
+    items: [
+      item("lights", "prolights-fury-400s-moving-head.jpg", "Prolights Fury 400S moving head"),
+      item("lights", "led-flat-par-rgb.jpg", "LED flat par RGB"),
+      item("lights", "euro-light-long.jpg", "Euro light, long"),
+      item("lights", "euro-light-short.jpg", "Euro light, short"),
+      item("lights", "stariville.jpg", "Stairville"),
+    ],
+  },
+  {
+    title: "Truss",
+    items: [
+      item("truss", "truss-straight-section.jpg", "Straight section"),
+      item("truss", "truss-corner-2way-90deg.jpg", "2-way 90° corner"),
+      item("truss", "truss-junction-3way-t.jpg", "3-way T junction"),
+      item("truss", "truss-junction-4way-nixpro.jpg", "4-way junction (Nixpro)"),
+    ],
+  },
+  {
+    title: "Sound",
+    items: [
+      item("sound", "jbl-active-speaker.jpg", "JBL active speaker"),
+      item("sound", "subwoofer-cabinet.jpg", "Subwoofer cabinet"),
+    ],
+  },
 ];
 
 export default function CatalogPage() {
@@ -31,12 +59,12 @@ export default function CatalogPage() {
                 {section.title}
               </h2>
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {section.items.map((name) => (
-                  <figure key={name} className="flex flex-col gap-3">
+                {section.items.map(({ name, src }) => (
+                  <figure key={src} className="flex flex-col gap-3">
                     <div className="relative aspect-[16/10] w-full overflow-hidden border bg-muted">
                       <Image
-                        src="/placeholder.svg"
-                        alt={`Placeholder for ${name.toLowerCase()}`}
+                        src={src}
+                        alt={name}
                         fill
                         unoptimized
                         className="object-cover"

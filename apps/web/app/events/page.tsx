@@ -65,7 +65,7 @@ export default function EventsPage() {
                         src={src}
                         alt={`${name} photo ${n + 1}`}
                         fill
-                        loading={eventIndex === 0 ? "eager" : "lazy"}
+                        loading={eventIndex === 0 || src === "/placeholder.svg" ? "eager" : "lazy"}
                         unoptimized
                         className="object-cover"
                         sizes="(min-width: 640px) 33vw, 100vw"
