@@ -13,7 +13,7 @@ import {
   stairville,
   straight,
   tee,
-} from "./stage-model";
+} from "./stage-model.ts";
 
 // Gantry of two free-standing legs joined by a top beam, with LED bars hanging below it.
 // The beam runs corner, straight, T junction (stem pointing back), straight, corner.

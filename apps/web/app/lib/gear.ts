@@ -1,6 +1,6 @@
-import { PROFILE, type StageModel } from "./stage-model";
-import { largeTripod } from "./large-tripod";
-import { uStage } from "./u-stage";
+import { PROFILE, type StageModel } from "./stage-model.ts";
+import { largeTripod } from "./large-tripod.ts";
+import { uStage } from "./u-stage.ts";
 
 export type Spec = { label: string; value: string };
 export type GearItem = {

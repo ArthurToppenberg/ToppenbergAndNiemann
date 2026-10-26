@@ -8,7 +8,7 @@ import {
   euroLongLight,
   stairville,
   straight,
-} from "./stage-model";
+} from "./stage-model.ts";
 
 const BASE_LENGTH = 2500;
 // Straight sections stacked on each corner, bottom to top. Edit to change arm height.
