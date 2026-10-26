@@ -6,8 +6,8 @@
 // A file counts as referenced if either
 //   1. a string literal in app/ (ts/tsx/css) is exactly its URL path, e.g.
 //      src="/events/foo/videos/a.mp4", or
-//   2. a string in the data exported by app/lib/catalog.ts is its URL path
-//      (catalog.ts builds most paths via helpers, so it's imported, not grepped).
+//   2. a string in the data exported by app/lib/catalog.ts or app/lib/events.ts
+//      is its URL path (events.ts builds paths via helpers, so it's imported, not grepped).
 //
 // Files directly in public/ (placeholder.svg, favicon, robots.txt...) always stay.
 // --prune is meant for the Dockerfile's builder stage; it never touches git.
@@ -40,13 +40,15 @@ for (const file of walk(join(root, "app")).filter((f) => /\.(tsx?|css)$/.test(f)
   }
 }
 
-// 2. everything the catalog exports
-const catalog = await import(pathToFileURL(join(root, "app/lib/catalog.ts")).href);
-const collect = (v) => {
-  if (typeof v === "string") v.startsWith("/") && note(v, "app/lib/catalog.ts");
-  else if (v && typeof v === "object") Object.values(v).forEach(collect);
-};
-collect(catalog);
+// 2. everything the data modules export
+for (const mod of ["catalog", "events"]) {
+  const data = await import(pathToFileURL(join(root, `app/lib/${mod}.ts`)).href);
+  const collect = (v) => {
+    if (typeof v === "string") v.startsWith("/") && note(v, `app/lib/${mod}.ts`);
+    else if (v && typeof v === "object") Object.values(v).forEach(collect);
+  };
+  collect(data);
+}
 
 const missing = [...referenced].filter(([p]) => !onDisk.has(p));
 if (missing.length) {

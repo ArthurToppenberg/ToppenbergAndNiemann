@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { PhotoMosaic } from "../components/PhotoMosaic";
 import { ContactCTA } from "../components/ContactCTA";
-import { events } from "../lib/catalog";
+import { events } from "../lib/events";
 
 export const metadata: Metadata = {
   title: "Events",

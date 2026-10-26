@@ -21,7 +21,9 @@ export default function Home() {
     <main className="w-full">
       <section className="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden bg-black text-white">
         <HeroVideo
-          src="/events/kampsax-sommerfest-2026/videos/aftermovie.mp4"
+          src="/hero/hero-av1.mp4"
+          type='video/mp4; codecs="av01.0.08M.10"'
+          poster="/hero/hero-poster.jpg"
           className="absolute inset-0 -z-20 size-full object-cover"
         />
         <div className="absolute inset-0 -z-10 bg-black/25" />
