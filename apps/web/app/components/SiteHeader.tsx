@@ -20,7 +20,8 @@ export function SiteHeader() {
   useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 48));
 
   // On the homepage the header floats over the video until the page scrolls.
-  const overVideo = pathname === "/" && !scrolled;
+  const [menuOpen, setMenuOpen] = useState(false);
+  const overVideo = pathname === "/" && !scrolled && !menuOpen;
 
   return (
     <motion.header
@@ -36,10 +37,33 @@ export function SiteHeader() {
       transition={{ duration: 0.35, ease: "easeOut" }}
     >
       <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4 sm:px-8">
-        <Link href="/" aria-label="Toppenberg & Niemann" className="transition-opacity hover:opacity-85">
+        <Link
+          href="/"
+          aria-label="Toppenberg & Niemann"
+          className="transition-opacity hover:opacity-85"
+          onClick={() => setMenuOpen(false)}
+        >
           <Logo />
         </Link>
-        <div className="flex items-center gap-5 sm:gap-7">
+        <button
+          type="button"
+          className="-mr-2 inline-flex size-10 items-center justify-center text-foreground md:hidden"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+          aria-controls="site-nav-links"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
+            {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+          </svg>
+        </button>
+        <div
+          id="site-nav-links"
+          className={cn(
+            "w-full flex-col items-stretch gap-1 md:flex md:w-auto md:flex-row md:items-center md:gap-7",
+            menuOpen ? "flex" : "hidden",
+          )}
+        >
           {NAV_LINKS.map((link) => {
             const isActive = pathname === link.href;
             return (
@@ -47,15 +71,16 @@ export function SiteHeader() {
                 key={link.href}
                 href={link.href}
                 aria-current={isActive ? "page" : undefined}
+                onClick={() => setMenuOpen(false)}
                 className={cn(
-                  "eyebrow relative py-1 transition-colors",
+                  "eyebrow relative self-start py-3 transition-colors md:py-1",
                   isActive ? "text-foreground" : "text-foreground/70 hover:text-foreground",
                 )}
               >
                 {link.label}
                 {isActive && (
                   <motion.span
-                    className="absolute inset-x-0 -bottom-0.5 h-0.5 bg-signal"
+                    className="absolute inset-x-0 bottom-1.5 md:-bottom-0.5 h-0.5 bg-signal"
                     layoutId="nav-underline"
                     transition={{ type: "spring", stiffness: 380, damping: 30 }}
                     aria-hidden
@@ -66,7 +91,8 @@ export function SiteHeader() {
           })}
           <Link
             href="/contact"
-            className="eyebrow inline-flex h-9 items-center bg-signal px-4 text-ink transition-opacity hover:opacity-90"
+            onClick={() => setMenuOpen(false)}
+            className="eyebrow mt-2 inline-flex h-11 items-center justify-center bg-signal px-4 md:mt-0 md:h-9 text-ink transition-opacity hover:opacity-90"
           >
             Get a quote
           </Link>
