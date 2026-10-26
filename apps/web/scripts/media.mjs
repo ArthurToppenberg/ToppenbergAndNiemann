@@ -6,8 +6,8 @@
 // A file counts as referenced if either
 //   1. a string literal in app/ (ts/tsx/css) is exactly its URL path, e.g.
 //      src="/events/foo/videos/a.mp4", or
-//   2. a string in the data exported by app/lib/catalog.ts or app/lib/events.ts
-//      is its URL path (events.ts builds paths via helpers, so it's imported, not grepped).
+//   2. a string in the data exported by app/lib/{catalog,events,gear}.ts
+//      is its URL path (they build paths via helpers/templates, so they're imported, not grepped).
 //
 // Files directly in public/ (placeholder.svg, favicon, robots.txt...) always stay.
 // --prune is meant for the Dockerfile's builder stage; it never touches git.
@@ -41,7 +41,7 @@ for (const file of walk(join(root, "app")).filter((f) => /\.(tsx?|css)$/.test(f)
 }
 
 // 2. everything the data modules export
-for (const mod of ["catalog", "events"]) {
+for (const mod of ["catalog", "events", "gear"]) {
   const data = await import(pathToFileURL(join(root, `app/lib/${mod}.ts`)).href);
   const collect = (v) => {
     if (typeof v === "string") v.startsWith("/") && note(v, `app/lib/${mod}.ts`);
