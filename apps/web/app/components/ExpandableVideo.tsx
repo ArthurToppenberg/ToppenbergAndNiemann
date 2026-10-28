@@ -47,6 +47,8 @@ export function ExpandableVideo({ src, name, lang }: Props) {
       <button
         type="button"
         onClick={open}
+        data-umami-event="video-expand"
+        data-umami-event-name={name}
         aria-label={t.expandLabel(name)}
         className="group relative block h-full w-full cursor-pointer"
       >

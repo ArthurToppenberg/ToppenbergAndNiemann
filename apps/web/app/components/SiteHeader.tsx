@@ -93,6 +93,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
           })}
           <Link
             href={href(lang, "contact")}
+            data-umami-event="header-get-quote"
             onClick={() => setMenuOpen(false)}
             className="eyebrow mt-2 inline-flex h-11 items-center justify-center bg-signal px-4 md:mt-0 md:h-9 text-ink transition-opacity hover:opacity-90"
           >
@@ -102,6 +103,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
             href={href(otherLang, current)}
             hrefLang={otherLang}
             lang={otherLang}
+            data-umami-event="language-switch"
             aria-label={t.nav.switchAria}
             onClick={() => setMenuOpen(false)}
             className="eyebrow self-start py-3 text-foreground/70 transition-colors hover:text-foreground md:py-1"

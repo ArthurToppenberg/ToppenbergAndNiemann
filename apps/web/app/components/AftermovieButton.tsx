@@ -28,6 +28,8 @@ export function AftermovieButton({ src, name, lang }: Props) {
       <button
         type="button"
         onClick={open}
+        data-umami-event="aftermovie-play"
+        data-umami-event-name={name}
         className="inline-flex h-12 shrink-0 items-center gap-3 bg-signal px-6 text-sm font-semibold text-ink transition-opacity hover:opacity-90"
       >
         <Play className="size-4 shrink-0 fill-current" />

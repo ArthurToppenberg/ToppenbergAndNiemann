@@ -70,6 +70,12 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(lang)) }}
         />
+        <script
+          defer
+          src="https://stats.arthurtoppenberg.dk/script.js"
+          data-website-id="4f62aa66-6bc8-4468-983a-5970141e7daa"
+          data-domains="tnevents.dk"
+        />
       </head>
       <body
         className={`${hanken.variable} ${bigShoulders.variable} ${plexMono.variable} antialiased`}

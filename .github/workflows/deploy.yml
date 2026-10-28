@@ -38,4 +38,4 @@ jobs:
           ssh -T -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes root@169.58.80.104
 
       - name: Verify
-        run: curl -sf -o /dev/null -w "%{http_code}\n" https://tn.arthurtoppenberg.dk
+        run: curl -sf -o /dev/null -w "%{http_code}\n" https://tnevents.dk

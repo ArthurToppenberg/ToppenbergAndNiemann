@@ -4,6 +4,7 @@ import { Mail } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { contact } from "../../lib/contact";
 import { getDictionary } from "../../lib/dictionary";
+import { track } from "../../lib/analytics";
 import type { Lang } from "../../lib/i18n";
 
 const field =
@@ -30,6 +31,7 @@ export function ContactForm({ lang }: { lang: Lang }) {
     const link = document.createElement("a");
     link.href = `${contact.emailHref}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
     link.click();
+    track("contact-form-submit");
     setOpened(true);
   }
 

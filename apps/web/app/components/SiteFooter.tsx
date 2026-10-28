@@ -21,8 +21,8 @@ export function SiteFooter({ lang }: { lang: Lang }) {
           </div>
           <div className="flex min-w-0 flex-col gap-2">
             <span className="eyebrow text-muted-foreground">{t.footer.contact}</span>
-            <a href={contact.phoneHref} className="hover:text-signal">{contact.phone}</a>
-            <a href={contact.emailHref} className="break-all hover:text-signal">{contact.email}</a>
+            <a href={contact.phoneHref} data-umami-event="footer-phone" className="hover:text-signal">{contact.phone}</a>
+            <a href={contact.emailHref} data-umami-event="footer-email" className="break-all hover:text-signal">{contact.email}</a>
           </div>
         </div>
       </div>

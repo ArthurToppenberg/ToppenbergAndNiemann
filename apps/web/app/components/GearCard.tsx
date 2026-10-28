@@ -86,6 +86,8 @@ export function GearCard({ item, lang }: { item: GearItem; lang: Lang }) {
           <button
             type="button"
             onClick={openExplorer}
+            data-umami-event="gear-explorer-open"
+            data-umami-event-name={name}
             aria-label={t.explore(name)}
             className="group absolute inset-0 block cursor-pointer text-left"
           >

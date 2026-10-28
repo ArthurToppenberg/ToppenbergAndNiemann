@@ -29,11 +29,11 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
         <ContactForm lang={lang} />
         <aside className="flex flex-col gap-3 lg:border-l lg:pl-10">
           <p className="eyebrow text-muted-foreground">{t.contactPage.preferToTalk}</p>
-          <a href={contact.phoneHref} className="inline-flex items-center gap-3 text-2xl font-semibold hover:text-signal">
+          <a href={contact.phoneHref} data-umami-event="contact-page-phone" className="inline-flex items-center gap-3 text-2xl font-semibold hover:text-signal">
             <Phone className="size-5 shrink-0" />
             {contact.phone}
           </a>
-          <a href={contact.emailHref} className="break-all text-lg hover:text-signal">
+          <a href={contact.emailHref} data-umami-event="contact-page-email" className="break-all text-lg hover:text-signal">
             {contact.email}
           </a>
         </aside>

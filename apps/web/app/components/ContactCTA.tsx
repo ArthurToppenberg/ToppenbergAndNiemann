@@ -18,6 +18,7 @@ export function ContactCTA({ lang }: { lang: Lang }) {
         <div className="flex flex-wrap gap-3">
           <Link
             href={href(lang, "contact")}
+            data-umami-event="cta-send-message"
             className="inline-flex h-12 items-center gap-3 bg-ink px-6 text-sm font-semibold text-signal transition-opacity hover:opacity-90"
           >
             {t.cta.send}
@@ -25,6 +26,7 @@ export function ContactCTA({ lang }: { lang: Lang }) {
           </Link>
           <a
             href={contact.emailHref}
+            data-umami-event="cta-email"
             className="inline-flex h-12 min-w-0 items-center gap-3 border-2 border-ink px-6 text-sm font-semibold transition-colors hover:bg-ink/10"
           >
             <Mail className="size-4 shrink-0" />
@@ -32,6 +34,7 @@ export function ContactCTA({ lang }: { lang: Lang }) {
           </a>
           <a
             href={contact.phoneHref}
+            data-umami-event="cta-phone"
             className="inline-flex h-12 items-center gap-3 border-2 border-ink px-6 text-sm font-semibold transition-colors hover:bg-ink/10"
           >
             <Phone className="size-4 shrink-0" />
