@@ -58,30 +58,30 @@ const leftSpanX = CORNER_LEG;
 const teeX = leftSpanX + SPAN;
 const rightSpanX = teeX + TEE_LENGTH;
 
-export const largeTripod = defineStage("large-tripod", "Large tripod", [
+export const largeTripod = defineStage("large-tripod", { da: "Stor tripod", en: "Large tripod" }, [
   djTable(
     "dj-table",
     (width - TABLE_WIDTH) / 2,
-    "stands in the middle, under the T junction",
+    { da: "står i midten, under T-samlingen", en: "stands in the middle, under the T junction" },
   ),
-  straight("leg-left", 0, 0, LEG_HEIGHT, "vertical", "left leg"),
+  straight("leg-left", 0, 0, LEG_HEIGHT, "vertical", { da: "venstre ben", en: "left leg" }),
   straight(
     "leg-right",
     width - PROFILE,
     0,
     LEG_HEIGHT,
     "vertical",
-    "right leg",
+    { da: "højre ben", en: "right leg" },
   ),
   corner("corner-left", 0, LEG_HEIGHT, false, undefined, true),
   corner("corner-right", width - CORNER_LEG, LEG_HEIGHT, true, undefined, true),
-  straight("beam-left", leftSpanX, beamY, SPAN, "horizontal", "top beam, left"),
+  straight("beam-left", leftSpanX, beamY, SPAN, "horizontal", { da: "topbjælke, venstre", en: "top beam, left" }),
   ...HEAD_X.map((x, i) =>
     movingHead(
       `moving-head-${i}`,
       x - HEAD_BOX.w / 2,
       beamY - HEAD_BOX.h,
-      "hanging from the top beam",
+      { da: "hængt under topbjælken", en: "hanging from the top beam" },
     ),
   ),
   ...SHORT_X.map((x, i) =>
@@ -89,17 +89,17 @@ export const largeTripod = defineStage("large-tripod", "Large tripod", [
       `euro-short-${i}`,
       x,
       LEG_HEIGHT + CORNER_LEG,
-      "lying on the top face",
+      { da: "lagt oven på", en: "lying on the top face" },
     ),
   ),
-  tee("tee", teeX, beamY, "top beam, middle"),
+  tee("tee", teeX, beamY, { da: "topbjælke, midten", en: "top beam, middle" }),
   straight(
     "beam-right",
     rightSpanX,
     beamY,
     SPAN,
     "horizontal",
-    "top beam, right",
+    { da: "topbjælke, højre", en: "top beam, right" },
   ),
   ...STAIRVILLE_X.map(([id, x]) =>
     stairville(
@@ -107,7 +107,7 @@ export const largeTripod = defineStage("large-tripod", "Large tripod", [
       x - 35,
       barY,
       "vertical",
-      "hanging from the top beam",
+      { da: "hængt under topbjælken", en: "hanging from the top beam" },
     ),
   ),
   ...EURO_X.flatMap(([id, x]) =>
@@ -116,7 +116,7 @@ export const largeTripod = defineStage("large-tripod", "Large tripod", [
         `euro-${id}-${i}`,
         x - 35,
         beamY - BAR_LENGTH * (i + 1),
-        `2 m bar, piece ${i + 1} of 2`,
+        { da: `2 m bjælke, stykke ${i + 1} af 2`, en: `2 m bar, piece ${i + 1} of 2` },
         "vertical",
       ),
     ),

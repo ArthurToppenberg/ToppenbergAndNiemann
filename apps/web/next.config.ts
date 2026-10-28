@@ -1,5 +1,6 @@
 import path from "node:path";
 import type { NextConfig } from "next";
+import { defaultLang, href, internalPath, routeKeys } from "./app/lib/i18n.ts";
 
 const nextConfig: NextConfig = {
   output: "standalone",
@@ -7,6 +8,47 @@ const nextConfig: NextConfig = {
   // misses `@app/ui` (workspace:*) and the root pnpm-lock.yaml — the traced
   // standalone server would fail to resolve its own workspace dependency.
   outputFileTracingRoot: path.join(__dirname, "../../"),
+  // The default language (Danish) is served unprefixed: rewrite its public URLs onto
+  // the internal /da/... routes, and send direct /da/... hits to the public URL.
+  // `afterFiles` keeps public/ assets and the other app routes (robots, sitemap) untouched.
+  async rewrites() {
+    return {
+      beforeFiles: [],
+      afterFiles: routeKeys.map((route) => ({
+        source: href(defaultLang, route),
+        destination: internalPath(defaultLang, route),
+      })),
+      fallback: [],
+    };
+  },
+  async redirects() {
+    return [
+      ...routeKeys.map((route) => ({
+        source: internalPath(defaultLang, route),
+        destination: href(defaultLang, route),
+        permanent: true,
+      })),
+      // The site used to be English at the root: keep those old URLs working.
+      ...routeKeys
+        .map((route) => ({ route, legacy: href("en", route).replace(/^\/en/, "") || "/" }))
+        .filter(({ route, legacy }) => legacy !== "/" && legacy !== href(defaultLang, route))
+        .map(({ route, legacy }) => ({
+          source: legacy,
+          destination: href("en", route),
+          permanent: true,
+        })),
+    ];
+  },
+  images: {
+    // Photos in public/ are full-size camera exports; serve them resized as WebP.
+    // WebP only: AVIF smooths away photographic grain (SSIM ~0.95 even at q100), WebP does not.
+    formats: ["image/webp"],
+    // One high quality for everything: Next coerces any other `quality` to the nearest entry.
+    // q95 measured SSIM >= 0.99 against the originals, i.e. no visible loss.
+    qualities: [95],
+    // Optimized URLs aren't content-hashed, so keep this at a week rather than a year.
+    minimumCacheTTL: 60 * 60 * 24 * 7,
+  },
 };
 
 export default nextConfig;

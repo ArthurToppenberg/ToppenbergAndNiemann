@@ -1,11 +1,12 @@
 "use client";
 
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 const CELLS = 9;
 const CELL_INTERVAL_MS = 10_000;
 const FADE_MS = 1200;
+const SIZES = "33vw";
 
 type Layer = { id: number; src: string };
 
@@ -13,7 +14,7 @@ type Layer = { id: number; src: string };
 // CELL_INTERVAL_MS. Each cell starts at a random offset so they don't all
 // change together. The first render is deterministic (the first nine photos)
 // so server and client markup match.
-export function PhotoMosaic({ photos, name }: { photos: string[]; name: string }) {
+export function PhotoMosaic({ photos, alt }: { photos: string[]; alt: string }) {
   const nextId = useRef(CELLS);
   const [cells, setCells] = useState<Layer[][]>(() =>
     photos.slice(0, CELLS).map((src, i) => [{ id: i, src }]),
@@ -35,8 +36,12 @@ export function PhotoMosaic({ photos, name }: { photos: string[]; name: string }
       // Claim the photo now so no other cell picks it while it decodes.
       topRef.current[cell] = src;
 
+      // Preload the same optimized candidate <Image> will request, not the original file.
+      const { props } = getImageProps({ src, alt: "", fill: true, sizes: SIZES });
       const img = new window.Image();
-      img.src = src;
+      img.sizes = SIZES;
+      img.srcset = props.srcSet ?? "";
+      img.src = props.src;
       img.decode().catch(() => {}).then(() => {
         if (cancelled) return;
         const id = nextId.current++;
@@ -85,16 +90,15 @@ export function PhotoMosaic({ photos, name }: { photos: string[]; name: string }
             <Image
               key={layer.id}
               src={layer.src}
-              alt={`${name} photo`}
+              alt={alt}
               fill
-              unoptimized
               loading="lazy"
               className="object-cover transition-opacity ease-in-out"
               style={{
                 transitionDuration: `${FADE_MS}ms`,
                 opacity: depth === 0 || fading[layer.id] ? 1 : 0,
               }}
-              sizes="(min-width: 640px) 33vw, 33vw"
+              sizes={SIZES}
             />
           ))}
         </li>

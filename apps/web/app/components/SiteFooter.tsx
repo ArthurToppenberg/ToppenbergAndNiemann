@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { contact } from "../lib/contact";
+import { getDictionary } from "../lib/dictionary";
+import { href, type Lang } from "../lib/i18n";
 import { Logo } from "./Logo";
 
-export function SiteFooter() {
+export function SiteFooter({ lang }: { lang: Lang }) {
+  const t = getDictionary(lang);
   return (
     <footer className="border-t">
       <div className="mx-auto flex max-w-6xl flex-col gap-10 px-5 py-12 sm:px-8 md:flex-row md:justify-between">
@@ -11,13 +14,13 @@ export function SiteFooter() {
         </div>
         <div className="flex flex-wrap gap-x-16 gap-y-8 text-sm">
           <div className="flex flex-col gap-2">
-            <span className="eyebrow text-muted-foreground">Pages</span>
-            <Link href="/what-we-bring" className="hover:text-signal">What we bring</Link>
-            <Link href="/events" className="hover:text-signal">Events</Link>
-            <Link href="/contact" className="hover:text-signal">Get a quote</Link>
+            <span className="eyebrow text-muted-foreground">{t.footer.pages}</span>
+            <Link href={href(lang, "what-we-bring")} className="hover:text-signal">{t.nav.whatWeBring}</Link>
+            <Link href={href(lang, "events")} className="hover:text-signal">{t.nav.events}</Link>
+            <Link href={href(lang, "contact")} className="hover:text-signal">{t.nav.getQuote}</Link>
           </div>
           <div className="flex min-w-0 flex-col gap-2">
-            <span className="eyebrow text-muted-foreground">Contact</span>
+            <span className="eyebrow text-muted-foreground">{t.footer.contact}</span>
             <a href={contact.phoneHref} className="hover:text-signal">{contact.phone}</a>
             <a href={contact.emailHref} className="break-all hover:text-signal">{contact.email}</a>
           </div>

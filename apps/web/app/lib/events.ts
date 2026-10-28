@@ -1,5 +1,7 @@
 export type EventItem = {
   name: string;
+  /** Danish display name, when it differs from `name`. */
+  nameDa?: string;
   photos: string[];
   videos?: string[];
   /** Full-length after movie, played in a modal from a button by the title. */
@@ -26,6 +28,7 @@ const range = (from: number, to: number) =>
 export const events: EventItem[] = [
   {
     name: "Kampsax Summer Party 2026",
+    nameDa: "Kampsax Sommerfest 2026",
     aftermovie: "/events/kampsax-sommerfest-2026/videos/aftermovie.mp4",
     photos: photos("kampsax-sommerfest-2026", [
       "toppenbergDJ.jpg",
@@ -77,3 +80,6 @@ export const events: EventItem[] = [
   },
   { name: "MARATHON BAR 2026", photos: [PLACEHOLDER, PLACEHOLDER, PLACEHOLDER] },
 ];
+
+export const eventName = (e: EventItem, lang: "da" | "en") =>
+  lang === "da" && e.nameDa ? e.nameDa : e.name;

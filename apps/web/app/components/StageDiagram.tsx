@@ -1,5 +1,7 @@
 "use client";
 
+import { getDictionary } from "../lib/dictionary";
+import { metres, type Lang } from "../lib/i18n";
 import { createContext, useContext, useId } from "react";
 import { CORNER_LEG, PROFILE, type StageModel, type StagePart } from "../lib/stage-model";
 
@@ -262,11 +264,13 @@ function hitShape(p: StagePart, { X, Y, S }: Frame) {
 
 export function StageDiagram({
   model,
+  lang,
   active = null,
   onHover,
   onSelect,
 }: {
   model: StageModel;
+  lang: Lang;
   /** Id of the highlighted part. */
   active?: string | null;
   /** Present only in the interactive version. */
@@ -296,7 +300,7 @@ export function StageDiagram({
       viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
       className="block h-full w-full"
       role="img"
-      aria-label={`${model.name} truss configuration`}
+      aria-label={getDictionary(lang).gear.diagramLabel(model.name[lang])}
     >
       <defs>
         <radialGradient id={`${uid}-bg`} cx="50%" cy="55%" r="60%">
@@ -320,7 +324,7 @@ export function StageDiagram({
             {...(interactive && {
               tabIndex: 0,
               role: "button",
-              "aria-label": `${p.name}: ${p.detail}`,
+              "aria-label": `${p.name[lang]}: ${p.detail[lang]}`,
               // Mouse only: touch has no real hover and would pin the highlight.
               onPointerEnter: (e: React.PointerEvent) => e.pointerType === "mouse" && onHover?.(p.id),
               onPointerLeave: (e: React.PointerEvent) => e.pointerType === "mouse" && onHover?.(null),
@@ -352,8 +356,8 @@ export function StageDiagram({
       })}
       </FrameContext.Provider>
 
-      {dim(`${model.width / 1000} m`, X(0), FLOOR + 40, X(model.width), FLOOR + 40, (X(0) + X(model.width)) / 2, FLOOR + 28)}
-      {dim(`${model.height / 1000} m`, X(model.width) + 50, Y(0), X(model.width) + 50, Y(model.height), X(model.width) + 34, (Y(0) + Y(model.height)) / 2, -90)}
+      {dim(metres(lang, model.width), X(0), FLOOR + 40, X(model.width), FLOOR + 40, (X(0) + X(model.width)) / 2, FLOOR + 28)}
+      {dim(metres(lang, model.height), X(model.width) + 50, Y(0), X(model.width) + 50, Y(model.height), X(model.width) + 34, (Y(0) + Y(model.height)) / 2, -90)}
 
       <rect x={56} y={928} width={318} height={32} fill={SIGNAL} />
       <text x={215} y={949} textAnchor="middle" fontFamily="sans-serif" fontWeight={700} fontSize={15} letterSpacing={2.5} fill="#111">

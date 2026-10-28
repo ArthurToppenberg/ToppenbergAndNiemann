@@ -37,20 +37,23 @@ apps/web/public/
   gear/{speaker-build,truss}/      # build / setup photos and clips
 ```
 
-## Media in Docker images (temporary solution)
+## Media in Docker images
 
-`apps/web/public/` holds far more media than the site uses (~660 MB), and the
-Dockerfile copies `public/` into the image. As a stopgap, the root
-`.dockerignore` is an **allowlist**: everything in `apps/web/public/` is
-excluded except the files the site actually references
-(`placeholder.svg`, `events/kampsax-sommerfest-2026/videos/aftermovie.mp4`, and the two images in `events/kampsax-sommerfest-2026/photos/`).
+`apps/web/public/` is copied into the image, but only what the site references
+ships: the Dockerfile's builder stage runs `node apps/web/scripts/media.mjs --prune`,
+which fails the build if a referenced file is missing and deletes every
+unreferenced file from `public/` (inside the image only, never in git).
 
-- **When a page starts using a new file from `public/`, add a `!apps/web/public/...`
-  line for it in `.dockerignore`**, otherwise it won't exist in the deployed
-  image. (Files under a folder also need that folder's `**` exclusion re-stated;
-  copy the `events/kampsax-sommerfest-2026` pattern.)
-- This is a temporary solution. The intended long-term fix is to move unused
-  and source media out of the repo (or to external/object storage) and serve
-  the site's media from there, at which point the allowlist can go.
-- `aftermovie.mp4` was re-encoded (H.264, no audio, ~1.5 Mbps, faststart) to
-  shrink it from 72 MB to ~29 MB. Keep new background videos similarly small.
+- A file counts as referenced if its URL path appears as an exact string literal
+  in `app/`, or as a string in the data exported by `app/lib/{catalog,events,gear}.ts`.
+  **Never build a media path at runtime** (`src.replace(...)`, template literals
+  with `${}`), or the file gets pruned and 404s in production.
+- `pnpm --filter web media:check` shows what ships and what is unused.
+- Unused and raw source media lives in `apps/web/media/` (gitignored and
+  dockerignored), not in `public/`.
+- Photos are resized and converted to WebP at request time by `next/image`
+  (quality 95, measured SSIM >= 0.99 vs. the originals; see `next.config.ts`). Videos are served as committed, so keep
+  them web-ready (H.264/AV1, `+faststart`).
+- Caddy sends `Cache-Control: public, max-age=604800` for `/events`, `/gear`,
+  `/catalog` and `/hero` (see `apps/caddy/Caddyfile` on the server). Files keep their
+  names when replaced, so rename a file if a change must show up before a week passes.

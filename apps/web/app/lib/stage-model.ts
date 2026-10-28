@@ -6,6 +6,8 @@
 // chords, 20 mm braces, 500 mm corner legs). They are generic published values,
 // not measured from our own pieces, so check them before relying on them.
 
+import { byLang, metres, num, type L } from "./i18n.ts";
+
 export const PROFILE = 290;
 export const CORNER_LEG = 500;
 
@@ -13,8 +15,9 @@ export type PartKind = "straight" | "corner" | "tee" | "euro" | "stairville" | "
 
 export type StagePart = {
   id: string;
-  name: string;
-  detail: string;
+  /** English name doubles as the identity used for counting pieces. */
+  name: L;
+  detail: L;
   kind: PartKind;
   /** Bounding box in mm, y up. */
   x: number;
@@ -31,22 +34,26 @@ export type StagePart = {
 
 export type StageModel = {
   id: string;
-  name: string;
+  name: L;
   parts: StagePart[];
   /** Overall bounding box in mm. */
   width: number;
   height: number;
-  /** Pieces the stage needs, by part name. */
+  /** Pieces the stage needs, by English part name. */
   required: Map<string, number>;
   /** Bill of materials, e.g. "2× 2-way 90° corner". */
-  summary: string[];
+  summary: L[];
 };
 
-const profileDetail = `${PROFILE} × ${PROFILE} mm profile`;
-const withNote = (detail: string, note?: string) => (note ? `${detail} · ${note}` : detail);
+const profileDetail = byLang((l) => `${PROFILE} × ${PROFILE} mm ${l === "da" ? "profil" : "profile"}`);
+const withNote = (detail: L, note?: L): L =>
+  note ? byLang((l) => `${detail[l]} · ${note[l]}`) : detail;
 
-export const straightName = (mm: number) =>
-  mm >= 1000 ? `Straight section, ${mm / 1000} m` : `Straight section, ${mm / 10} cm`;
+export const straightName = (mm: number): L =>
+  byLang((l) => {
+    const size = mm >= 1000 ? `${num(l, mm / 1000)} m` : `${mm / 10} cm`;
+    return `${l === "da" ? "Lige sektion" : "Straight section"}, ${size}`;
+  });
 
 /** Straight truss section with its bottom-left corner at (x, y). */
 export function straight(
@@ -55,13 +62,13 @@ export function straight(
   y: number,
   length: number,
   direction: "horizontal" | "vertical",
-  note?: string,
+  note?: L,
 ): StagePart {
   const horizontal = direction === "horizontal";
   return {
     id,
     name: straightName(length),
-    detail: withNote(`${length} mm · ${profileDetail}`, note),
+    detail: withNote(byLang((l) => `${length} mm · ${profileDetail[l]}`), note),
     kind: "straight",
     x,
     y,
@@ -71,11 +78,14 @@ export function straight(
 }
 
 /** 2-way 90° corner standing on the floor; `mirror` puts the outer corner on the right. */
-export function corner(id: string, x: number, y: number, mirror = false, note?: string, flip = false): StagePart {
+export function corner(id: string, x: number, y: number, mirror = false, note?: L, flip = false): StagePart {
   return {
     id,
-    name: "2-way 90° corner",
-    detail: withNote(`${CORNER_LEG} × ${CORNER_LEG} mm legs · ${profileDetail}`, note),
+    name: { da: "2-vejs 90°-hjørne", en: "2-way 90° corner" },
+    detail: withNote(
+      byLang((l) => `${CORNER_LEG} × ${CORNER_LEG} mm ${l === "da" ? "ben" : "legs"} · ${profileDetail[l]}`),
+      note,
+    ),
     kind: "corner",
     x,
     y,
@@ -90,11 +100,18 @@ export function corner(id: string, x: number, y: number, mirror = false, note?: 
 export const TEE_LENGTH = 500;
 
 /** 3-way T junction in the run; its stem points away from the viewer. */
-export function tee(id: string, x: number, y: number, note?: string): StagePart {
+export function tee(id: string, x: number, y: number, note?: L): StagePart {
   return {
     id,
-    name: "3-way T junction",
-    detail: withNote(`${TEE_LENGTH} mm along the run, stem pointing back · ${profileDetail}`, note),
+    name: { da: "3-vejs T-samling", en: "3-way T junction" },
+    detail: withNote(
+      byLang((l) =>
+        l === "da"
+          ? `${TEE_LENGTH} mm langs løbet, stammen peger bagud · ${profileDetail[l]}`
+          : `${TEE_LENGTH} mm along the run, stem pointing back · ${profileDetail[l]}`,
+      ),
+      note,
+    ),
     kind: "tee",
     x,
     y,
@@ -110,14 +127,14 @@ export function euroLongLight(
   id: string,
   x: number,
   y: number,
-  note?: string,
+  note?: L,
   direction: "horizontal" | "vertical" = "horizontal",
 ): StagePart {
   const horizontal = direction === "horizontal";
   return {
     id,
-    name: "Euro light, long",
-    detail: withNote("LED bar, 1 m, 4 segments", note),
+    name: { da: "Euro-lys, lang", en: "Euro light, long" },
+    detail: withNote({ da: "LED-bjælke, 1 m, 4 segmenter", en: "LED bar, 1 m, 4 segments" }, note),
     kind: "euro",
     segments: 4,
     x,
@@ -127,11 +144,11 @@ export function euroLongLight(
   };
 }
 
-export function euroShortLight(id: string, x: number, y: number, note?: string): StagePart {
+export function euroShortLight(id: string, x: number, y: number, note?: L): StagePart {
   return {
     id,
-    name: "Euro light, short",
-    detail: withNote("LED bar, 50 cm, 1 segment", note),
+    name: { da: "Euro-lys, kort", en: "Euro light, short" },
+    detail: withNote({ da: "LED-bjælke, 50 cm, 1 segment", en: "LED bar, 50 cm, 1 segment" }, note),
     kind: "euro",
     segments: 1,
     x,
@@ -146,13 +163,13 @@ export function stairville(
   x: number,
   y: number,
   direction: "horizontal" | "vertical",
-  note?: string,
+  note?: L,
 ): StagePart {
   const horizontal = direction === "horizontal";
   return {
     id,
-    name: "Stairville",
-    detail: withNote("LED bar, 1 m, 8 segments", note),
+    name: { da: "Stairville", en: "Stairville" },
+    detail: withNote({ da: "LED-bjælke, 1 m, 8 segmenter", en: "LED bar, 1 m, 8 segments" }, note),
     kind: "stairville",
     segments: 8,
     x,
@@ -167,11 +184,11 @@ const HEAD_WIDTH = 330;
 const HEAD_HEIGHT = 450;
 
 /** Moving head hung upside down from a truss; (x, y) is the bottom-left of its box. */
-export function movingHead(id: string, x: number, y: number, note?: string): StagePart {
+export function movingHead(id: string, x: number, y: number, note?: L): StagePart {
   return {
     id,
-    name: "Prolights Fury 400S moving head",
-    detail: withNote("Moving head, hung from the truss", note),
+    name: { da: "Prolights Fury 400S moving head", en: "Prolights Fury 400S moving head" },
+    detail: withNote({ da: "Moving head, hængt under truss", en: "Moving head, hung from the truss" }, note),
     kind: "moving",
     x,
     y,
@@ -185,11 +202,18 @@ export const HEAD_BOX = { w: HEAD_WIDTH, h: HEAD_HEIGHT };
 export const TABLE_WIDTH = 1500;
 export const TABLE_HEIGHT = 1000;
 
-export function djTable(id: string, x: number, note?: string): StagePart {
+export function djTable(id: string, x: number, note?: L): StagePart {
   return {
     id,
-    name: "DJ table",
-    detail: withNote(`About ${TABLE_WIDTH / 1000} m wide, ${TABLE_HEIGHT / 1000} m high`, note),
+    name: { da: "DJ-bord", en: "DJ table" },
+    detail: withNote(
+      byLang((l) =>
+        l === "da"
+          ? `Ca. ${metres(l, TABLE_WIDTH)} bredt, ${metres(l, TABLE_HEIGHT)} højt`
+          : `About ${metres(l, TABLE_WIDTH)} wide, ${metres(l, TABLE_HEIGHT)} high`,
+      ),
+      note,
+    ),
     kind: "table",
     x,
     y: 0,
@@ -198,9 +222,13 @@ export function djTable(id: string, x: number, note?: string): StagePart {
   };
 }
 
-export function defineStage(id: string, name: string, parts: StagePart[]): StageModel {
+export function defineStage(id: string, name: L, parts: StagePart[]): StageModel {
   const required = new Map<string, number>();
-  for (const p of parts) required.set(p.name, (required.get(p.name) ?? 0) + 1);
+  const names = new Map<string, L>();
+  for (const p of parts) {
+    required.set(p.name.en, (required.get(p.name.en) ?? 0) + 1);
+    names.set(p.name.en, p.name);
+  }
   return {
     id,
     name,
@@ -208,6 +236,6 @@ export function defineStage(id: string, name: string, parts: StagePart[]): Stage
     width: Math.max(...parts.map((p) => p.x + p.w)),
     height: Math.max(...parts.map((p) => p.y + p.h)),
     required,
-    summary: [...required].map(([n, count]) => `${count}× ${n}`),
+    summary: [...required].map(([n, count]) => byLang((l) => `${count}× ${names.get(n)![l]}`)),
   };
 }

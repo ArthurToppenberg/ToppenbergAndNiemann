@@ -1,21 +1,29 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { ContactCTA } from "../components/ContactCTA";
-import { catalog } from "../lib/catalog";
+import { notFound } from "next/navigation";
+import { ContactCTA } from "../../components/ContactCTA";
+import { catalog } from "../../lib/catalog";
+import { getDictionary } from "../../lib/dictionary";
+import { isLang } from "../../lib/i18n";
+import { pageMetadata } from "../../lib/metadata";
 
-export const metadata: Metadata = {
-  title: "What we bring",
-  description:
-    "DJ, lights, and speakers from Toppenberg & Niemann, in one quote.",
-};
+export async function generateMetadata({ params }: PageProps<"/[lang]/what-we-bring">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLang(lang)) return {};
+  const { whatWeBring } = getDictionary(lang);
+  return pageMetadata(lang, "what-we-bring", { title: whatWeBring.title, description: whatWeBring.description });
+}
 
-export default function WhatWeBringPage() {
+export default async function WhatWeBringPage({ params }: PageProps<"/[lang]/what-we-bring">) {
+  const { lang } = await params;
+  if (!isLang(lang)) notFound();
+  const t = getDictionary(lang);
   return (
     <main className="w-full">
       <div className="mx-auto w-full max-w-6xl px-5 pb-20 pt-16 sm:px-8 sm:pb-28 sm:pt-24">
         <div className="flex flex-col gap-5 pb-14">
           <h1 className="font-display text-6xl font-black uppercase leading-[0.9] sm:text-8xl">
-            What we bring
+            {t.whatWeBring.heading}
           </h1>
         </div>
 
@@ -32,23 +40,22 @@ export default function WhatWeBringPage() {
               >
                 <Image
                   src={item.image}
-                  alt={`Photo placeholder for ${item.title.toLowerCase()}`}
+                  alt={t.catalogCard.photoAlt(item.title[lang])}
                   fill
                   loading={index < 2 ? "eager" : "lazy"}
-                  unoptimized
                   className="object-cover"
                   sizes="(min-width: 768px) 50vw, 100vw"
                 />
               </div>
               <div className="flex flex-col gap-5">
                 <h2 className="font-display text-5xl font-extrabold uppercase leading-none text-signal sm:text-6xl">
-                  {item.title}
+                  {item.title[lang]}
                 </h2>
-                <p className="max-w-md text-lg leading-relaxed">{item.description}</p>
+                <p className="max-w-md text-lg leading-relaxed">{item.description[lang]}</p>
         {item.points && (
           <ul className="text-lg list-disc pl-5 marker:text-signal">
             {item.points.map((p) => (
-              <li key={p}>{p}</li>
+              <li key={p.en}>{p[lang]}</li>
             ))}
           </ul>
         )}
@@ -59,7 +66,7 @@ export default function WhatWeBringPage() {
             rel="noopener noreferrer"
             className="w-fit text-lg text-signal underline underline-offset-4"
           >
-            {item.link.label}
+            {item.link.label[lang]}
           </a>
         )}
               </div>
@@ -67,7 +74,7 @@ export default function WhatWeBringPage() {
           ))}
         </div>
       </div>
-      <ContactCTA />
+      <ContactCTA lang={lang} />
     </main>
   );
 }

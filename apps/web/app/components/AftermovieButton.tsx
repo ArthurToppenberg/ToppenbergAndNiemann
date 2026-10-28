@@ -2,13 +2,17 @@
 
 import { Play, X } from "lucide-react";
 import { useRef } from "react";
+import { getDictionary } from "../lib/dictionary";
+import type { Lang } from "../lib/i18n";
 
 type Props = {
   src: string;
   name: string;
+  lang: Lang;
 };
 
-export function AftermovieButton({ src, name }: Props) {
+export function AftermovieButton({ src, name, lang }: Props) {
+  const t = getDictionary(lang).eventsPage;
   const dialog = useRef<HTMLDialogElement>(null);
   const video = useRef<HTMLVideoElement>(null);
 
@@ -27,11 +31,11 @@ export function AftermovieButton({ src, name }: Props) {
         className="inline-flex h-12 shrink-0 items-center gap-3 bg-signal px-6 text-sm font-semibold text-ink transition-opacity hover:opacity-90"
       >
         <Play className="size-4 shrink-0 fill-current" />
-        Play after movie
+        {t.playAftermovie}
       </button>
       <dialog
         ref={dialog}
-        aria-label={`${name} after movie`}
+        aria-label={t.aftermovieLabel(name)}
         onClose={() => video.current?.pause()}
         onClick={(e) => e.target === dialog.current && close()}
         className="m-auto w-[min(92vw,72rem)] bg-background p-0 text-foreground backdrop:bg-black/80"
@@ -39,7 +43,7 @@ export function AftermovieButton({ src, name }: Props) {
         <button
           type="button"
           onClick={close}
-          aria-label="Close"
+          aria-label={t.close}
           className="absolute right-2 top-2 z-10 grid size-10 place-items-center bg-ink/70 text-foreground hover:bg-ink"
         >
           <X className="size-5" />
