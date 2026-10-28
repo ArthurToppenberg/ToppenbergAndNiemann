@@ -35,7 +35,7 @@ jobs:
           cat >> ~/.ssh/known_hosts <<'EOF'
           169.58.80.104 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOPkkGk87JKT7O5D2ecm3tpGH7ehNgKtRKoafPxFa1q6
           EOF
-          ssh -T -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes deploy-tn@169.58.80.104
+          ssh -T -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes root@169.58.80.104
 
       - name: Verify
         run: curl -sf -o /dev/null -w "%{http_code}\n" https://tnevents.dk
