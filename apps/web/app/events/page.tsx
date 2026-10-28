@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { PhotoMosaic } from "../components/PhotoMosaic";
+import { AftermovieButton } from "../components/AftermovieButton";
+import { ExpandableVideo } from "../components/ExpandableVideo";
 import { ContactCTA } from "../components/ContactCTA";
 import { events } from "../lib/events";
 
@@ -45,15 +47,18 @@ export default function EventsPage() {
         </nav>
 
         <div className="flex flex-col border-t">
-          {events.map(({ name, photos, videos = [] }, eventIndex) => (
+          {events.map(({ name, photos, videos = [], aftermovie }, eventIndex) => (
             <section
               key={name}
               id={slugify(name)}
               className="flex scroll-mt-20 flex-col gap-6 border-b py-10"
             >
-              <h2 className="font-display text-5xl font-extrabold uppercase leading-none text-signal sm:text-6xl">
-                {name}
-              </h2>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+                <h2 className="font-display text-5xl font-extrabold uppercase leading-none text-signal sm:text-6xl">
+                  {name}
+                </h2>
+                {aftermovie && <AftermovieButton src={aftermovie} name={name} />}
+              </div>
               {photos.length > MOSAIC_THRESHOLD && (
                 <PhotoMosaic photos={photos} name={name} />
               )}
@@ -74,16 +79,7 @@ export default function EventsPage() {
                   ))}
                   {videos.map((src) => (
                     <li key={src} className="relative aspect-[4/3] overflow-hidden border bg-muted">
-                      <video
-                        src={src}
-                        autoPlay
-                        muted
-                        loop
-                        playsInline
-                        preload="metadata"
-                        aria-label={`${name} video`}
-                        className="h-full w-full object-cover"
-                      />
+                      <ExpandableVideo src={src} name={name} />
                     </li>
                   ))}
                 </ul>

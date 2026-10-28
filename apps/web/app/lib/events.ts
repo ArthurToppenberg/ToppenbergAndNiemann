@@ -2,6 +2,8 @@ export type EventItem = {
   name: string;
   photos: string[];
   videos?: string[];
+  /** Full-length after movie, played in a modal from a button by the title. */
+  aftermovie?: string;
 };
 
 const PLACEHOLDER = "/placeholder.svg";
@@ -24,29 +26,29 @@ const range = (from: number, to: number) =>
 export const events: EventItem[] = [
   {
     name: "Kampsax Summer Party 2026",
+    aftermovie: "/events/kampsax-sommerfest-2026/videos/aftermovie.mp4",
     photos: photos("kampsax-sommerfest-2026", [
       "toppenbergDJ.jpg",
       ...numbered("kampsax_sensommerfest_", range(1, 106), "jpg", 3),
     ]),
   },
   {
-    name: "Kampsax BBQ 2026",
-    photos: photos("kampsax-bbq-2026", numbered("party-", [1, 5, 10, 15, 20, 23], "jpg", 2)),
-  },
-  {
     name: "Pitbull 2026",
     photos: [],
     videos: videos("pitbull-2026", [
-      "att.-ZYZ00dUOUKkord3Ugcw6H-u_I2oMdZPtaSxpYsq5bQ.mp4",
-      "att.L3j8oGzrSyTCJOsK5RlufK7RVpHOhyUbp2EMS0KVvVc.mp4",
       "att.S_N-slklcPxxuVgG04fH1RGhae2HeDBotHrGDilaOPc.mp4",
       "att.nOBwBzuTdmnYieVIWvWmmnpzUY8YTG4wt9iftY3ZKEE.mp4",
+      "att.-ZYZ00dUOUKkord3Ugcw6H-u_I2oMdZPtaSxpYsq5bQ.mp4"
     ]),
   },
   {
     name: "Sensommer 2026",
     photos: [],
-    videos: videos("sensommer-2026", ["dj-crowd.mp4", "crowd.mp4"]),
+    videos: videos("sensommer-2026", ["crowd.mp4"]),
+  },
+  {
+    name: "Kampsax BBQ 2026",
+    photos: photos("kampsax-bbq-2026", numbered("party-", [1, 5, 10, 15, 20, 23], "jpg", 2)),
   },
   {
     name: "DTU International Night 2026",
