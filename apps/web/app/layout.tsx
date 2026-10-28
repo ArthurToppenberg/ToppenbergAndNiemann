@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     template: "%s — Toppenberg & Niemann",
   },
   description:
-    "Stage, lighting, sound and music for tents, halls and fields. One team, one quote, one contact.",
+    "Level up your next party with DJ, lights, and speakers. One team, one quote, one contact.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

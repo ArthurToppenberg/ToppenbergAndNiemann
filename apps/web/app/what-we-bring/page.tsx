@@ -6,7 +6,7 @@ import { catalog } from "../lib/catalog";
 export const metadata: Metadata = {
   title: "What we bring",
   description:
-    "Stage, lighting, sound and music from Toppenberg & Niemann, in one quote.",
+    "DJ, lights, and speakers from Toppenberg & Niemann, in one quote.",
 };
 
 export default function WhatWeBringPage() {

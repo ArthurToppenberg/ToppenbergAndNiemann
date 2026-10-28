@@ -5,7 +5,7 @@ import { ContactForm } from "./ContactForm";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Tell Toppenberg & Niemann about your event and get one quote for stage, lighting, sound and music.",
+  description: "Tell Toppenberg & Niemann about your event and get one quote for DJ, lights, and speakers.",
 };
 
 export default function ContactPage() {
