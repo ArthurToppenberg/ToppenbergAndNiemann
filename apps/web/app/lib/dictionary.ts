@@ -55,7 +55,6 @@ const en = {
     explore: (name: string) => `Explore ${name}`,
     supports: (capacity: string) => `Supports ${capacity}`,
     hoverHint: "Hover or tap a segment to see what it is.",
-    toggleDetails: (open: boolean, name: string) => `${open ? "Hide" : "Show"} details for ${name}`,
     close: "Close",
     diagramLabel: (name: string) => `${name} truss configuration`,
   },
@@ -137,8 +136,6 @@ const da: Dictionary = {
     explore: (name: string) => `Udforsk ${name}`,
     supports: (capacity: string) => `Til ${capacity}`,
     hoverHint: "Hold musen over eller tryk på et segment for at se, hvad det er.",
-    toggleDetails: (open: boolean, name: string) =>
-      `${open ? "Skjul" : "Vis"} detaljer for ${name}`,
     close: "Luk",
     diagramLabel: (name: string) => `${name}, trusskonfiguration`,
   },

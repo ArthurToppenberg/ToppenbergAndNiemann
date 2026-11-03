@@ -39,6 +39,11 @@ const label = {
   segments: { da: "Segmenter", en: "Segments" },
   overall: { da: "Samlet", en: "Overall" },
   uses: { da: "Består af", en: "Uses" },
+  woofer: { da: "Woofer", en: "Woofer" },
+  power: { da: "Effekt", en: "Power" },
+  maxSpl: { da: "Maks. lydtryk", en: "Max SPL" },
+  response: { da: "Frekvensgang", en: "Frequency response" },
+  dimensions: { da: "Mål (H × B × D)", en: "Dimensions (H × W × D)" },
 } satisfies Record<string, L>;
 
 // Typical F34-class square truss figures (generic published values, not measured
@@ -75,6 +80,16 @@ const stageSpecs = (stage: StageModel): Spec[] => [
   },
   { label: label.uses, value: byLang((l) => stage.summary.map((s) => s[l]).join(", ")) },
   { label: label.profile, value: same(`${PROFILE} × ${PROFILE} mm`) },
+];
+
+// Published JBL EON700-series figures.
+const eon = (inches: number, spl: number, response: string, dims: string, kg: number): Spec[] => [
+  { label: label.woofer, value: same(`${inches}"`) },
+  { label: label.power, value: { da: "1300 W peak / 650 W kontinuerlig", en: "1300 W peak / 650 W continuous" } },
+  { label: label.maxSpl, value: same(`${spl} dB`) },
+  { label: label.response, value: same(response) },
+  { label: label.dimensions, value: same(`${dims} mm`) },
+  { label: label.weight, value: { da: `ca. ${String(kg).replace(".", ",")} kg`, en: `about ${kg} kg` } },
 ];
 
 const light = (en: string, da: string): L => ({ da, en });
@@ -138,8 +153,24 @@ export const sections: GearSection[] = [
   {
     title: { da: "Lyd", en: "Sound" },
     items: [
-      item("sound", "jbl-active-speaker.jpg", { da: "JBL aktiv højttaler", en: "JBL active speaker" }, { quantity: 2 }),
-      item("sound", "subwoofer-cabinet.jpg", same("Cubo subwoofer"), { quantity: 2 }),
+      item("sound", "jbl-active-speaker.jpg", same("JBL EON710"), {
+        quantity: 4,
+        specs: eon(10, 125, "65 Hz – 20 kHz (±3 dB)", "587 × 332 × 300", 11.9),
+      }),
+      item("sound", "jbl-active-speaker.jpg", same("JBL EON712"), {
+        quantity: 2,
+        specs: eon(12, 127, "60 Hz – 20 kHz (-3 dB)", "669 × 382 × 324", 14.5),
+      }),
+      item("sound", "subwoofer-cabinet.jpg", same("Cubo subwoofer"), {
+        quantity: 2,
+        specs: [
+          { label: label.power, value: same("3000 W") },
+          { label: label.maxSpl, value: { da: "120 dB peak", en: "120 dB peak" } },
+          { label: label.response, value: same("35 – 100 Hz") },
+          { label: label.dimensions, value: { da: "ca. 600 × 600 × 600 mm", en: "about 600 × 600 × 600 mm" } },
+          { label: label.weight, value: { da: "ca. 40 kg", en: "about 40 kg" } },
+        ],
+      }),
     ],
   },
 ];

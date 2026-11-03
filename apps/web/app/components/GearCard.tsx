@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
-import { Info, X } from "lucide-react";
+import { X } from "lucide-react";
 import type { GearItem } from "../lib/gear";
 import type { StageModel } from "../lib/stage-model";
 import { getDictionary } from "../lib/dictionary";
@@ -70,7 +70,6 @@ export function GearCard({ item, lang }: { item: GearItem; lang: Lang }) {
   const t = getDictionary(lang).gear;
   const { src, quantity, capacity, specs, model } = item;
   const name = item.name[lang];
-  const [infoOpen, setInfoOpen] = useState(false);
   const [explorerOpen, setExplorerOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -113,25 +112,6 @@ export function GearCard({ item, lang }: { item: GearItem; lang: Lang }) {
             {quantity}×
           </span>
         )}
-
-        {specs && (
-          <>
-            <button
-              type="button"
-              onClick={() => setInfoOpen((o) => !o)}
-              aria-expanded={infoOpen}
-              aria-label={t.toggleDetails(infoOpen, name)}
-              className="absolute right-2 top-2 z-10 bg-background/85 p-1.5 text-muted-foreground transition-colors hover:text-signal"
-            >
-              {infoOpen ? <X className="size-5" /> : <Info className="size-5" />}
-            </button>
-            {infoOpen && (
-              <div className="absolute inset-0 z-[5] overflow-auto bg-background/95 p-4 pr-12">
-                <Specs specs={specs} lang={lang} />
-              </div>
-            )}
-          </>
-        )}
       </div>
       <figcaption className="text-lg">{name}</figcaption>
       {capacity && (
@@ -139,6 +119,7 @@ export function GearCard({ item, lang }: { item: GearItem; lang: Lang }) {
           {t.supports(capacity[lang])}
         </p>
       )}
+      {specs && <Specs specs={specs} lang={lang} />}
 
       {model && (
         <dialog

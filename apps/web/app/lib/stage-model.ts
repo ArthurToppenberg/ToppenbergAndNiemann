@@ -41,7 +41,7 @@ export type StageModel = {
   height: number;
   /** Pieces the stage needs, by English part name. */
   required: Map<string, number>;
-  /** Bill of materials, e.g. "2× 2-way 90° corner". */
+  /** Non-truss bill of materials, e.g. "4× Prolights Fury 400S moving head". */
   summary: L[];
 };
 
@@ -222,6 +222,8 @@ export function djTable(id: string, x: number, note?: L): StagePart {
   };
 }
 
+const TRUSS_KINDS: PartKind[] = ["straight", "corner", "tee"];
+
 export function defineStage(id: string, name: L, parts: StagePart[]): StageModel {
   const required = new Map<string, number>();
   const names = new Map<string, L>();
@@ -236,6 +238,8 @@ export function defineStage(id: string, name: L, parts: StagePart[]): StageModel
     width: Math.max(...parts.map((p) => p.x + p.w)),
     height: Math.max(...parts.map((p) => p.y + p.h)),
     required,
-    summary: [...required].map(([n, count]) => byLang((l) => `${count}× ${names.get(n)![l]}`)),
+    summary: [...required]
+      .filter(([n]) => !TRUSS_KINDS.includes(parts.find((p) => p.name.en === n)!.kind))
+      .map(([n, count]) => byLang((l) => `${count}× ${names.get(n)![l]}`)),
   };
 }

@@ -18,7 +18,7 @@ export const catalog: CatalogItem[] = [
       en: "International DJ who adapts the set to any setting.",
     },
     image: "/events/kampsax-sommerfest-2026/photos/toppenbergDJ.jpg",
-    link: { href: "https://www.instagram.com/djtutudk/", label: { da: "Instagram", en: "Instagram" } },
+    link: { href: "https://www.instagram.com/toppenberg.niemann/", label: { da: "Instagram", en: "Instagram" } },
   },
   {
     slug: "lighting",
