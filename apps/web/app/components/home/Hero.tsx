@@ -26,6 +26,13 @@ export function Hero({ lang }: { lang: Lang }) {
     { label: t.nav.catalog, to: href(lang, "catalog") },
     { label: t.nav.events, to: href(lang, "events") },
   ];
+  // Where each rail tile lands: the matching section of the equipment page.
+  const partTo = [
+    `${href(lang, "catalog")}#stage`,
+    `${href(lang, "catalog")}#lighting`,
+    `${href(lang, "catalog")}#sound`,
+    `${href(lang, "catalog")}#configurations`,
+  ];
   return (
     <section className="grid gap-2 bg-background p-2 lg:h-svh lg:min-h-[40rem] lg:grid-rows-[auto_4rem_minmax(0,1fr)]">
       <div data-reveal="fade" data-logo-band className={`${tile} @container bg-signal text-ink`}>
@@ -111,7 +118,7 @@ export function Hero({ lang }: { lang: Lang }) {
           {t.home.hero.parts.map((part, i) => (
             <Link
               key={part.name}
-              href={href(lang, i === 3 ? "about" : "catalog")}
+              href={partTo[i]}
               data-reveal="fade"
               style={d(480 + i * 70)}
               className={`${railTones[i]} group flex min-h-24 flex-col justify-end p-4 transition-[filter] hover:brightness-95 lg:min-h-0 lg:flex-1`}

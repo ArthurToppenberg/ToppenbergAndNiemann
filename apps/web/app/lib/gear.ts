@@ -100,7 +100,7 @@ const lightBar = (length: L, segments: number): Spec[] => [
 
 export const sections: GearSection[] = [
   {
-    title: { da: "Konfigurationer", en: "Configurations" },
+    title: { da: "Scener", en: "Stages" },
     items: [
       {
         name: uStage.name,

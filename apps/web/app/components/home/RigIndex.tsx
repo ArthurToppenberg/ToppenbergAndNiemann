@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
-export type RigItem = { name: string; desc?: string };
+export type RigItem = { name: string; desc?: string; anchor: string };
 export type RigGroup = { name: string; summary: string; items: RigItem[] };
 
 // Three columns of plain names at one size. Hovering (or focusing) a name shows what it is in a
@@ -51,7 +51,7 @@ export function RigIndex({
               {group.items.map((item) => (
                 <li key={item.name}>
                   <Link
-                    href={catalogHref}
+                    href={`${catalogHref}#${item.anchor}`}
                     onMouseEnter={() => setActive(item)}
                     onMouseLeave={() => setActive(null)}
                     onFocus={() => setActive(item)}

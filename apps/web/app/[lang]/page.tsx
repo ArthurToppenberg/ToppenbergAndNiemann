@@ -24,13 +24,13 @@ export async function generateMetadata({ params }: PageProps<"/[lang]">): Promis
 }
 
 // What a name in the rig index says about itself: who it holds, or how many we have.
-const describe = (item: GearItem, lang: Lang, inStock: (n: number) => string): RigItem => {
+const describe = (item: GearItem, lang: Lang, inStock: (n: number) => string, anchor: string): RigItem => {
   const parts: string[] = [];
   if (item.capacity) parts.push(item.capacity[lang]);
   if (item.quantity !== undefined) parts.push(inStock(item.quantity));
   const first = item.specs?.[0];
   if (!item.capacity && first) parts.push(`${first.label[lang]}: ${first.value[lang]}`);
-  return { name: item.name[lang], desc: parts.join(" · ") || undefined };
+  return { name: item.name[lang], desc: parts.join(" · ") || undefined, anchor };
 };
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
@@ -41,11 +41,12 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
   // Configurations and truss make the stage; lights stay lights; speakers and the DJ are sound.
   const [configurations, lights, truss, sound] = sections;
-  const of = (items: GearItem[]) => items.map((i) => describe(i, lang, rig.quantity));
+  // `anchor` is the id of the matching section on the catalog page.
+  const of = (items: GearItem[], anchor: string) => items.map((i) => describe(i, lang, rig.quantity, anchor));
   const groups: RigGroup[] = [
-    { ...rig.groups[0], items: of([...configurations.items, ...truss.items]) },
-    { ...rig.groups[1], items: of(lights.items) },
-    { ...rig.groups[2], items: of(sound.items) },
+    { ...rig.groups[0], items: [...of(configurations.items, "configurations"), ...of(truss.items, "stage")] },
+    { ...rig.groups[1], items: of(lights.items, "lighting") },
+    { ...rig.groups[2], items: of(sound.items, "sound") },
   ];
 
   return (
