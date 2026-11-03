@@ -11,7 +11,7 @@ export function ContactCTA({ lang }: { lang: Lang }) {
   return (
     <section
       id="contact"
-      className="on-signal frame flex min-h-[90svh] scroll-mt-16 flex-col justify-between gap-16 bg-signal py-12 text-ink sm:py-16"
+      className="on-signal frame flex min-h-[60svh] scroll-mt-16 lg:min-h-[90svh] flex-col justify-between gap-16 bg-signal py-12 text-ink sm:py-16"
     >
       <h2
         data-reveal

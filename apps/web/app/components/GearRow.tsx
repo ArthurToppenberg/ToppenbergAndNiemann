@@ -82,7 +82,11 @@ export function GearRow({ item, lang }: { item: GearItem; lang: Lang }) {
 
   return (
     <article className="grid grid-cols-[7rem_minmax(0,1fr)] items-start gap-x-4 gap-y-4 bg-surface-2 p-3 sm:grid-cols-[10rem_minmax(0,1fr)] lg:grid-cols-[13rem_minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-x-8 lg:p-4">
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface">
+      <div
+        className={`relative w-full overflow-hidden bg-surface ${
+          model ? "col-span-2 aspect-[16/10] sm:max-h-[26rem] lg:col-span-1 lg:aspect-[4/3] lg:max-h-none" : "aspect-[4/3]"
+        }`}
+      >
         {model ? (
           <button
             type="button"
@@ -102,7 +106,7 @@ export function GearRow({ item, lang }: { item: GearItem; lang: Lang }) {
         )}
       </div>
 
-      <div className="flex min-w-0 flex-col gap-1">
+      <div className={`flex min-w-0 flex-col gap-1 ${model ? "col-span-2 lg:col-span-1" : ""}`}>
         <div className="flex items-start justify-between gap-3">
           <h3 className="font-display text-lg font-bold leading-tight">{name}</h3>
           {quantity !== undefined && (

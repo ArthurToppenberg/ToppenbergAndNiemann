@@ -10,12 +10,14 @@ type Props = {
   className?: string;
 };
 
-// Respect reduced motion and data-saver: show the poster only, don't download the video.
+// Respect reduced motion and data-saver: show the poster only, don't download the video. Below `lg`
+// the home page is the phone version and this (hidden) hero is not on screen, so don't download it there.
 const shouldSkipVideo = () => {
   const connection = (navigator as Navigator & {
     connection?: { saveData?: boolean; effectiveType?: string };
   }).connection;
   return (
+    !matchMedia("(min-width: 1024px)").matches ||
     matchMedia("(prefers-reduced-motion: reduce)").matches ||
     !!connection?.saveData ||
     connection?.effectiveType === "2g" ||
@@ -28,20 +30,19 @@ export function HeroVideo({ src, poster, type, className }: Props) {
 
   useEffect(() => {
     const video = ref.current;
-    if (!video || !shouldSkipVideo()) return;
-    video.pause();
-    video.removeAttribute("autoplay");
-    video.preload = "none";
+    if (!video || shouldSkipVideo()) return;
+    // Started here, not with the `autoPlay` attribute, so a browser never fetches it before we know it's wanted.
+    video.preload = "metadata";
+    video.play().catch(() => {});
   }, []);
 
   return (
     <video
       ref={ref}
-      autoPlay
       muted
       loop
       playsInline
-      preload="metadata"
+      preload="none"
       poster={poster}
       disablePictureInPicture
       aria-hidden

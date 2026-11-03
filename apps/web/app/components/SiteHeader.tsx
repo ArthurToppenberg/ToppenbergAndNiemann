@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@app/ui/lib/utils";
-import { motion, useMotionValueEvent, useScroll } from "framer-motion";
+import { useMotionValueEvent, useScroll } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -11,9 +11,10 @@ import { Logo } from "./Logo";
 
 const NAV_ROUTES = ["about", "catalog", "events"] as const;
 
-// A plain bar: the wordmark, three pages, one action. On the homepage the first screen carries the
-// name (the logo, enlarged) and its own navigation, so the bar waits until that band has scrolled out
-// of view. The logo is therefore on screen at every scroll position.
+// A plain bar: the wordmark, three pages, one action. On the homepage at `lg` and up the first screen
+// carries the name (the logo, enlarged) and its own navigation, so the bar waits until that band has
+// scrolled out of view. The logo is therefore on screen at every scroll position. Below `lg` the home
+// page is the phone version, which has no such band: the bar is an ordinary sticky bar there.
 export function SiteHeader({ lang }: { lang: Lang }) {
   const t = getDictionary(lang);
   const otherLang: Lang = lang === "da" ? "en" : "da";
@@ -28,17 +29,23 @@ export function SiteHeader({ lang }: { lang: Lang }) {
   };
   useMotionValueEvent(scrollY, "change", checkBand);
   useEffect(checkBand, [pathname]);
+  // Rotating a phone or resizing the window changes whether the band is on screen at all.
+  useEffect(() => {
+    window.addEventListener("resize", checkBand);
+    return () => window.removeEventListener("resize", checkBand);
+  }, []);
   const [menuOpen, setMenuOpen] = useState(false);
 
   const hidden = home && !bandGone && !menuOpen;
 
   return (
-    <motion.header
+    <header
       inert={hidden}
-      className={cn("top-0 z-50 w-full bg-background", home ? "fixed inset-x-0" : "sticky")}
-      initial={false}
-      animate={{ y: hidden ? "-100%" : "0%" }}
-      transition={{ duration: 0.3, ease: "easeOut" }}
+      className={cn(
+        "sticky top-0 z-50 w-full bg-background transition-transform duration-300 ease-out",
+        home && "lg:fixed lg:inset-x-0",
+        hidden && "lg:-translate-y-full",
+      )}
     >
       <nav className="frame flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-3">
         <Link
@@ -106,6 +113,6 @@ export function SiteHeader({ lang }: { lang: Lang }) {
           </Link>
         </div>
       </nav>
-    </motion.header>
+    </header>
   );
 }

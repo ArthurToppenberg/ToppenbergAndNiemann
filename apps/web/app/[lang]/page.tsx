@@ -6,6 +6,7 @@ import { Hero } from "../components/home/Hero";
 import { HowItWorks } from "../components/home/HowItWorks";
 import { Intro } from "../components/home/Intro";
 import { Marquee } from "../components/home/Marquee";
+import { MobileHome } from "../components/home/MobileHome";
 import { RigIndex, type RigGroup, type RigItem } from "../components/home/RigIndex";
 import { getDictionary } from "../lib/dictionary";
 import { sections, type GearItem } from "../lib/gear";
@@ -51,17 +52,21 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
   return (
     <main className="w-full">
-      <Hero lang={lang} />
-      <Intro lang={lang} />
-      <Marquee words={t.home.marquee} />
-      <RigIndex
-        heading={rig.heading}
-        groups={groups}
-        catalogHref={href(lang, "catalog")}
-        catalogLabel={rig.allGear}
-      />
-      <HowItWorks lang={lang} />
-      <GalleryPrints lang={lang} />
+      <MobileHome lang={lang} />
+      {/* The tile layout is for screens from `lg` up; phones get MobileHome above. */}
+      <div className="hidden lg:block">
+        <Hero lang={lang} />
+        <Intro lang={lang} />
+        <Marquee words={t.home.marquee} />
+        <RigIndex
+          heading={rig.heading}
+          groups={groups}
+          catalogHref={href(lang, "catalog")}
+          catalogLabel={rig.allGear}
+        />
+        <HowItWorks lang={lang} />
+        <GalleryPrints lang={lang} />
+      </div>
       <ContactCTA lang={lang} />
     </main>
   );
