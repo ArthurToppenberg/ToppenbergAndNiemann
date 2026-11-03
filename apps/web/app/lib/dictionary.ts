@@ -15,7 +15,7 @@ const en = {
   cta: {
     heading: "Level up your next party.",
     body: "Send us the date, the venue and the guest count. You get a price for truss, lighting, speakers and DJ.",
-    send: "Send event details",
+    send: "Contact us",
   },
   home: {
     seeEvents: "See previous events",
@@ -127,19 +127,7 @@ const en = {
     title: "Contact",
     description:
       "Tell Toppenberg & Niemann about your event and get one quote for DJ, lights, and speakers.",
-    preferToTalk: "Prefer to talk",
-  },
-  form: {
-    name: "Your name",
-    phone: "Phone",
-    date: "Date of the event",
-    venue: "Venue",
-    venuePlaceholder: "Tent, hall or field, and where",
-    guests: "Roughly how many guests",
-    notes: "Anything else",
-    submit: "Open email draft",
-    subject: "Event enquiry",
-    lines: { name: "Name", phone: "Phone", date: "Date", venue: "Venue", guests: "Guests" },
+    preferToTalk: "Call or write",
   },
 };
 
@@ -160,7 +148,7 @@ const da: Dictionary = {
   cta: {
     heading: "Løft din næste fest.",
     body: "Send os datoen, stedet og antal gæster. Du får en pris på truss, lys, højttalere og DJ.",
-    send: "Send detaljer om eventet",
+    send: "Kontakt os",
   },
   home: {
     seeEvents: "Se tidligere events",
@@ -272,19 +260,7 @@ const da: Dictionary = {
     title: "Kontakt",
     description:
       "Fortæl Toppenberg & Niemann om dit event, og få ét tilbud på DJ, lys og højttalere.",
-    preferToTalk: "Foretrækker du at tale sammen",
-  },
-  form: {
-    name: "Dit navn",
-    phone: "Telefon",
-    date: "Dato for eventet",
-    venue: "Sted",
-    venuePlaceholder: "Telt, hal eller mark, og hvor",
-    guests: "Cirka hvor mange gæster",
-    notes: "Andet",
-    submit: "Åbn mailudkast",
-    subject: "Forespørgsel på event",
-    lines: { name: "Navn", phone: "Telefon", date: "Dato", venue: "Sted", guests: "Gæster" },
+    preferToTalk: "Ring eller skriv",
   },
 };
 
