@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Big_Shoulders, Hanken_Grotesk, IBM_Plex_Mono } from "next/font/google";
+import { Hanken_Grotesk, Libre_Franklin, Source_Serif_4 } from "next/font/google";
 import { MotionProvider } from "../components/MotionProvider";
+import { Reveal } from "../components/Reveal";
+import { ScrollDepth } from "../components/ScrollDepth";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
 import { contact } from "../lib/contact";
@@ -10,23 +12,23 @@ import { href, isLang, langs, type Lang } from "../lib/i18n";
 import { siteUrl } from "../lib/site";
 import "../globals.css";
 
+// Hanken Grotesk is only for the logo name-plate, which keeps its original lettering.
 const hanken = Hanken_Grotesk({
   variable: "--font-hanken",
   subsets: ["latin"],
 });
 
-const bigShoulders = Big_Shoulders({
-  variable: "--font-big-shoulders",
+const franklin = Libre_Franklin({
+  variable: "--font-franklin",
   subsets: ["latin"],
-  weight: ["700", "800", "900"],
-  // next/font has no fallback metrics for Big Shoulders and warns on every build.
-  adjustFontFallback: false,
+  weight: ["500", "700", "800"],
 });
 
-const plexMono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
+const sourceSerif = Source_Serif_4({
+  variable: "--font-source-serif",
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "600"],
+  style: ["normal", "italic"],
 });
 
 const brand = "Toppenberg & Niemann";
@@ -64,8 +66,9 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   return (
-    <html lang={lang} className="dark">
+    <html lang={lang} className="dark" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(lang)) }}
@@ -78,10 +81,12 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         />
       </head>
       <body
-        className={`${hanken.variable} ${bigShoulders.variable} ${plexMono.variable} antialiased`}
+        className={`${hanken.variable} ${franklin.variable} ${sourceSerif.variable} antialiased`}
       >
+        <ScrollDepth />
+        <Reveal />
         <MotionProvider>
-          <div className="flex min-h-screen flex-col bg-background text-foreground">
+          <div className="flex min-h-svh flex-col bg-background text-foreground">
             <SiteHeader lang={lang} />
             <div className="flex min-h-0 flex-1 flex-col">{children}</div>
             <SiteFooter lang={lang} />

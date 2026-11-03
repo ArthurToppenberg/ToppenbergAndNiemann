@@ -1,17 +1,18 @@
 "use client";
 
-import { Maximize2, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { getDictionary } from "../lib/dictionary";
 import type { Lang } from "../lib/i18n";
 
 type Props = {
   src: string;
+  poster?: string;
   name: string;
   lang: Lang;
 };
 
-export function ExpandableVideo({ src, name, lang }: Props) {
+export function ExpandableVideo({ src, poster, name, lang }: Props) {
   const t = getDictionary(lang).eventsPage;
   const dialog = useRef<HTMLDialogElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -55,6 +56,7 @@ export function ExpandableVideo({ src, name, lang }: Props) {
         <video
           ref={preview}
           src={src}
+          poster={poster}
           muted
           loop
           playsInline
@@ -62,8 +64,7 @@ export function ExpandableVideo({ src, name, lang }: Props) {
           aria-hidden="true"
           className="h-full w-full object-cover"
         />
-        <span className="absolute bottom-2 right-2 inline-flex items-center gap-2 bg-ink/70 px-3 py-1.5 text-xs font-semibold text-foreground transition-colors group-hover:bg-signal group-hover:text-ink">
-          <Maximize2 className="size-3.5" />
+        <span className="absolute bottom-2 right-2 inline-flex items-center gap-2 bg-ink/80 px-3 py-2 font-display text-base font-bold text-foreground transition-colors group-hover:bg-signal group-hover:text-ink">
           {t.expand}
         </span>
       </button>
@@ -78,13 +79,14 @@ export function ExpandableVideo({ src, name, lang }: Props) {
           type="button"
           onClick={close}
           aria-label={t.close}
-          className="absolute right-2 top-2 z-10 grid size-10 place-items-center bg-ink/70 text-foreground hover:bg-ink"
+          className="absolute right-2 top-2 z-10 grid size-11 place-items-center bg-ink/80 text-foreground hover:bg-ink"
         >
           <X className="size-5" />
         </button>
         <video
           ref={video}
           src={src}
+          poster={poster}
           controls
           loop
           playsInline

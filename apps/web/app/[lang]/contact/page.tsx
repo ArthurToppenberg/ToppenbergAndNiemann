@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Phone } from "lucide-react";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { contact } from "../../lib/contact";
 import { getDictionary } from "../../lib/dictionary";
@@ -14,29 +14,65 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/contact">)
   return pageMetadata(lang, "contact", { title: contactPage.title, description: contactPage.description });
 }
 
+const strip = [
+  "/events/kampsax-sommerfest-2026/photos/kampsax_sensommerfest_064.jpg",
+  "/events/kampsax-sommerfest-2026/photos/kampsax_sensommerfest_028.jpg",
+  "/gear/lights/kampsax-sommerfest.jpeg",
+];
+
 export default async function ContactPage({ params }: PageProps<"/[lang]/contact">) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = getDictionary(lang);
   return (
-    <main className="mx-auto w-full max-w-6xl px-5 pb-24 pt-16 sm:px-8 sm:pb-32 sm:pt-24">
-      <div className="flex flex-col gap-5 pb-14">
-        <h1 className="text-balance max-w-4xl font-display text-6xl font-black uppercase leading-[0.9] sm:text-8xl">
+    <main className="frame w-full pb-24 pt-16 sm:pb-32 sm:pt-24">
+      <div className="flex flex-col gap-8 pb-16 sm:pb-20">
+        <h1 data-reveal className="step-giant max-w-[9ch] text-balance">
           {t.contactPage.heading}
         </h1>
+        <p data-reveal style={{ "--d": "120ms" } as React.CSSProperties} className="step-lead max-w-[28ch]">
+          {t.contactPage.lead}
+        </p>
       </div>
-      <div className="grid gap-14 border-t pt-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <ContactForm lang={lang} />
-        <aside className="flex flex-col gap-3 lg:border-l lg:pl-10">
-          <p className="eyebrow text-muted-foreground">{t.contactPage.preferToTalk}</p>
-          <a href={contact.phoneHref} data-umami-event="contact-page-phone" className="inline-flex items-center gap-3 text-2xl font-semibold hover:text-signal">
-            <Phone className="size-5 shrink-0" />
-            {contact.phone}
-          </a>
-          <a href={contact.emailHref} data-umami-event="contact-page-email" className="break-all text-lg hover:text-signal">
-            {contact.email}
-          </a>
+      <div className="grid gap-16 lg:grid-cols-12 lg:gap-x-8">
+        <div className="lg:col-span-6">
+          <ContactForm lang={lang} />
+        </div>
+        <aside className="flex min-w-0 flex-col gap-10 lg:col-span-5 lg:col-start-8">
+          <div data-reveal style={{ "--d": "200ms" } as React.CSSProperties} className="flex flex-col gap-1">
+            <p className="step-lead pb-3">{t.contactPage.preferToTalk}</p>
+            <a
+              href={contact.phoneHref}
+              data-umami-event="contact-page-phone"
+              className="font-display text-[1.625rem] font-bold leading-tight text-signal hover:underline sm:text-4xl"
+            >
+              {contact.phone}
+            </a>
+            <a
+              href={contact.emailHref}
+              data-umami-event="contact-page-email"
+              className="break-words font-display text-[1.625rem] font-bold leading-tight text-signal hover:underline sm:text-4xl"
+            >
+              {contact.email}
+            </a>
+          </div>
+          <div data-reveal style={{ "--d": "300ms" } as React.CSSProperties} className="relative aspect-[3/2] w-full overflow-hidden bg-surface-2">
+            <Image
+              src="/events/kampsax-sommerfest-2026/photos/toppenbergDJ.jpg"
+              alt={t.contactPage.photoAlt}
+              fill
+              className="object-cover"
+              sizes="(min-width: 1024px) 40vw, 100vw"
+            />
+          </div>
         </aside>
+      </div>
+      <div className="grid gap-2 pt-24 sm:grid-cols-3 sm:pt-32">
+        {strip.map((src, i) => (
+          <div key={src} data-reveal style={{ "--d": `${i * 100}ms` } as React.CSSProperties} className="relative aspect-[4/3] overflow-hidden bg-surface-2">
+            <Image src={src} alt={t.contactPage.stripAlt(i + 1)} fill className="object-cover" sizes="(min-width: 640px) 33vw, 100vw" />
+          </div>
+        ))}
       </div>
     </main>
   );

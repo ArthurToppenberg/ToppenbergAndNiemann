@@ -30,3 +30,6 @@ next-env.d.ts
 # raw source media (large; web-ready assets live in apps/web/public)
 /media/
 apps/web/media/
+
+# tasteskill working files (screenshots, direction sheet)
+.taste-skill/

@@ -83,9 +83,9 @@ export function PhotoMosaic({ photos, alt }: { photos: string[]; alt: string }) 
   }, [photos]);
 
   return (
-    <ul className="grid grid-cols-3 gap-2 sm:gap-4">
+    <ul className="grid grid-cols-3 gap-2">
       {cells.map((layers, cell) => (
-        <li key={cell} className="relative aspect-[4/3] overflow-hidden border bg-muted">
+        <li key={cell} className="relative aspect-[4/3] overflow-hidden bg-surface-2">
           {layers.map((layer, depth) => (
             <Image
               key={layer.id}

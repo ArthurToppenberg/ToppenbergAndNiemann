@@ -6,7 +6,7 @@ import { AftermovieButton } from "../../components/AftermovieButton";
 import { ExpandableVideo } from "../../components/ExpandableVideo";
 import { ContactCTA } from "../../components/ContactCTA";
 import { getDictionary } from "../../lib/dictionary";
-import { eventName, events } from "../../lib/events";
+import { eventName, events, posters } from "../../lib/events";
 import { isLang } from "../../lib/i18n";
 import { pageMetadata } from "../../lib/metadata";
 
@@ -32,20 +32,20 @@ export default async function EventsPage({ params }: PageProps<"/[lang]/events">
   const t = getDictionary(lang);
   return (
     <main className="w-full">
-      <div className="mx-auto w-full max-w-6xl px-5 pb-20 pt-16 sm:px-8 sm:pb-28 sm:pt-24">
-        <div className="flex flex-col gap-5 pb-8">
-          <h1 className="font-display text-6xl font-black uppercase leading-[0.9] sm:text-8xl">
-            {t.eventsPage.heading}
-          </h1>
-        </div>
-
-        <nav aria-label={t.eventsPage.heading} className="pb-14">
-          <ul className="flex flex-col gap-2 font-display text-2xl font-bold uppercase">
+      <section className="frame grid gap-12 pb-24 pt-16 sm:pb-32 sm:pt-24 lg:grid-cols-12 lg:gap-x-8">
+        <h1 data-reveal className="step-giant max-w-[9ch] lg:col-span-8">
+          {t.eventsPage.heading}
+        </h1>
+        <p data-reveal style={{ "--d": "120ms" } as React.CSSProperties} className="step-lead max-w-[28ch] lg:col-span-8">
+          {t.eventsPage.lead}
+        </p>
+        <nav aria-label={t.eventsPage.heading} className="lg:col-span-4 lg:self-end">
+          <ul className="flex flex-col font-display text-xl font-bold">
             {events.map((event) => (
               <li key={event.name}>
                 <a
                   href={`#${slugify(eventName(event, lang))}`}
-                  className="underline-offset-4 hover:text-signal hover:underline"
+                  className="block py-1.5 transition-colors hover:text-signal"
                 >
                   {eventName(event, lang)}
                 </a>
@@ -53,52 +53,52 @@ export default async function EventsPage({ params }: PageProps<"/[lang]/events">
             ))}
           </ul>
         </nav>
+      </section>
 
-        <div className="flex flex-col border-t">
-          {events.map((event, eventIndex) => {
-            const { photos, videos = [], aftermovie } = event;
-            const name = eventName(event, lang);
-            return (
-            <section
-              key={event.name}
-              id={slugify(name)}
-              className="flex scroll-mt-20 flex-col gap-6 border-b py-10"
-            >
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-                <h2 className="font-display text-5xl font-extrabold uppercase leading-none text-signal sm:text-6xl">
-                  {name}
-                </h2>
-                {aftermovie && <AftermovieButton src={aftermovie} name={name} lang={lang} />}
-              </div>
-              {photos.length > MOSAIC_THRESHOLD && (
-                <PhotoMosaic photos={photos} alt={t.eventsPage.mosaicAlt(name)} />
-              )}
-              {(photos.length <= MOSAIC_THRESHOLD || videos.length > 0) && (
-                <ul className="grid gap-4 sm:grid-cols-3">
-                  {(photos.length <= MOSAIC_THRESHOLD ? photos : []).map((src, n) => (
-                    <li key={`${src}-${n}`} className="relative aspect-[4/3] overflow-hidden border bg-muted">
-                      <Image
-                        src={src}
-                        alt={t.eventsPage.photoAlt(name, n + 1)}
-                        fill
-                        loading={eventIndex === 0 || src === "/placeholder.svg" ? "eager" : "lazy"}
-                        className="object-cover"
-                        sizes="(min-width: 640px) 33vw, 100vw"
-                      />
-                    </li>
-                  ))}
-                  {videos.map((src) => (
-                    <li key={src} className="relative aspect-[4/3] overflow-hidden border bg-muted">
-                      <ExpandableVideo src={src} name={name} lang={lang} />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-            );
-          })}
-        </div>
-      </div>
+      {events.map((event, eventIndex) => {
+        const { photos, videos = [], aftermovie } = event;
+        const name = eventName(event, lang);
+        return (
+          <section
+            key={event.name}
+            id={slugify(name)}
+            className={`frame flex scroll-mt-16 flex-col gap-8 py-16 sm:py-24 ${
+              eventIndex % 2 === 0 ? "bg-surface" : "bg-surface-2"
+            }`}
+          >
+            <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+              <h2 data-reveal className="step-head max-w-[22ch] text-balance">
+                {name}
+              </h2>
+              {aftermovie && <AftermovieButton src={aftermovie} poster={posters[aftermovie]} name={name} lang={lang} />}
+            </div>
+            {photos.length > MOSAIC_THRESHOLD && (
+              <PhotoMosaic photos={photos} alt={t.eventsPage.mosaicAlt(name)} />
+            )}
+            {(photos.length <= MOSAIC_THRESHOLD || videos.length > 0) && (
+              <ul className="grid gap-2 sm:grid-cols-3">
+                {(photos.length <= MOSAIC_THRESHOLD ? photos : []).map((src, n) => (
+                  <li key={`${src}-${n}`} className="relative aspect-[4/3] overflow-hidden bg-surface-3">
+                    <Image
+                      src={src}
+                      alt={t.eventsPage.photoAlt(name, n + 1)}
+                      fill
+                      loading={eventIndex === 0 || src === "/placeholder.svg" ? "eager" : "lazy"}
+                      className="object-cover"
+                      sizes="(min-width: 640px) 33vw, 100vw"
+                    />
+                  </li>
+                ))}
+                {videos.map((src) => (
+                  <li key={src} className="relative aspect-[4/3] overflow-hidden bg-surface-3">
+                    <ExpandableVideo src={src} poster={posters[src]} name={name} lang={lang} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        );
+      })}
       <ContactCTA lang={lang} />
     </main>
   );

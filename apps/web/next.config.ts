@@ -1,6 +1,6 @@
 import path from "node:path";
 import type { NextConfig } from "next";
-import { defaultLang, href, internalPath, routeKeys } from "./app/lib/i18n.ts";
+import { defaultLang, href, internalPath, langs, routeKeys } from "./app/lib/i18n.ts";
 
 const nextConfig: NextConfig = {
   output: "standalone",
@@ -14,10 +14,13 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return {
       beforeFiles: [],
-      afterFiles: routeKeys.map((route) => ({
-        source: href(defaultLang, route),
-        destination: internalPath(defaultLang, route),
-      })),
+      // Every language, not only the default: an English slug that differs from its route folder
+      // (equipment -> catalog) needs the same rewrite.
+      afterFiles: langs
+        .flatMap((lang) =>
+          routeKeys.map((route) => ({ source: href(lang, route), destination: internalPath(lang, route) })),
+        )
+        .filter(({ source, destination }) => source !== destination),
       fallback: [],
     };
   },
@@ -36,7 +39,18 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
+    // "What we bring" (hvad-vi-tilbyder) became "About us": keep its old addresses alive.
+    const renamed = [
+      { source: "/hvad-vi-tilbyder", destination: href("da", "about") },
+      { source: "/en/what-we-bring", destination: href("en", "about") },
+      { source: "/what-we-bring", destination: href("en", "about") },
+      // "Catalog" (katalog) became "Equipment" (udstyr).
+      { source: "/katalog", destination: href("da", "catalog") },
+      { source: "/en/catalog", destination: href("en", "catalog") },
+      { source: "/catalog", destination: href("en", "catalog") },
+    ].map((r) => ({ ...r, permanent: true }));
     return [
+      ...renamed,
       ...routeKeys.map((route) => ({
         source: internalPath(defaultLang, route),
         destination: href(defaultLang, route),

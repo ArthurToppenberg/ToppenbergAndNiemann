@@ -7,11 +7,12 @@ import type { Lang } from "../lib/i18n";
 
 type Props = {
   src: string;
+  poster?: string;
   name: string;
   lang: Lang;
 };
 
-export function AftermovieButton({ src, name, lang }: Props) {
+export function AftermovieButton({ src, poster, name, lang }: Props) {
   const t = getDictionary(lang).eventsPage;
   const dialog = useRef<HTMLDialogElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -30,7 +31,7 @@ export function AftermovieButton({ src, name, lang }: Props) {
         onClick={open}
         data-umami-event="aftermovie-play"
         data-umami-event-name={name}
-        className="inline-flex h-12 shrink-0 items-center gap-3 bg-signal px-6 text-sm font-semibold text-ink transition-opacity hover:opacity-90"
+        className="inline-flex h-14 shrink-0 items-center gap-3 bg-signal px-6 font-display font-bold text-ink transition-transform active:scale-[0.98]"
       >
         <Play className="size-4 shrink-0 fill-current" />
         {t.playAftermovie}
@@ -46,13 +47,14 @@ export function AftermovieButton({ src, name, lang }: Props) {
           type="button"
           onClick={close}
           aria-label={t.close}
-          className="absolute right-2 top-2 z-10 grid size-10 place-items-center bg-ink/70 text-foreground hover:bg-ink"
+          className="absolute right-2 top-2 z-10 grid size-11 place-items-center bg-ink/80 text-foreground hover:bg-ink"
         >
           <X className="size-5" />
         </button>
         <video
           ref={video}
           src={src}
+          poster={poster}
           controls
           playsInline
           preload="none"

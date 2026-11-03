@@ -83,3 +83,10 @@ export const events: EventItem[] = [
 
 export const eventName = (e: EventItem, lang: "da" | "en") =>
   lang === "da" && e.nameDa ? e.nameDa : e.name;
+
+/** First frame of every clip, shown until it plays (public/…/<clip>.poster.jpg). */
+export const posters: Record<string, string> = Object.fromEntries(
+  events
+    .flatMap((e) => [...(e.videos ?? []), ...(e.aftermovie ? [e.aftermovie] : [])])
+    .map((v) => [v, v.replace(/\.mp4$/, ".poster.jpg")]),
+);

@@ -3,40 +3,53 @@
 
 @source "../../../packages/ui/src";
 
+/*
+ * Type: Libre Franklin does every heading, label and control; Source Serif 4 is the reading
+ * text. `font-sans` stays Hanken Grotesk because the logo name-plate is set in it and must not change.
+ */
 @theme inline {
   --font-sans: var(--font-hanken);
-  --font-display: var(--font-big-shoulders);
-  --font-mono: var(--font-plex-mono);
+  --font-serif: var(--font-source-serif);
+  --font-display: var(--font-franklin);
   --color-signal: var(--signal);
   --color-ink: var(--ink);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-bone: var(--bone);
 }
 
 /*
- * One look only: a dark stage with the yellow name-plate as the single accent.
- * Overrides the shared @app/ui tokens for this app, so packages/ui stays
- * untouched. The <html> element always carries `dark`, so both selectors match.
+ * One look only: a dark stage, the yellow name-plate as the single accent. Chapters of the
+ * page change the whole field (a tone step, or the yellow) instead of drawing lines.
+ * Overrides the shared @app/ui tokens for this app, so packages/ui stays untouched.
+ * The <html> element always carries `dark`, so both selectors match.
  */
 :root,
 .dark {
   color-scheme: dark;
-  --radius: 0.25rem;
+  --radius: 0;
   --signal: #f5c242;
   --ink: #171717;
+  --bone: #f3f3ef;
 
   --background: #0e0e0c;
-  --foreground: #f1eee4;
+  --surface: #161614;
+  --surface-2: #1f1f1c;
+  --surface-3: #2b2b27;
+  --foreground: #f3f3ef;
   --card: #161614;
-  --card-foreground: #f1eee4;
+  --card-foreground: #f3f3ef;
   --primary: var(--signal);
   --primary-foreground: var(--ink);
   --secondary: #1f1f1c;
-  --secondary-foreground: #f1eee4;
+  --secondary-foreground: #f3f3ef;
   --muted: #1f1f1c;
-  --muted-foreground: #a6a294;
-  --accent: #23231f;
-  --accent-foreground: #f1eee4;
-  --border: #2c2c27;
-  --input: #2c2c27;
+  --muted-foreground: #b9b7ae;
+  --accent: #2b2b27;
+  --accent-foreground: #f3f3ef;
+  --border: #2b2b27;
+  --input: #2b2b27;
   --ring: var(--signal);
 }
 
@@ -46,8 +59,11 @@ html {
 }
 
 body {
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-size: 1.125rem;
+  line-height: 1.55;
   text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
@@ -56,20 +72,70 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--signal);
+  outline: 3px solid var(--signal);
   outline-offset: 3px;
+}
+
+/* On the yellow field the focus ring has to be the dark ink. */
+.on-signal :focus-visible {
+  outline-color: var(--ink);
 }
 
 @utility text-balance {
   text-wrap: balance;
 }
 
-@utility eyebrow {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+/* Margins: one pair for the whole page; the type reaches for the edges. */
+@utility frame {
+  padding-inline: clamp(1rem, 2.2vw, 2rem);
+}
+
+/* Type steps. Everything on the page is one of these, plus the monument and giant words. */
+@utility step-small {
+  font-size: 1rem;
+  line-height: 1.45;
+}
+@utility step-lead {
+  font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  line-height: 1.4;
+}
+@utility step-head {
+  font-family: var(--font-franklin), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(2rem, 1.3rem + 3.2vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+@utility step-title {
+  font-family: var(--font-franklin), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(3rem, 1.2rem + 6.5vw, 6rem);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+@utility step-giant {
+  font-family: var(--font-franklin), system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(3.5rem, 11.5vw, 10rem);
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+}
+
+/* Edge-to-edge marquee: the page's one loud moment. Transform only. */
+@keyframes marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 48s linear infinite;
+}
+
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
 }
 
 /* Lights in the U stage diagram: each addressable segment flickers on its own. */
@@ -88,7 +154,29 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .segment-flicker {
+  .segment-flicker,
+  .marquee-track {
     animation: none;
+  }
+}
+
+/*
+ * Reveal on scroll, once. Hidden only when scripts run (.js) and motion is welcome; the parts of a
+ * section arrive in turn through --d (ms), set per element.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+    transition:
+      opacity 700ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms),
+      transform 900ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms);
+  }
+  .js [data-reveal].is-in {
+    opacity: 1;
+    transform: none;
+  }
+  .js [data-reveal="fade"] {
+    transform: none;
   }
 }

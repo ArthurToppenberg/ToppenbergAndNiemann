@@ -1,45 +1,47 @@
-import { ArrowRight, Mail, Phone } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { contact } from "../lib/contact";
 import { getDictionary } from "../lib/dictionary";
 import { href, type Lang } from "../lib/i18n";
 
+// The close inverts the page: the yellow becomes the ground, the dark becomes the ink.
 export function ContactCTA({ lang }: { lang: Lang }) {
   const t = getDictionary(lang);
+  const d = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
   return (
-    <section id="contact" className="scroll-mt-16 bg-signal text-ink">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-5 py-16 sm:px-8 sm:py-24">
-        <h2 className="text-balance max-w-3xl font-display text-6xl font-black uppercase leading-[0.9] sm:text-8xl">
-          {t.cta.heading}
-        </h2>
-        <p className="max-w-xl text-lg leading-relaxed">
-          {t.cta.body}
-        </p>
-        <div className="flex flex-wrap gap-3">
+    <section
+      id="contact"
+      className="on-signal frame flex min-h-[90svh] scroll-mt-16 flex-col justify-between gap-16 bg-signal py-12 text-ink sm:py-16"
+    >
+      <h2
+        data-reveal
+        className="max-w-[16ch] step-giant text-balance"
+      >
+        {t.cta.heading}
+      </h2>
+      <div className="grid items-end gap-10 lg:grid-cols-12">
+        <div className="flex flex-col gap-5 lg:col-span-5">
+          <p data-reveal style={d(100)} className="step-lead">
+            {t.cta.body}
+          </p>
+          <p data-reveal style={d(180)} className="flex flex-col gap-1 font-display font-bold">
+            <a href={contact.emailHref} data-umami-event="cta-email" className="w-fit break-all underline underline-offset-4">
+              {contact.email}
+            </a>
+            <a href={contact.phoneHref} data-umami-event="cta-phone" className="w-fit underline underline-offset-4">
+              {contact.phone}
+            </a>
+          </p>
+        </div>
+        <div data-reveal style={d(260)} className="flex lg:col-span-3 lg:col-start-10 lg:justify-end">
           <Link
             href={href(lang, "contact")}
             data-umami-event="cta-send-message"
-            className="inline-flex h-12 items-center gap-3 bg-ink px-6 text-sm font-semibold text-signal transition-opacity hover:opacity-90"
+            className="group inline-flex h-14 w-full items-center justify-between gap-4 bg-ink px-6 font-display font-bold text-signal transition-transform active:scale-[0.98] lg:w-auto"
           >
             {t.cta.send}
-            <ArrowRight className="size-4 shrink-0" />
+            <ArrowRight className="size-5 shrink-0 transition-transform group-hover:translate-x-1" />
           </Link>
-          <a
-            href={contact.emailHref}
-            data-umami-event="cta-email"
-            className="inline-flex h-12 min-w-0 items-center gap-3 border-2 border-ink px-6 text-sm font-semibold transition-colors hover:bg-ink/10"
-          >
-            <Mail className="size-4 shrink-0" />
-            <span className="break-all">{contact.email}</span>
-          </a>
-          <a
-            href={contact.phoneHref}
-            data-umami-event="cta-phone"
-            className="inline-flex h-12 items-center gap-3 border-2 border-ink px-6 text-sm font-semibold transition-colors hover:bg-ink/10"
-          >
-            <Phone className="size-4 shrink-0" />
-            {contact.phone}
-          </a>
         </div>
       </div>
     </section>

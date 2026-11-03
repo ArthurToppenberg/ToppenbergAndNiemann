@@ -1,35 +1,80 @@
 import Link from "next/link";
 import { contact } from "../lib/contact";
 import { getDictionary } from "../lib/dictionary";
-import { href, type Lang } from "../lib/i18n";
-import { Logo } from "./Logo";
+import { href, type Lang, type RouteKey } from "../lib/i18n";
+import { Monument } from "./Monument";
 
+const PAGE_ROUTES = ["about", "catalog", "events", "contact"] as const satisfies readonly RouteKey[];
+
+// The name comes first and runs the full width; the ways to reach us sit under it.
 export function SiteFooter({ lang }: { lang: Lang }) {
   const t = getDictionary(lang);
+  const otherLang: Lang = lang === "da" ? "en" : "da";
+  const pageLabel = {
+    about: t.nav.about,
+    catalog: t.nav.catalog,
+    events: t.nav.events,
+    contact: t.nav.getQuote,
+  };
+  const link = "block py-1 text-base hover:text-signal";
   return (
-    <footer className="border-t">
-      <div className="mx-auto flex max-w-6xl flex-col gap-10 px-5 py-12 sm:px-8 md:flex-row md:justify-between">
-        <div className="flex max-w-xs flex-col gap-4">
-          <Logo className="self-start" />
+    <footer className="@container frame flex min-h-[80svh] flex-col justify-between gap-20 bg-surface pb-8 pt-12 sm:pt-16">
+      <Monument className="text-signal" />
+
+      <div className="grid gap-12 lg:grid-cols-12">
+        <div className="flex min-w-0 flex-col gap-1 font-display font-bold lg:col-span-5">
+          <a
+            href={contact.emailHref}
+            data-umami-event="footer-email"
+            className="break-words text-[1.625rem] leading-tight text-signal hover:underline sm:text-4xl"
+          >
+            {contact.email}
+          </a>
+          <a
+            href={contact.phoneHref}
+            data-umami-event="footer-phone"
+            className="text-[1.625rem] leading-tight text-signal hover:underline sm:text-4xl"
+          >
+            {contact.phone}
+          </a>
         </div>
-        <div className="flex flex-wrap gap-x-16 gap-y-8 text-sm">
-          <div className="flex flex-col gap-2">
-            <span className="eyebrow text-muted-foreground">{t.footer.pages}</span>
-            <Link href={href(lang, "what-we-bring")} className="hover:text-signal">{t.nav.whatWeBring}</Link>
-            <Link href={href(lang, "events")} className="hover:text-signal">{t.nav.events}</Link>
-            <Link href={href(lang, "contact")} className="hover:text-signal">{t.nav.getQuote}</Link>
+        <div className="grid grid-cols-2 gap-x-8 gap-y-10 font-display sm:grid-cols-3 lg:col-span-6 lg:col-start-7">
+          <nav aria-label={t.footer.pages} className="flex flex-col">
+            <p className="pb-2 font-bold">{t.footer.pages}</p>
+            {PAGE_ROUTES.map((route) => (
+              <Link key={route} href={href(lang, route)} className={link}>
+                {pageLabel[route]}
+              </Link>
+            ))}
+          </nav>
+          <div className="flex flex-col">
+            <p className="pb-2 font-bold">{t.footer.follow}</p>
+            <a href={contact.instagram} target="_blank" rel="noopener noreferrer" className={link}>
+              Instagram
+            </a>
           </div>
-          <div className="flex min-w-0 flex-col gap-2">
-            <span className="eyebrow text-muted-foreground">{t.footer.contact}</span>
-            <a href={contact.phoneHref} data-umami-event="footer-phone" className="hover:text-signal">{contact.phone}</a>
-            <a href={contact.emailHref} data-umami-event="footer-email" className="break-all hover:text-signal">{contact.email}</a>
+          <div className="flex flex-col">
+            <p className="pb-2 font-bold">{lang === "da" ? "Sprog" : "Language"}</p>
+            <Link
+              href={href(otherLang, "home")}
+              hrefLang={otherLang}
+              lang={otherLang}
+              aria-label={t.nav.switchAria}
+              className={link}
+            >
+              {t.nav.switchLabel}
+            </Link>
           </div>
         </div>
       </div>
-      <div className="border-t">
-        <p className="eyebrow mx-auto max-w-6xl px-5 py-5 text-muted-foreground sm:px-8">
+
+      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 font-display text-base">
+        <p>
           &copy; {new Date().getFullYear()} Toppenberg &amp; Niemann
         </p>
+        <a href="#" className="py-2 hover:text-signal">
+          {t.footer.top}
+        </a>
       </div>
     </footer>
   );

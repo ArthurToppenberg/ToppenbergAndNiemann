@@ -4,13 +4,16 @@ import { cn } from "@app/ui/lib/utils";
 import { motion, useMotionValueEvent, useScroll } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { getDictionary } from "../lib/dictionary";
 import { href, resolveRoute, type Lang, type RouteKey } from "../lib/i18n";
 import { Logo } from "./Logo";
 
-const NAV_ROUTES = ["what-we-bring", "catalog", "events"] as const;
+const NAV_ROUTES = ["about", "catalog", "events"] as const;
 
+// A plain bar: the wordmark, three pages, one action. On the homepage the first screen carries the
+// name (the logo, enlarged) and its own navigation, so the bar waits until that band has scrolled out
+// of view. The logo is therefore on screen at every scroll position.
 export function SiteHeader({ lang }: { lang: Lang }) {
   const t = getDictionary(lang);
   const otherLang: Lang = lang === "da" ? "en" : "da";
@@ -18,27 +21,26 @@ export function SiteHeader({ lang }: { lang: Lang }) {
   const current: RouteKey = resolveRoute(pathname) ?? "home";
   const home = current === "home";
   const { scrollY } = useScroll();
-  const [scrolled, setScrolled] = useState(false);
-  useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 48));
-
-  // On the homepage the header floats over the video until the page scrolls.
+  const [bandGone, setBandGone] = useState(false);
+  const checkBand = () => {
+    const band = document.querySelector("[data-logo-band]");
+    setBandGone(band ? band.getBoundingClientRect().bottom <= 0 : true);
+  };
+  useMotionValueEvent(scrollY, "change", checkBand);
+  useEffect(checkBand, [pathname]);
   const [menuOpen, setMenuOpen] = useState(false);
-  const overVideo = home && !scrolled && !menuOpen;
+
+  const hidden = home && !bandGone && !menuOpen;
 
   return (
     <motion.header
-      className={cn(
-        "top-0 z-50 w-full transition-colors duration-300",
-        home ? "fixed inset-x-0" : "sticky",
-        overVideo
-          ? "bg-gradient-to-b from-black/70 to-transparent"
-          : "border-b bg-background/90 backdrop-blur",
-      )}
-      initial={{ y: -16, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.35, ease: "easeOut" }}
+      inert={hidden}
+      className={cn("top-0 z-50 w-full bg-background", home ? "fixed inset-x-0" : "sticky")}
+      initial={false}
+      animate={{ y: hidden ? "-100%" : "0%" }}
+      transition={{ duration: 0.3, ease: "easeOut" }}
     >
-      <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4 sm:px-8">
+      <nav className="frame flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-3">
         <Link
           href={href(lang, "home")}
           aria-label="Toppenberg & Niemann"
@@ -49,7 +51,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
         </Link>
         <button
           type="button"
-          className="-mr-2 inline-flex size-10 items-center justify-center text-foreground md:hidden"
+          className="-mr-2 inline-flex size-11 items-center justify-center text-foreground md:hidden"
           aria-label={menuOpen ? t.nav.closeMenu : t.nav.openMenu}
           aria-expanded={menuOpen}
           aria-controls="site-nav-links"
@@ -62,7 +64,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
         <div
           id="site-nav-links"
           className={cn(
-            "w-full flex-col items-stretch gap-1 md:flex md:w-auto md:flex-row md:items-center md:gap-7",
+            "w-full flex-col items-stretch gap-1 pb-3 font-display text-base md:flex md:w-auto md:flex-row md:items-center md:gap-8 md:pb-0",
             menuOpen ? "flex" : "hidden",
           )}
         >
@@ -75,19 +77,11 @@ export function SiteHeader({ lang }: { lang: Lang }) {
                 aria-current={isActive ? "page" : undefined}
                 onClick={() => setMenuOpen(false)}
                 className={cn(
-                  "eyebrow relative self-start py-3 transition-colors md:py-1",
-                  isActive ? "text-foreground" : "text-foreground/70 hover:text-foreground",
+                  "self-start py-3 transition-colors md:py-1",
+                  isActive ? "font-bold text-foreground" : "font-medium text-foreground/75 hover:text-foreground",
                 )}
               >
-                {{ "what-we-bring": t.nav.whatWeBring, catalog: t.nav.catalog, events: t.nav.events }[route]}
-                {isActive && (
-                  <motion.span
-                    className="absolute inset-x-0 bottom-1.5 md:-bottom-0.5 h-0.5 bg-signal"
-                    layoutId="nav-underline"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                    aria-hidden
-                  />
-                )}
+                {{ about: t.nav.about, catalog: t.nav.catalog, events: t.nav.events }[route]}
               </Link>
             );
           })}
@@ -95,7 +89,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
             href={href(lang, "contact")}
             data-umami-event="header-get-quote"
             onClick={() => setMenuOpen(false)}
-            className="eyebrow mt-2 inline-flex h-11 items-center justify-center bg-signal px-4 md:mt-0 md:h-9 text-ink transition-opacity hover:opacity-90"
+            className="mt-2 inline-flex h-12 items-center justify-center bg-signal px-5 font-bold text-ink transition-transform active:scale-[0.97] md:mt-0 md:h-10"
           >
             {t.nav.getQuote}
           </Link>
@@ -106,7 +100,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
             data-umami-event="language-switch"
             aria-label={t.nav.switchAria}
             onClick={() => setMenuOpen(false)}
-            className="eyebrow self-start py-3 text-foreground/70 transition-colors hover:text-foreground md:py-1"
+            className="self-start py-3 font-medium text-foreground/75 transition-colors hover:text-foreground md:py-1"
           >
             {t.nav.switchLabel}
           </Link>

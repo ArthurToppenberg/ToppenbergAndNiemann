@@ -12,14 +12,14 @@ export type L = Record<Lang, string>;
 export const same = (s: string): L => ({ da: s, en: s });
 export const byLang = (f: (lang: Lang) => string): L => ({ da: f("da"), en: f("en") });
 
-export const routeKeys = ["home", "what-we-bring", "catalog", "events", "contact"] as const;
+export const routeKeys = ["home", "about", "catalog", "events", "contact"] as const;
 export type RouteKey = (typeof routeKeys)[number];
 
 // URL slug per language. Internal folder names are the route keys.
 const slugs: Record<RouteKey, L> = {
   home: same(""),
-  "what-we-bring": { da: "hvad-vi-tilbyder", en: "what-we-bring" },
-  catalog: { da: "katalog", en: "catalog" },
+  about: { da: "om-os", en: "about" },
+  catalog: { da: "udstyr", en: "equipment" },
   events: same("events"),
   contact: { da: "kontakt", en: "contact" },
 };
