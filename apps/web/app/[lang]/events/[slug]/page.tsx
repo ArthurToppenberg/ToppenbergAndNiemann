@@ -99,14 +99,15 @@ export default async function EventPage({ params }: PageProps<"/[lang]/events/[s
 
       {event.image && (
         <section className="frame pb-16 sm:pb-24">
-          <div data-reveal className="relative aspect-[16/9] w-full overflow-hidden bg-surface-2">
+          {/* The picture is a portrait (A4) poster: shown whole, never cropped. */}
+          <div data-reveal className="relative mx-auto aspect-[1500/2122] w-full max-w-xl overflow-hidden bg-surface-2">
             <Image
               src={event.image}
               alt={t.eventPage.imageAlt(name)}
               fill
               priority
-              className="object-cover"
-              sizes="(min-width: 1024px) 80vw, 100vw"
+              className="object-contain"
+              sizes="(min-width: 640px) 576px, 100vw"
             />
           </div>
         </section>

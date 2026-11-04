@@ -39,7 +39,7 @@ Originally there was no range, no "from" price and no example, so a client could
 - Add an optional `quote` field per event in `events.ts`, with the person's name, role, organisation and an optional PDF link.
 - Show the quote on that event's card on the events page, in a short strip of two or three quotes on the homepage between "Tidligere events" and the closing CTA block, and as one quote on the contact page.
 - Show Danish quotes untranslated on the English site, marked "(på dansk)".
-- Also add one line per event (type, guest count, what we supplied), which needs facts from Arthur and Filip: the type, guest count and scope of each event, and whether "Pitbull" is the artist or the venue.
+- Also add one line per event (type, guest count, what we supplied), which needs facts from Arthur and Fillip: the type, guest count and scope of each event, and whether "Pitbull" is the artist or the venue.
 
 ### 3. Thin contact page — DONE
 - Originally `/kontakt` was a phone number and a Gmail address, with no form, no response time and no description of what happens after a client writes.
@@ -66,15 +66,15 @@ Outdoor events and tents are part of the pitch, so clients will look for rigging
 
 ### 8. Weak personal proof on Om os
 - "Arthur Toppenberg: DJ, International DJ" is vague. There are no sound clips or mix to hear.
-- "Filip Niemann: lysmand, der DJ'er lyset live" is charming, but neither bio says why a client should trust us with their event.
+- "Fillip Niemann: lysmand, der DJ'er lyset live" is charming, but neither bio says why a client should trust us with their event.
 - The "Se aftermovie" button on the events page is good, but there's no single "hear the DJ" proof.
 
 ### 9. Event pages and upcoming banner — BUILT
 Built: every event has its own page (`tnevents.dk/<slug>`, `/en/<slug>`), a site-wide banner lists upcoming events, and an event moves to "Tidligere events" the day after its date. Only Kampsax Winterfest (8 Jan 2027, confirmed) is upcoming; all other events are held.
 Done: the past event dates are in (taken as given by Arthur, not checked against anything; the invoices only show payment dates). The International Night is now named "Kampsax International Night" everywhere (event name and the lists on the homepage and events page).
 Still open (Arthur is fixing these):
-- **Winterfest picture.** It uses `/placeholder.svg` for now (`"image"` in `events.json`). Replace it with a real jpg or png; that also becomes the Instagram/social share preview (the placeholder is an SVG, so shares fall back to the site image).
-- **Winterfest details.** No venue, time or ticket link yet. Add `"ticketUrl"` to its entry in `events.json` for a ticket button.
+- **Winterfest share preview.** The poster (`/events/kampsax-winterfest/poster.jpg`, portrait A4) is on the event page and is also the share preview. Facebook/LinkedIn crop portrait images to a wide strip, so a dedicated 1200×630 share image would show better.
+- **Winterfest details.** The poster gives the times (doors 18:00, live bands 19:00, DJ 22:30, closing 03:00) but the page does not show them yet. No venue or ticket link. Add `"ticketUrl"` to its entry in `events.json` for a ticket button.
 - **Look at the homepage at desktop width** with the banner showing, since the hero height was adjusted for it and has not been seen in a browser.
 
 ### Open content, not code (from the issues above)

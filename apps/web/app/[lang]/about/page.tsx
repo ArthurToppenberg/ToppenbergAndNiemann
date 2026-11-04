@@ -16,10 +16,10 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/about">): 
 
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
 
-// Each person's picture shows their half of the night: the decks, the lights.
+// Each person's picture shows their half of the night: the decks, the booth.
 const photos = [
-  "/events/kampsax-sommerfest-2026/photos/toppenbergDJ.jpg",
-  "/gear/lights/kampsax-sommerfest.jpeg",
+  { src: "/events/kampsax-sommerfest-2026/photos/toppenbergDJ.jpg", position: "object-center" },
+  { src: "/about/duo.jpg", position: "object-[50%_47%]" },
 ];
 const strip = [
   "/events/kampsax-sommerfest-2026/photos/kampsax_sensommerfest_064.jpg",
@@ -34,23 +34,13 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
   return (
     <main className="w-full">
       <section className="frame grid gap-10 pb-24 pt-16 sm:pb-32 sm:pt-24 lg:grid-cols-12 lg:gap-x-8">
-        <div className="flex flex-col gap-8 lg:col-span-5">
+        <div className="flex flex-col gap-8 lg:col-span-8">
           <h1 data-reveal className="step-giant">
             {aboutPage.heading}
           </h1>
           <p data-reveal style={d(120)} className="step-lead max-w-[28ch]">
             {aboutPage.lead}
           </p>
-        </div>
-        <div data-reveal style={d(160)} className="relative aspect-[16/10] w-full overflow-hidden bg-surface-2 lg:col-span-7">
-          <Image
-            src="/hero/hero-poster.jpg"
-            alt={aboutPage.heroAlt}
-            fill
-            priority
-            className="object-cover"
-            sizes="(min-width: 1024px) 58vw, 100vw"
-          />
         </div>
       </section>
 
@@ -70,10 +60,10 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
               }`}
             >
               <Image
-                src={photos[i]}
+                src={photos[i].src}
                 alt={person.photoAlt}
                 fill
-                className="object-cover"
+                className={`object-cover ${photos[i].position}`}
                 sizes="(min-width: 1024px) 58vw, 100vw"
               />
             </div>

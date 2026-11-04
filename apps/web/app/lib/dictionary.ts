@@ -68,9 +68,9 @@ const en = {
   catalogCard: { photoAlt: (title: string) => `Photo of ${title.toLowerCase()}` },
   aboutPage: {
     heading: "About us",
-    lead: "Filip Niemann and Arthur Toppenberg are behind TNevents.",
+    lead: "Fillip Niemann and Arthur Toppenberg are behind TNevents.",
     title: "About us",
-    description: "Meet Filip Niemann and Arthur Toppenberg, the two behind Toppenberg & Niemann.",
+    description: "Meet Fillip Niemann and Arthur Toppenberg, the two behind Toppenberg & Niemann.",
     people: [
       {
         name: "Arthur Toppenberg",
@@ -80,14 +80,13 @@ const en = {
         photoAlt: "Arthur Toppenberg at the decks at Kampsax Summer Party",
       },
       {
-        name: "Filip Niemann",
+        name: "Fillip Niemann",
         role: "Lighting",
         text: "Light technician who DJs the lights live, all night.",
-        photoAlt: "Moving heads and light bars over the dance floor at Kampsax Summer Party",
+        photoAlt: "Fillip Niemann at the lighting desk with Arthur Toppenberg behind the decks under red stage lights",
       },
     ],
     together: "One team, one quote, one contact.",
-    heroAlt: "The dance floor at one of our events",
     stripAlt: (n: number) => `Photo ${n} from Kampsax Summer Party`,
   },
   catalogPage: {
@@ -111,7 +110,7 @@ const en = {
     followCta: "Follow on Instagram",
     tickets: "Tickets",
     allEvents: "All previous events",
-    imageAlt: (name: string) => `Picture for ${name}`,
+    imageAlt: (name: string) => `Poster for ${name}`,
     description: (name: string, date: string) => `${name}, ${date}. By Toppenberg & Niemann.`,
   },
   eventsPage: {
@@ -248,9 +247,9 @@ const da: Dictionary = {
   catalogCard: { photoAlt: (title: string) => `Billede af ${title.toLowerCase()}` },
   aboutPage: {
     heading: "Om os",
-    lead: "Filip Niemann og Arthur Toppenberg står bag TNevents.",
+    lead: "Fillip Niemann og Arthur Toppenberg står bag TNevents.",
     title: "Om os",
-    description: "Mød Filip Niemann og Arthur Toppenberg, de to bag Toppenberg & Niemann.",
+    description: "Mød Fillip Niemann og Arthur Toppenberg, de to bag Toppenberg & Niemann.",
     people: [
       {
         name: "Arthur Toppenberg",
@@ -260,14 +259,13 @@ const da: Dictionary = {
         photoAlt: "Arthur Toppenberg ved dækkene til Kampsax Sommerfest",
       },
       {
-        name: "Filip Niemann",
+        name: "Fillip Niemann",
         role: "Lys",
         text: "Lysmand, der DJ'er lyset live, hele natten.",
-        photoAlt: "Moving heads og lysbjælker over dansegulvet til Kampsax Sommerfest",
+        photoAlt: "Fillip Niemann ved lysbordet med Arthur Toppenberg bag DJ-pulten i rødt scenelys",
       },
     ],
     together: "Ét hold, ét tilbud, én kontakt.",
-    heroAlt: "Dansegulvet til et af vores events",
     stripAlt: (n: number) => `Billede ${n} fra Kampsax Sommerfest`,
   },
   catalogPage: {
@@ -291,7 +289,7 @@ const da: Dictionary = {
     followCta: "Følg på Instagram",
     tickets: "Billetter",
     allEvents: "Alle tidligere events",
-    imageAlt: (name: string) => `Billede til ${name}`,
+    imageAlt: (name: string) => `Plakat til ${name}`,
     description: (name: string, date: string) => `${name}, ${date}. Af Toppenberg & Niemann.`,
   },
   eventsPage: {
