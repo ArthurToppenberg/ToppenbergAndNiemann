@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
-import { X } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import type { GearItem } from "../lib/gear";
 import type { StageModel } from "../lib/stage-model";
 import { getDictionary } from "../lib/dictionary";
@@ -68,9 +68,10 @@ function StageExplorer({ model, name, lang, onClose }: { model: StageModel; name
 
 // One piece of gear as one row: a small picture, its name and how many we have, and its specs
 // beside it, so a whole section can be read at a glance.
-export function GearRow({ item, lang }: { item: GearItem; lang: Lang }) {
+// With `collapseSpecs`, the specs sit behind a "Technical details" toggle so the card reads simply.
+export function GearRow({ item, lang, collapseSpecs = false }: { item: GearItem; lang: Lang; collapseSpecs?: boolean }) {
   const t = getDictionary(lang).gear;
-  const { src, quantity, capacity, specs, model } = item;
+  const { src, quantity, capacity, price, priceIncludesCrew, specs, model } = item;
   const name = item.name[lang];
   const [explorerOpen, setExplorerOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -114,11 +115,27 @@ export function GearRow({ item, lang }: { item: GearItem; lang: Lang }) {
           )}
         </div>
         {capacity && <p className="text-muted-foreground">{t.supports(capacity[lang])}</p>}
+        {price && (
+          <p className="mt-2 font-display text-lg font-bold leading-tight text-signal">{price[lang]}</p>
+        )}
+        {price && priceIncludesCrew && <p className="text-muted-foreground">{t.priceIncludes}</p>}
       </div>
 
       {specs && (
         <div className="col-span-2 lg:col-span-1">
-          <Specs specs={specs} lang={lang} />
+          {collapseSpecs ? (
+            <details className="group">
+              <summary className="flex h-12 cursor-pointer list-none items-center justify-between gap-4 bg-surface-3 px-4 font-display font-bold transition-colors hover:text-signal [&::-webkit-details-marker]:hidden">
+                {t.technical}
+                <ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180" />
+              </summary>
+              <div className="pt-4">
+                <Specs specs={specs} lang={lang} />
+              </div>
+            </details>
+          ) : (
+            <Specs specs={specs} lang={lang} />
+          )}
         </div>
       )}
 

@@ -10,6 +10,10 @@ export type GearItem = {
   quantity?: number;
   /** Supported audience size, shown under the card title. */
   capacity?: L;
+  /** Starting price, shown under the capacity. */
+  price?: L;
+  /** Marks the price as including the light technician and DJ. */
+  priceIncludesCrew?: boolean;
   /** Shown behind the info icon on the card. */
   specs?: Spec[];
   /** Renders an interactive diagram instead of an image. */
@@ -106,12 +110,15 @@ export const sections: GearSection[] = [
         name: uStage.name,
         model: uStage,
         capacity: { da: "50–100 personer", en: "50–100 people" },
+        price: { da: "Fra 3.000 kr.", en: "From DKK 3,000" },
+        priceIncludesCrew: true,
         specs: stageSpecs(uStage),
       },
       {
         name: largeTripod.name,
         model: largeTripod,
         capacity: { da: "150–300 personer", en: "150–300 people" },
+        price: { da: "Pris efter behov", en: "Priced to your event" },
         specs: stageSpecs(largeTripod),
       },
     ],

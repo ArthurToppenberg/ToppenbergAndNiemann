@@ -39,8 +39,8 @@ export const catalog: CatalogItem[] = [
     slug: "stage",
     title: { da: "Truss", en: "Truss" },
     description: {
-      da: "Truss-konstruktioner på jorden, der gør et telt, en hal eller en mark til en scene. Vi får det til at virke, uanset pladsen.",
-      en: "Ground-supported truss rigs that turn a tent, hall or field into a stage. We will make it work, no matter the space.",
+      da: "Vi bygger scenen, så et telt, en hal eller en mark er klar til fest. Det virker, uanset pladsen.",
+      en: "We build the stage, so a tent, hall or field is ready for a party. It works, whatever the space.",
     },
     image: "/gear/truss/large-virtural-stage.jpg",
   },
@@ -48,8 +48,8 @@ export const catalog: CatalogItem[] = [
     slug: "sound",
     title: { da: "Højttalere", en: "Speakers" },
     description: {
-      da: "Fuldt PA-anlæg og subwoofere, mange af dem bygget selv, med tops tilpasset rummet og monitorer til DJ-bordet.",
-      en: "Full-range PA and subwoofers, many of them built in-house, with tops sized to the room and monitors for the booth.",
+      da: "Kraftig lyd med dyb bas, der fylder rummet. Mange af højttalerne har vi bygget selv.",
+      en: "Powerful sound with deep bass that fills the room. Many of the speakers we built ourselves.",
     },
     image: "/gear/speaker/cubo18_subwoofer.jpg",
   },
