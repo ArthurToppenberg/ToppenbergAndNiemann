@@ -19,7 +19,7 @@ The offer is clear at first glance: "Scene, lys, lyd og DJ i ét tilbud" says wh
 1. ~~Add a price indication, even a loose one.~~ **Done:** "Fra 3.000 kr." on the U-formet scene card (includes a live light technician and a DJ all night), plus a price line in the shared CTA block and on the contact page.
 2. Add a short line per past event: type, guest count, and what we supplied.
 3. ~~State the service area and a response time on the contact page.~~ **Done:** "Vi svarer inden for 1 hverdag."
-4. ~~Turn the equipment page into packages written in client language, with spec detail behind an expandable "technical details" section.~~ **Mostly done:** simplified page, see issue 5.
+4. ~~Turn the equipment page into packages written in client language, with spec detail behind an expandable "technical details" section.~~ **Done:** simplified page, see issue 5.
 5. Set up a professional email address (the form is back; see issue 3).
 
 ## Issues
@@ -51,9 +51,9 @@ Originally there was no range, no "from" price and no example, so a client could
 ### 4. Service area is missing — DONE
 Originally nothing said whether we travel outside Copenhagen or only work locally. Fixed: we work in Sjælland. "Hele Sjælland" / "All of Zealand" is now one of the hero facts on the homepage, and the contact page says "Vi kommer til hele Sjælland. Skriv, hvor eventet er."
 
-### 5. Equipment page is written for technicians — MOSTLY DONE
+### 5. Equipment page is written for technicians — DONE
 Done: the page is simplified. The two stage cards come first (capacity, price, what's included, specs behind "Tekniske detaljer"), then a plain "Det får du" section with three cards (stage, lights, sound) in client language, then the complete inventory collapsed into one "Hele udstyrslisten" section at the bottom. Brand and product names only appear in that list. The homepage anchors (`#stage`, `#lighting`, `#sound`, `#configurations`) still work.
-Still open: what sound each stage comes with. The stage model lists lights and a DJ table but no speakers, so the page does not say. Needs Arthur and Filip to confirm, then one line per stage card.
+Done: each stage card says "Vi medbringer de højttalere, der skal til for at fylde stedet." (we bring the speakers needed to fill the venue), and the sound card says the same. No speaker counts per stage are promised.
 
 Original problem:
 - Truss specs like "Hovedrør Ø50 × 2 mm" and "Segmenter 8" mean nothing to a buyer. A client needs to know which package fits, what it includes, and what they don't have to think about.
@@ -62,7 +62,7 @@ Original problem:
 ### 6. Light-type tags don't match the list
 The Lys section has tags for Strobes and Røgmaskine (smoke machine), but no strobe or smoke machine appears in the lighting list. Either add the items or remove the tags.
 
-**Status:** the tags are no longer shown on the equipment page (they are still in `catalog.ts`). Open until we confirm whether we own a strobe and a smoke machine.
+**Status:** the tags are no longer shown on the equipment page (they are still in `catalog.ts`). The smoke machine is now in the full equipment list under Lys with a placeholder image (`/placeholder.svg`); still needs a real photo, model and quantity (see the TODO in `gear.ts`). Strobes are still missing from the list: confirm we own one, then add it or drop the tag.
 
 ### 7. No safety, insurance or logistics information
 Outdoor events and tents are part of the pitch, so clients will look for rigging safety, liability cover and power requirements.

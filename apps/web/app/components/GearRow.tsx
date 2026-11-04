@@ -119,6 +119,7 @@ export function GearRow({ item, lang, collapseSpecs = false }: { item: GearItem;
           <p className="mt-2 font-display text-lg font-bold leading-tight text-signal">{price[lang]}</p>
         )}
         {price && priceIncludesCrew && <p className="text-muted-foreground">{t.priceIncludes}</p>}
+        {model && <p className="text-muted-foreground">{t.soundIncluded}</p>}
       </div>
 
       {specs && (

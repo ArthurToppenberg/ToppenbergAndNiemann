@@ -131,6 +131,8 @@ export const sections: GearSection[] = [
       item("lights", "euro-light-long.jpg", light("Euro light, long", "Euro-lys, lang"), { quantity: stocked("Euro light, long", 8), specs: lightBar(same("1 m"), 4) }),
       item("lights", "euro-light-short.jpg", light("Euro light, short", "Euro-lys, kort"), { quantity: stocked("Euro light, short", 6), specs: lightBar(same("50 cm"), 1) }),
       item("lights", "stariville.jpg", same("Stairville"), { quantity: 2, specs: lightBar(same("1 m"), 8) }),
+      // TODO: swap in a real photo (e.g. /catalog/lights/smoke-machine.jpg), and add quantity and model.
+      { name: { da: "Røgmaskine", en: "Smoke machine" }, src: "/placeholder.svg" },
     ],
   },
   {

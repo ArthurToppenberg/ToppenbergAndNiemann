@@ -48,8 +48,8 @@ export const catalog: CatalogItem[] = [
     slug: "sound",
     title: { da: "Højttalere", en: "Speakers" },
     description: {
-      da: "Kraftig lyd med dyb bas, der fylder rummet. Mange af højttalerne har vi bygget selv.",
-      en: "Powerful sound with deep bass that fills the room. Many of the speakers we built ourselves.",
+      da: "Vi medbringer de højttalere, der skal til for at fylde stedet, med dyb bas. Mange af dem har vi bygget selv.",
+      en: "We bring the speakers needed to fill your venue, with deep bass. Many of them we built ourselves.",
     },
     image: "/gear/speaker/cubo18_subwoofer.jpg",
   },
