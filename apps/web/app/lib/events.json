@@ -1,0 +1,44 @@
+[
+  {
+    "slug": "kampsax-winterfest",
+    "name": "Kampsax Winterfest",
+    "date": "2027-01-08"
+  },
+  {
+    "slug": "kampsax-sommerfest-2026",
+    "name": "Kampsax Summer Party 2026",
+    "nameDa": "Kampsax Sommerfest 2026",
+    "date": "2026-09-26",
+    "dateIsPlaceholder": true
+  },
+  {
+    "slug": "pitbull-2026",
+    "name": "Pitbull 2026",
+    "date": "2026-09-12",
+    "dateIsPlaceholder": true
+  },
+  {
+    "slug": "sensommer-2026",
+    "name": "Sensommer 2026",
+    "date": "2026-08-29",
+    "dateIsPlaceholder": true
+  },
+  {
+    "slug": "kampsax-bbq-2026",
+    "name": "Kampsax BBQ 2026",
+    "date": "2026-06-05",
+    "dateIsPlaceholder": true
+  },
+  {
+    "slug": "international-night-2026",
+    "name": "DTU International Night 2026",
+    "date": "2026-03-13",
+    "dateIsPlaceholder": true
+  },
+  {
+    "slug": "marathon-bar-2026",
+    "name": "MARATHON BAR 2026",
+    "date": "2026-02-27",
+    "dateIsPlaceholder": true
+  }
+]

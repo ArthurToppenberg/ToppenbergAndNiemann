@@ -6,8 +6,10 @@ import { Reveal } from "../components/Reveal";
 import { ScrollDepth } from "../components/ScrollDepth";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
+import { BANNER_HEIGHT, UpcomingBanner } from "../components/UpcomingBanner";
 import { contact } from "../lib/contact";
 import { getDictionary } from "../lib/dictionary";
+import { events, splitEvents } from "../lib/events";
 import { href, isLang, langs, type Lang } from "../lib/i18n";
 import { siteUrl } from "../lib/site";
 import "../globals.css";
@@ -34,6 +36,9 @@ const sourceSerif = Source_Serif_4({
 const brand = "Toppenberg & Niemann";
 
 export const dynamicParams = false;
+
+// The banner lists upcoming events, which changes with the calendar, so pages are rebuilt hourly.
+export const revalidate = 3600;
 
 export const generateStaticParams = () => langs.map((lang) => ({ lang }));
 
@@ -65,6 +70,7 @@ const jsonLd = (lang: Lang) => ({
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
+  const { upcoming } = splitEvents();
   return (
     <html lang={lang} className="dark" suppressHydrationWarning>
       <head>
@@ -86,8 +92,12 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <ScrollDepth />
         <Reveal />
         <MotionProvider>
-          <div className="flex min-h-svh flex-col bg-background text-foreground">
-            <SiteHeader lang={lang} />
+          <div
+            className="flex min-h-svh flex-col bg-background text-foreground"
+            style={upcoming.length > 0 ? ({ "--banner-h": BANNER_HEIGHT } as React.CSSProperties) : undefined}
+          >
+            <UpcomingBanner lang={lang} events={upcoming} />
+            <SiteHeader lang={lang} eventSlugs={events.map((e) => e.slug)} />
             <div className="flex min-h-0 flex-1 flex-col">{children}</div>
             <SiteFooter lang={lang} />
           </div>

@@ -34,7 +34,7 @@ export function Hero({ lang }: { lang: Lang }) {
     `${href(lang, "catalog")}#configurations`,
   ];
   return (
-    <section className="grid gap-2 bg-background p-2 lg:h-svh lg:min-h-[40rem] lg:grid-rows-[auto_4rem_minmax(0,1fr)]">
+    <section className="grid gap-2 bg-background p-2 lg:h-[calc(100svh-var(--banner-h,0px))] lg:min-h-[40rem] lg:grid-rows-[auto_4rem_minmax(0,1fr)]">
       <div data-reveal="fade" data-logo-band className={`${tile} @container bg-signal text-ink`}>
         <div className="px-[1.6cqw] py-[1.7cqw]">
           <Monument as="h1" />

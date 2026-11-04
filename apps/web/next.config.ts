@@ -1,6 +1,22 @@
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { NextConfig } from "next";
-import { defaultLang, href, internalPath, langs, routeKeys } from "./app/lib/i18n.ts";
+import {
+  assertEventSlugs,
+  defaultLang,
+  eventHref,
+  eventInternalPath,
+  href,
+  internalPath,
+  langs,
+  routeKeys,
+} from "./app/lib/i18n.ts";
+
+// Read as plain JSON: the config is loaded before the app's own module setup exists.
+const eventSlugs: string[] = JSON.parse(readFileSync(path.join(__dirname, "app/lib/events.json"), "utf8")).map(
+  (e: { slug: string }) => e.slug,
+);
+assertEventSlugs(eventSlugs);
 
 const nextConfig: NextConfig = {
   output: "standalone",
@@ -20,7 +36,13 @@ const nextConfig: NextConfig = {
         .flatMap((lang) =>
           routeKeys.map((route) => ({ source: href(lang, route), destination: internalPath(lang, route) })),
         )
-        .filter(({ source, destination }) => source !== destination),
+        .filter(({ source, destination }) => source !== destination)
+        // Each event gets its own address at the root: /kampsax-winterfest, /en/kampsax-winterfest.
+        .concat(
+          langs.flatMap((lang) =>
+            eventSlugs.map((slug) => ({ source: eventHref(lang, slug), destination: eventInternalPath(lang, slug) })),
+          ),
+        ),
       fallback: [],
     };
   },
@@ -56,6 +78,14 @@ const nextConfig: NextConfig = {
         destination: href(defaultLang, route),
         permanent: true,
       })),
+      // An event has one public address: send the internal /…/events/<slug> path there.
+      ...langs.flatMap((lang) =>
+        eventSlugs.map((slug) => ({
+          source: eventInternalPath(lang, slug),
+          destination: eventHref(lang, slug),
+          permanent: true,
+        })),
+      ),
       // The site used to be English at the root: keep those old URLs working.
       ...routeKeys
         .map((route) => ({ route, legacy: href("en", route).replace(/^\/en/, "") || "/" }))

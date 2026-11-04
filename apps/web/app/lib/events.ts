@@ -1,12 +1,30 @@
-export type EventItem = {
+import data from "./events.json" with { type: "json" };
+import { assertEventSlugs } from "./i18n.ts";
+import { isUpcoming, todayInCopenhagen } from "./event-dates.ts";
+
+/** One entry in events.json: everything about an event except its photos and videos. */
+export type EventMeta = {
+  /** The event's address: tnevents.dk/<slug>. */
+  slug: string;
   name: string;
   /** Danish display name, when it differs from `name`. */
   nameDa?: string;
+  /** The day it happens, "YYYY-MM-DD". The event moves to "previous" the day after. */
+  date: string;
+  /** True while `date` is made up and still needs the real one. */
+  dateIsPlaceholder?: boolean;
+  /** Optional ticket link; the event page shows a button only when this is set. */
+  ticketUrl?: string;
+};
+
+export type EventMedia = {
   photos: string[];
   videos?: string[];
   /** Full-length after movie, played in a modal from a button by the title. */
   aftermovie?: string;
 };
+
+export type EventItem = EventMeta & EventMedia;
 
 const PLACEHOLDER = "/placeholder.svg";
 
@@ -25,18 +43,15 @@ const range = (from: number, to: number) =>
 
 // Which photos are listed is deliberate: scripts/media.mjs prunes everything
 // in public/ that isn't referenced from here or from app/.
-export const events: EventItem[] = [
-  {
-    name: "Kampsax Summer Party 2026",
-    nameDa: "Kampsax Sommerfest 2026",
+const media: Record<string, EventMedia> = {
+  "kampsax-sommerfest-2026": {
     aftermovie: "/events/kampsax-sommerfest-2026/videos/aftermovie.mp4",
     photos: photos("kampsax-sommerfest-2026", [
       "toppenbergDJ.jpg",
       ...numbered("kampsax_sensommerfest_", range(1, 106), "jpg", 3),
     ]),
   },
-  {
-    name: "Pitbull 2026",
+  "pitbull-2026": {
     photos: [],
     videos: videos("pitbull-2026", [
       "att.S_N-slklcPxxuVgG04fH1RGhae2HeDBotHrGDilaOPc.mp4",
@@ -44,17 +59,14 @@ export const events: EventItem[] = [
       "att.-ZYZ00dUOUKkord3Ugcw6H-u_I2oMdZPtaSxpYsq5bQ.mp4"
     ]),
   },
-  {
-    name: "Sensommer 2026",
+  "sensommer-2026": {
     photos: [],
     videos: videos("sensommer-2026", ["crowd.mp4"]),
   },
-  {
-    name: "Kampsax BBQ 2026",
+  "kampsax-bbq-2026": {
     photos: photos("kampsax-bbq-2026", numbered("party-", [1, 5, 10, 15, 20, 23], "jpg", 2)),
   },
-  {
-    name: "DTU International Night 2026",
+  "international-night-2026": {
     photos: photos(
       "international-night-2026",
       numbered(
@@ -78,8 +90,32 @@ export const events: EventItem[] = [
       ),
     ),
   },
-  { name: "MARATHON BAR 2026", photos: [PLACEHOLDER, PLACEHOLDER, PLACEHOLDER] },
-];
+  "marathon-bar-2026": { photos: [PLACEHOLDER, PLACEHOLDER, PLACEHOLDER] },
+};
+
+const metas: EventMeta[] = data;
+assertEventSlugs(metas.map((m) => m.slug));
+for (const slug of Object.keys(media)) {
+  if (!metas.some((m) => m.slug === slug)) throw new Error(`events.ts has media for "${slug}" but events.json has no such event`);
+}
+
+/** Every event, newest first. An event with no entry in `media` (an upcoming one) has no photos yet. */
+export const events: EventItem[] = metas
+  .map((meta): EventItem => ({ ...(media[meta.slug] ?? { photos: [] }), ...meta }))
+  .sort((a, b) => b.date.localeCompare(a.date));
+
+export const eventBySlug = (slug: string) => events.find((e) => e.slug === slug);
+
+/**
+ * Splits the events around today's date in Copenhagen: `upcoming` is soonest first, `past` newest first.
+ * Pages call this while they render and are revalidated hourly, so an event moves from one list
+ * to the other on its own the day after it happens.
+ */
+export function splitEvents(today = todayInCopenhagen()) {
+  const upcoming = events.filter((e) => isUpcoming(e.date, today)).reverse();
+  const past = events.filter((e) => !isUpcoming(e.date, today));
+  return { upcoming, past };
+}
 
 export const eventName = (e: EventItem, lang: "da" | "en") =>
   lang === "da" && e.nameDa ? e.nameDa : e.name;

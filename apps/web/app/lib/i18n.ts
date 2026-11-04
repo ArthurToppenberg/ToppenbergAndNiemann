@@ -44,6 +44,53 @@ export function resolveRoute(pathname: string): RouteKey | undefined {
   return routeKeys.find((r) => langs.some((l) => slugs[r][l] === slug || r === slug));
 }
 
+// Event pages live at the root: tnevents.dk/<slug> in Danish, tnevents.dk/en/<slug> in English.
+// Internally they are app/[lang]/events/[slug], reached through a rewrite per event (next.config.ts).
+
+/** Public URL path of an event page. */
+export const eventHref = (lang: Lang, slug: string) => (lang === defaultLang ? `/${slug}` : `/${lang}/${slug}`);
+
+/** Internal (rewrite target) path of an event page. */
+export const eventInternalPath = (lang: Lang, slug: string) => `/${lang}/events/${slug}`;
+
+/**
+ * The event slug a pathname points at, if it is one of `slugs`. Takes the public form
+ * (/kampsax-winterfest, what the browser has) and the internal one (/da/events/kampsax-winterfest,
+ * what the server sees while prerendering), so the server and client agree.
+ */
+export function eventSlugFromPath(pathname: string, slugs: readonly string[]): string | undefined {
+  const parts = pathname.split("/").filter(Boolean);
+  if (parts[0] && isLang(parts[0])) parts.shift();
+  if (parts.length === 2 && parts[0] === "events") parts.shift();
+  return parts.length === 1 && slugs.includes(parts[0]) ? parts[0] : undefined;
+}
+
+// Top-level names that already mean something: other pages, the language prefixes and folders in public/.
+const reservedSlugs = new Set<string>([
+  ...routeKeys.flatMap((route) => langs.map((lang) => slugs[route][lang])),
+  ...routeKeys,
+  ...langs,
+  "catalog",
+  "events",
+  "gear",
+  "hero",
+  "api",
+  "sitemap.xml",
+  "robots.txt",
+  "placeholder.svg",
+]);
+
+/** Throws if an event slug is malformed, repeated, or would shadow a real page or folder. */
+export function assertEventSlugs(eventSlugs: readonly string[]) {
+  const seen = new Set<string>();
+  for (const slug of eventSlugs) {
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) throw new Error(`Event slug "${slug}" must be lowercase letters, digits and dashes`);
+    if (reservedSlugs.has(slug)) throw new Error(`Event slug "${slug}" is already used by a page or folder`);
+    if (seen.has(slug)) throw new Error(`Event slug "${slug}" is used twice`);
+    seen.add(slug);
+  }
+}
+
 /** Decimal number in the language's format: 2.5 -> "2,5" in Danish. */
 export const num = (lang: Lang, n: number) => (lang === "da" ? String(n).replace(".", ",") : String(n));
 export const metres = (lang: Lang, mm: number) => `${num(lang, mm / 1000)} m`;

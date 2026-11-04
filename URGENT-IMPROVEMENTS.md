@@ -75,3 +75,5 @@ Outdoor events and tents are part of the pitch, so clients will look for rigging
 - Danish routes are localized and sit at the root (`/udstyr`, `/om-os`, `/kontakt`, `/events`). English routes are under `/en`.
 - The DJ lives on Om os, not Udstyr.
 - The Equipment nav item is "Udstyr", and the events page is "Tidligere events".
+- Events live in `apps/web/app/lib/events.json` (slug, name, optional `nameDa`, `date` as `YYYY-MM-DD`, optional `ticketUrl`). Photos and videos stay in `events.ts`, keyed by slug. To add an upcoming event, add one entry to the JSON; it gets its own page at `tnevents.dk/<slug>` (`/en/<slug>` in English) and a spot in the banner. The day after its date it moves to "Tidligere events" by itself (pages are rebuilt hourly). A slug must not clash with a page or folder name; the build fails if it does.
+- The dates of the six past events are made up (`"dateIsPlaceholder": true` in the JSON). Replace them with the real dates and delete that flag.

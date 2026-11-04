@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { href, langs, localeTag, defaultLang, type Lang, type RouteKey } from "./i18n.ts";
+import { eventHref, href, langs, localeTag, defaultLang, type Lang, type RouteKey } from "./i18n.ts";
 import { siteUrl } from "./site.ts";
 
 const absolute = (lang: Lang, route: RouteKey) => `${siteUrl}${href(lang, route) === "/" ? "" : href(lang, route)}`;
@@ -29,6 +29,39 @@ export function pageMetadata(
       siteName: "Toppenberg & Niemann",
       locale: localeTag[lang],
       url: absolute(lang, route),
+      title: fullTitle,
+      description,
+      images: [{ url: "/hero/hero-poster.jpg" }],
+    },
+  };
+}
+
+const absoluteEvent = (lang: Lang, slug: string) => `${siteUrl}${eventHref(lang, slug)}`;
+
+/** Canonical + hreflang alternates for an event page. */
+export const eventAlternatesFor = (lang: Lang, slug: string): NonNullable<Metadata["alternates"]> => ({
+  canonical: absoluteEvent(lang, slug),
+  languages: {
+    ...Object.fromEntries(langs.map((l) => [l, absoluteEvent(l, slug)])),
+    "x-default": absoluteEvent(defaultLang, slug),
+  },
+});
+
+export function eventMetadata(
+  lang: Lang,
+  slug: string,
+  { title, description }: { title: string; description: string },
+): Metadata {
+  const fullTitle = `${title} — Toppenberg & Niemann`;
+  return {
+    title,
+    description,
+    alternates: eventAlternatesFor(lang, slug),
+    openGraph: {
+      type: "website",
+      siteName: "Toppenberg & Niemann",
+      locale: localeTag[lang],
+      url: absoluteEvent(lang, slug),
       title: fullTitle,
       description,
       images: [{ url: "/hero/hero-poster.jpg" }],

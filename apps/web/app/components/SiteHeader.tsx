@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getDictionary } from "../lib/dictionary";
-import { href, resolveRoute, type Lang, type RouteKey } from "../lib/i18n";
+import { eventHref, eventSlugFromPath, href, resolveRoute, type Lang, type RouteKey } from "../lib/i18n";
 import { Logo } from "./Logo";
 
 const NAV_ROUTES = ["about", "catalog", "events"] as const;
@@ -15,11 +15,14 @@ const NAV_ROUTES = ["about", "catalog", "events"] as const;
 // carries the name (the logo, enlarged) and its own navigation, so the bar waits until that band has
 // scrolled out of view. The logo is therefore on screen at every scroll position. Below `lg` the home
 // page is the phone version, which has no such band: the bar is an ordinary sticky bar there.
-export function SiteHeader({ lang }: { lang: Lang }) {
+export function SiteHeader({ lang, eventSlugs }: { lang: Lang; eventSlugs: string[] }) {
   const t = getDictionary(lang);
   const otherLang: Lang = lang === "da" ? "en" : "da";
   const pathname = usePathname();
-  const current: RouteKey = resolveRoute(pathname) ?? "home";
+  // An event page (tnevents.dk/<slug>) belongs to "Previous events" in the nav, and the language
+  // switch keeps you on the same event.
+  const eventSlug = eventSlugFromPath(pathname, eventSlugs);
+  const current: RouteKey = eventSlug ? "events" : (resolveRoute(pathname) ?? "home");
   const home = current === "home";
   const { scrollY } = useScroll();
   const [bandGone, setBandGone] = useState(false);
@@ -43,7 +46,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
       inert={hidden}
       className={cn(
         "sticky top-0 z-50 w-full bg-background transition-transform duration-300 ease-out",
-        home && "lg:fixed lg:inset-x-0",
+        home && "lg:fixed lg:inset-x-0 lg:top-0",
         hidden && "lg:-translate-y-full",
       )}
     >
@@ -101,7 +104,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
             {t.nav.getQuote}
           </Link>
           <Link
-            href={href(otherLang, current)}
+            href={eventSlug ? eventHref(otherLang, eventSlug) : href(otherLang, current)}
             hrefLang={otherLang}
             lang={otherLang}
             data-umami-event="language-switch"
