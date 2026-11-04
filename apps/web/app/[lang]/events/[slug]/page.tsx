@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AftermovieButton } from "../../../components/AftermovieButton";
@@ -26,6 +27,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/events/[sl
   return eventMetadata(lang, slug, {
     title: name,
     description: eventPage.description(name, formatEventDate(lang, event.date)),
+    image: event.image,
   });
 }
 
@@ -94,6 +96,21 @@ export default async function EventPage({ params }: PageProps<"/[lang]/events/[s
           )}
         </div>
       </section>
+
+      {event.image && (
+        <section className="frame pb-16 sm:pb-24">
+          <div data-reveal className="relative aspect-[16/9] w-full overflow-hidden bg-surface-2">
+            <Image
+              src={event.image}
+              alt={t.eventPage.imageAlt(name)}
+              fill
+              priority
+              className="object-cover"
+              sizes="(min-width: 1024px) 80vw, 100vw"
+            />
+          </div>
+        </section>
+      )}
 
       {hasMedia && (
         <section className="frame flex flex-col gap-8 bg-surface py-16 sm:py-24">

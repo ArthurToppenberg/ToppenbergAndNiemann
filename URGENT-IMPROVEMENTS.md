@@ -69,11 +69,24 @@ Outdoor events and tents are part of the pitch, so clients will look for rigging
 - "Filip Niemann: lysmand, der DJ'er lyset live" is charming, but neither bio says why a client should trust us with their event.
 - The "Se aftermovie" button on the events page is good, but there's no single "hear the DJ" proof.
 
+### 9. Event pages and upcoming banner — BUILT
+Built: every event has its own page (`tnevents.dk/<slug>`, `/en/<slug>`), a site-wide banner lists upcoming events, and an event moves to "Tidligere events" the day after its date. Only Kampsax Winterfest (8 Jan 2027, confirmed) is upcoming; all other events are held.
+Done: the past event dates are in (taken as given by Arthur, not checked against anything; the invoices only show payment dates). The International Night is now named "Kampsax International Night" everywhere (event name and the lists on the homepage and events page).
+Still open (Arthur is fixing these):
+- **Winterfest picture.** It uses `/placeholder.svg` for now (`"image"` in `events.json`). Replace it with a real jpg or png; that also becomes the Instagram/social share preview (the placeholder is an SVG, so shares fall back to the site image).
+- **Winterfest details.** No venue, time or ticket link yet. Add `"ticketUrl"` to its entry in `events.json` for a ticket button.
+- **Look at the homepage at desktop width** with the banner showing, since the hero height was adjusted for it and has not been seen in a browser.
+
+### Open content, not code (from the issues above)
+- **#2** Letters of recommendation and a written yes to publish names and quotes; one line per event (type, guest count, what we supplied); whether "Pitbull" is the artist or the venue; real photos for Marathon Bar (placeholders now).
+- **#7** Safety, insurance and logistics facts: liability cover, power requirements.
+- **#8** A short mix or clip of Arthur and real credentials for Om os.
+- **Smoke machine** real photo, model and quantity (placeholder image now; TODO in `gear.ts`).
+
 ## Implementation notes
 
 - Danish is the default language. Every copy change goes in both dictionaries in `apps/web/app/lib/dictionary.ts`.
 - Danish routes are localized and sit at the root (`/udstyr`, `/om-os`, `/kontakt`, `/events`). English routes are under `/en`.
 - The DJ lives on Om os, not Udstyr.
 - The Equipment nav item is "Udstyr", and the events page is "Tidligere events".
-- Events live in `apps/web/app/lib/events.json` (slug, name, optional `nameDa`, `date` as `YYYY-MM-DD`, optional `ticketUrl`). Photos and videos stay in `events.ts`, keyed by slug. To add an upcoming event, add one entry to the JSON; it gets its own page at `tnevents.dk/<slug>` (`/en/<slug>` in English) and a spot in the banner. The day after its date it moves to "Tidligere events" by itself (pages are rebuilt hourly). A slug must not clash with a page or folder name; the build fails if it does.
-- The dates of the six past events are made up (`"dateIsPlaceholder": true` in the JSON). Replace them with the real dates and delete that flag.
+- Events live in `apps/web/app/lib/events.json` (slug, name, optional `nameDa`, `date` as `YYYY-MM-DD`, optional `image` and `ticketUrl`). Photos and videos stay in `events.ts`, keyed by slug. To add an upcoming event, add one entry to the JSON; it gets its own page at `tnevents.dk/<slug>` (`/en/<slug>` in English) and a spot in the banner. The day after its date it moves to "Tidligere events" by itself (pages are rebuilt hourly). A slug must not clash with a page or folder name; the build fails if it does.

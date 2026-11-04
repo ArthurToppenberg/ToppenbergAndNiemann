@@ -58,7 +58,7 @@ const en = {
     },
     gallery: {
       lines: ["Past", "events"],
-      sentence: "Kampsax, DTU International Night, Pitbull and Sensommer.",
+      sentence: "Kampsax, International Night, Pitbull and Sensommer.",
       printAlt: (n: number) => `Photo ${n} from Kampsax Summer Party`,
     },
     siteTitle: "DJ, lights & speaker rental for events",
@@ -111,11 +111,12 @@ const en = {
     followCta: "Follow on Instagram",
     tickets: "Tickets",
     allEvents: "All previous events",
+    imageAlt: (name: string) => `Picture for ${name}`,
     description: (name: string, date: string) => `${name}, ${date}. By Toppenberg & Niemann.`,
   },
   eventsPage: {
     heading: "Previous events",
-    lead: "Kampsax, DTU International Night, Pitbull and Sensommer.",
+    lead: "Kampsax, International Night, Pitbull and Sensommer.",
     title: "Previous events",
     description:
       "Events produced by Toppenberg & Niemann: Kampsax, Pitbull, Sensommer, Marathon Bar and more.",
@@ -237,7 +238,7 @@ const da: Dictionary = {
     },
     gallery: {
       lines: ["Tidligere", "events"],
-      sentence: "Kampsax, DTU International Night, Pitbull og Sensommer.",
+      sentence: "Kampsax, International Night, Pitbull og Sensommer.",
       printAlt: (n: number) => `Billede ${n} fra Kampsax Sommerfest`,
     },
     siteTitle: "DJ, lys og højttalere til events og fester",
@@ -290,11 +291,12 @@ const da: Dictionary = {
     followCta: "Følg på Instagram",
     tickets: "Billetter",
     allEvents: "Alle tidligere events",
+    imageAlt: (name: string) => `Billede til ${name}`,
     description: (name: string, date: string) => `${name}, ${date}. Af Toppenberg & Niemann.`,
   },
   eventsPage: {
     heading: "Tidligere events",
-    lead: "Kampsax, DTU International Night, Pitbull og Sensommer.",
+    lead: "Kampsax, International Night, Pitbull og Sensommer.",
     title: "Tidligere events",
     description:
       "Events leveret af Toppenberg & Niemann: Kampsax, Pitbull, Sensommer, Marathon Bar og flere.",

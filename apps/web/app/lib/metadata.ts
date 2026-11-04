@@ -50,9 +50,11 @@ export const eventAlternatesFor = (lang: Lang, slug: string): NonNullable<Metada
 export function eventMetadata(
   lang: Lang,
   slug: string,
-  { title, description }: { title: string; description: string },
+  { title, description, image }: { title: string; description: string; image?: string },
 ): Metadata {
   const fullTitle = `${title} — Toppenberg & Niemann`;
+  // Social networks do not show SVGs, so the placeholder falls back to the site's own preview.
+  const preview = image && !image.endsWith(".svg") ? image : "/hero/hero-poster.jpg";
   return {
     title,
     description,
@@ -64,7 +66,7 @@ export function eventMetadata(
       url: absoluteEvent(lang, slug),
       title: fullTitle,
       description,
-      images: [{ url: "/hero/hero-poster.jpg" }],
+      images: [{ url: preview }],
     },
   };
 }

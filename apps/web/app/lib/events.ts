@@ -11,8 +11,8 @@ export type EventMeta = {
   nameDa?: string;
   /** The day it happens, "YYYY-MM-DD". The event moves to "previous" the day after. */
   date: string;
-  /** True while `date` is made up and still needs the real one. */
-  dateIsPlaceholder?: boolean;
+  /** Optional picture for the event page (and, if it is a jpg or png, the share preview). Until there is a real one: /placeholder.svg. */
+  image?: string;
   /** Optional ticket link; the event page shows a button only when this is set. */
   ticketUrl?: string;
 };
