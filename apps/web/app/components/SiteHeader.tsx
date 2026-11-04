@@ -108,6 +108,8 @@ export function SiteHeader({ lang, eventSlugs }: { lang: Lang; eventSlugs: strin
             hrefLang={otherLang}
             lang={otherLang}
             data-umami-event="language-switch"
+            data-umami-event-from={lang}
+            data-umami-event-to={otherLang}
             aria-label={t.nav.switchAria}
             onClick={() => setMenuOpen(false)}
             className="self-start py-3 font-medium text-foreground/75 transition-colors hover:text-foreground md:py-1"

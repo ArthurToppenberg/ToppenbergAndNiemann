@@ -61,6 +61,8 @@ export function Hero({ lang }: { lang: Lang }) {
           hrefLang={otherLang}
           lang={otherLang}
           data-umami-event="language-switch"
+          data-umami-event-from={lang}
+          data-umami-event-to={otherLang}
           aria-label={t.nav.switchAria}
           data-reveal="fade"
           style={d(260)}

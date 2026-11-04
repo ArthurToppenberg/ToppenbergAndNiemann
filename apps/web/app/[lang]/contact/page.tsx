@@ -43,14 +43,18 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
             <p className="step-lead pb-3">{t.contactPage.preferToTalk}</p>
             <a
               href={contact.phoneHref}
-              data-umami-event="contact-page-phone"
+              data-umami-event="contact-click"
+              data-umami-event-method="phone"
+              data-umami-event-location="contact-page"
               className="font-display text-[1.625rem] font-bold leading-tight text-signal hover:underline sm:text-4xl"
             >
               {contact.phone}
             </a>
             <a
               href={contact.emailHref}
-              data-umami-event="contact-page-email"
+              data-umami-event="contact-click"
+              data-umami-event-method="email"
+              data-umami-event-location="contact-page"
               className="break-words font-display text-[1.625rem] font-bold leading-tight text-signal hover:underline sm:text-4xl"
             >
               {contact.email}

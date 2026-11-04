@@ -4,7 +4,7 @@ import { Mail } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { contact } from "../../lib/contact";
 import { getDictionary } from "../../lib/dictionary";
-import { track } from "../../lib/analytics";
+import { daysUntil, guestBucket, track } from "../../lib/analytics";
 import type { Lang } from "../../lib/i18n";
 
 const field =
@@ -34,7 +34,14 @@ export function ContactForm({ lang }: { lang: Lang }) {
     const link = document.createElement("a");
     link.href = `${contact.emailHref}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
     link.click();
-    track("contact-form-submit");
+    const days = daysUntil(d.get("date"));
+    track("contact-form-submit", {
+      guests: guestBucket(d.get("guests")),
+      has_date: days !== null,
+      ...(days !== null && { days_ahead: days }),
+      has_phone: Boolean(d.get("phone")),
+      has_venue: Boolean(d.get("venue")),
+    });
     setCopied(false);
     setMessage(`${subject}\n\n${lines.join("\n")}`);
   }

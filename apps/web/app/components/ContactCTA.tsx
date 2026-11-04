@@ -25,10 +25,20 @@ export function ContactCTA({ lang }: { lang: Lang }) {
             {t.cta.body}
           </p>
           <p data-reveal style={d(180)} className="flex flex-col gap-1 font-display font-bold">
-            <a href={contact.emailHref} data-umami-event="cta-email" className="w-fit break-all underline underline-offset-4">
+            <a
+              href={contact.emailHref}
+              data-umami-event="contact-click"
+              data-umami-event-method="email"
+              data-umami-event-location="cta"
+              className="w-fit break-all underline underline-offset-4">
               {contact.email}
             </a>
-            <a href={contact.phoneHref} data-umami-event="cta-phone" className="w-fit underline underline-offset-4">
+            <a
+              href={contact.phoneHref}
+              data-umami-event="contact-click"
+              data-umami-event-method="phone"
+              data-umami-event-location="cta"
+              className="w-fit underline underline-offset-4">
               {contact.phone}
             </a>
           </p>

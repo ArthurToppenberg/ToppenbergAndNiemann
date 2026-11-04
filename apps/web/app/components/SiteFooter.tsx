@@ -25,14 +25,18 @@ export function SiteFooter({ lang }: { lang: Lang }) {
         <div className="flex min-w-0 flex-col gap-1 font-display font-bold lg:col-span-5">
           <a
             href={contact.emailHref}
-            data-umami-event="footer-email"
+            data-umami-event="contact-click"
+            data-umami-event-method="email"
+            data-umami-event-location="footer"
             className="break-words text-[1.625rem] leading-tight text-signal hover:underline sm:text-4xl"
           >
             {contact.email}
           </a>
           <a
             href={contact.phoneHref}
-            data-umami-event="footer-phone"
+            data-umami-event="contact-click"
+            data-umami-event-method="phone"
+            data-umami-event-location="footer"
             className="text-[1.625rem] leading-tight text-signal hover:underline sm:text-4xl"
           >
             {contact.phone}

@@ -6,7 +6,7 @@ import { track } from "../lib/analytics";
 
 const marks = [25, 50, 75, 100];
 
-// Fires scroll-25/50/75/100 once each per page view.
+// Fires scroll-depth with depth 25/50/75/100, once each per page view.
 export function ScrollDepth() {
   const pathname = usePathname();
 
@@ -20,7 +20,7 @@ export function ScrollDepth() {
       for (const mark of marks) {
         if (pct >= mark - 1 && !fired.has(mark)) {
           fired.add(mark);
-          track(`scroll-${mark}`);
+          track("scroll-depth", { depth: mark });
         }
       }
     }
