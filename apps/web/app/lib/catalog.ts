@@ -31,7 +31,6 @@ export const catalog: CatalogItem[] = [
     points: [
       { da: "Moving heads", en: "Moving heads" },
       { da: "Lysbjælker", en: "Light bars" },
-      { da: "Strobes", en: "Strobes" },
       { da: "Røgmaskine", en: "Smoke machine" },
     ],
   },

@@ -20,7 +20,6 @@ The offer is clear at first glance: "Scene, lys, lyd og DJ i ét tilbud" says wh
 2. Add a short line per past event: type, guest count, and what we supplied.
 3. ~~State the service area and a response time on the contact page.~~ **Done:** "Vi svarer inden for 1 hverdag."
 4. ~~Turn the equipment page into packages written in client language, with spec detail behind an expandable "technical details" section.~~ **Done:** simplified page, see issue 5.
-5. Set up a professional email address (the form is back; see issue 3).
 
 ## Issues
 
@@ -42,11 +41,11 @@ Originally there was no range, no "from" price and no example, so a client could
 - Show Danish quotes untranslated on the English site, marked "(på dansk)".
 - Also add one line per event (type, guest count, what we supplied), which needs facts from Arthur and Filip: the type, guest count and scope of each event, and whether "Pitbull" is the artist or the venue.
 
-### 3. Thin contact page — DONE except the email address
+### 3. Thin contact page — DONE
 - Originally `/kontakt` was a phone number and a Gmail address, with no form, no response time and no description of what happens after a client writes.
 - Done: the form is back (it opens a pre-filled email draft), a "what happens next" block, the "Fra 3.000 kr." price line, and a stated response time of 1 working day (contact page, under the submit button, and step 2 of "what happens next").
 - Done: no Resend or other email API. Instead, after the draft opens the form shows the composed message with a "Kopiér besked" button and the email address, so visitors without a mail app can still send the lead.
-- Still open: the email is `tneventsdk@gmail.com`. Plan: free forwarding from a tnevents.dk address (DNS is at GoDaddy, no MX records yet) plus Gmail "Send mail as" for replies. Then change `apps/web/app/lib/contact.ts`. Self-hosting mail was considered and not recommended (sending deliverability, upkeep, shared box).
+- Done: the site now uses `kontakt@tnevents.dk`, which Cloudflare Email Routing forwards to `tneventsdk@gmail.com`. Checked at SMTP level that Cloudflare accepts `kontakt@` and rejects other addresses; a real test mail from an outside address is still worth sending. Replies from Gmail still show the Gmail address (forwarding is receive-only).
 
 ### 4. Service area is missing — DONE
 Originally nothing said whether we travel outside Copenhagen or only work locally. Fixed: we work in Sjælland. "Hele Sjælland" / "All of Zealand" is now one of the hero facts on the homepage, and the contact page says "Vi kommer til hele Sjælland. Skriv, hvor eventet er."
@@ -59,10 +58,8 @@ Original problem:
 - Truss specs like "Hovedrør Ø50 × 2 mm" and "Segmenter 8" mean nothing to a buyer. A client needs to know which package fits, what it includes, and what they don't have to think about.
 - Brand and product names ("Stairville", "Euro-lys") mean nothing to a layperson.
 
-### 6. Light-type tags don't match the list
-The Lys section has tags for Strobes and Røgmaskine (smoke machine), but no strobe or smoke machine appears in the lighting list. Either add the items or remove the tags.
-
-**Status:** the tags are no longer shown on the equipment page (they are still in `catalog.ts`). The smoke machine is now in the full equipment list under Lys with a placeholder image (`/placeholder.svg`); still needs a real photo, model and quantity (see the TODO in `gear.ts`). Strobes are still missing from the list: confirm we own one, then add it or drop the tag.
+### 6. Light-type tags don't match the list — DONE
+We have no strobes, so the Strobes tag is removed. The smoke machine is in the full equipment list under Lys with a placeholder image (`/placeholder.svg`). Still needs a real photo, model and quantity (see the TODO in `gear.ts`).
 
 ### 7. No safety, insurance or logistics information
 Outdoor events and tents are part of the pitch, so clients will look for rigging safety, liability cover and power requirements.
