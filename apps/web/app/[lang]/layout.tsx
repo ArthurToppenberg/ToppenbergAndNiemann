@@ -49,6 +49,13 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     title: { default: brand, template: `%s — ${brand}` },
     description: home.siteDescription,
     twitter: { card: "summary_large_image" },
+    icons: {
+      icon: [
+        { url: "/favicon.ico", sizes: "48x48" },
+        { url: "/favicon.svg", type: "image/svg+xml" },
+      ],
+      apple: "/apple-touch-icon.png",
+    },
   };
 }
 
