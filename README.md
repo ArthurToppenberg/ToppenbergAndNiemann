@@ -37,20 +37,20 @@ apps/web/public/
   gear/{speaker-build,truss}/      # build / setup photos and clips
 ```
 
-## Media in Docker images
+## Event media (not in git)
 
-`apps/web/public/` is copied into the image, but only what the site references
-ships: the Dockerfile's builder stage runs `node apps/web/scripts/media.mjs --prune`,
-which fails the build if a referenced file is missing and deletes every
-unreferenced file from `public/` (inside the image only, never in git).
+`apps/web/public/events/` is gitignored and not baked into the image. On the server it is
+bind-mounted read-only into the tn container from `~/apps/tn/media/events` (see
+`apps/tn/docker-compose.yml` on the box), so it is served at the same `/events/...` URLs.
 
-- A file counts as referenced if its URL path appears as an exact string literal
-  in `app/`, or as a string in the data exported by `app/lib/{catalog,events,gear}.ts`.
-  **Never build a media path at runtime** (`src.replace(...)`, template literals
-  with `${}`), or the file gets pruned and 404s in production.
-- `pnpm --filter web media:check` shows what ships and what is unused.
-- Unused and raw source media lives in `apps/web/media/` (gitignored and
-  dockerignored), not in `public/`.
+To publish new event media, copy it over **before** pushing code that references it:
+
+```bash
+rsync -a apps/web/public/events/ ~/apps/tn/media/events/
+```
+
+Everything else in `public/` (gear, catalog, about, hero poster) is committed and ships in the image.
+
 - Photos are resized and converted to WebP at request time by `next/image`
   (quality 95, measured SSIM >= 0.99 vs. the originals; see `next.config.ts`). Videos are served as committed, so keep
   them web-ready (H.264/AV1, `+faststart`).

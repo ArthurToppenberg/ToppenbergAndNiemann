@@ -7,7 +7,6 @@
     "build": "next build && node scripts/routes.mjs",
     "start": "next start",
     "lint": "eslint",
-    "media:check": "node scripts/media.mjs",
     "clean": "rimraf .next .turbo node_modules out"
   },
   "dependencies": {

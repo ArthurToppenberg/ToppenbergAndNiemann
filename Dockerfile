@@ -9,9 +9,6 @@ FROM base AS builder
 COPY . .
 RUN pnpm install --frozen-lockfile
 RUN pnpm build
-# Fails the build if a referenced file is missing, and drops every public/ file
-# the code doesn't reference so the image only carries what the site uses.
-RUN node apps/web/scripts/media.mjs --prune
 
 # ---- runtime ----
 FROM node:22-bookworm-slim AS runner

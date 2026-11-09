@@ -45,8 +45,6 @@ const numbered = (prefix: string, nums: number[], ext: string, pad: number) =>
 const range = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
-// Which photos are listed is deliberate: scripts/media.mjs prunes everything
-// in public/ that isn't referenced from here or from app/.
 const media: Record<string, EventMedia> = {
   "kampsax-sommerfest-2026": {
     aftermovie: "/events/kampsax-sommerfest-2026/videos/aftermovie.mp4",
