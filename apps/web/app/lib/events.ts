@@ -47,7 +47,7 @@ const range = (from: number, to: number) =>
 
 const media: Record<string, EventMedia> = {
   "kampsax-sommerfest-2026": {
-    aftermovie: "/events/kampsax-sommerfest-2026/videos/aftermovie.mp4",
+    aftermovie: "/events/kampsax-sommerfest-2026/videos/aftermovie-v2.mp4",
     photos: photos("kampsax-sommerfest-2026", [
       "toppenbergDJ.jpg",
       ...numbered("kampsax_sensommerfest_", range(1, 106), "jpg", 3),
