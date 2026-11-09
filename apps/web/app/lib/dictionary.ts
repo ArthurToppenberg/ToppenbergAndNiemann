@@ -19,13 +19,13 @@ const en = {
   home: {
     intro: {
       heading: "Hosting an event?",
-      line: "We supply stage, lights, sound and a DJ in one quote, and we set it up, run the show and strike it again. From DKK 3,000, all of Zealand.",
+      line: "We supply stage, lights, sound and a DJ in one quote, and we set it up, run the show and strike it again. Across all of Zealand.",
       seePackages: "See the packages",
       printAlt: (n: number) => `Photo ${n} from Kampsax Summer Party`,
     },
     packages: {
       heading: "Packages",
-      includes: "What is included",
+      includes: "This is included",
       specs: "Specifications",
       realLife: "See it in real life",
       photosFrom: (name: string) => `Photos from ${name}`,
@@ -39,7 +39,7 @@ const en = {
     faq: { heading: "Frequently asked questions" },
     placeholderLabel: "Placeholder: replace with real text",
     siteDescription:
-      "Level up your next party with DJ, lights, and speakers. One team, one quote, one contact.",
+      "Level up your next party with DJ, lights and speakers. One team, one quote, one contact.",
   },
   upcoming: {
     label: "Upcoming",
@@ -57,11 +57,11 @@ const en = {
     description: (name: string, date: string) => `${name}, ${date}. By Toppenberg & Niemann.`,
   },
   eventsPage: {
-    playAftermovie: "Play after movie",
-    aftermovieLabel: (name: string) => `${name} after movie`,
-    expand: "Expand with sound",
-    expandLabel: (name: string) => `Expand ${name} video with sound`,
-    videoLabel: (name: string) => `${name} video`,
+    playAftermovie: "Watch the aftermovie",
+    aftermovieLabel: (name: string) => `${name} aftermovie`,
+    expand: "Enlarge with sound",
+    expandLabel: (name: string) => `Enlarge video from ${name} with sound`,
+    videoLabel: (name: string) => `Video from ${name}`,
     photoAlt: (name: string, n: number) => `${name} photo ${n}`,
     close: "Close",
   },
@@ -70,10 +70,10 @@ const en = {
     lead: "Tell us about the event and you get one quote. The price depends on your event.",
     title: "Contact",
     description:
-      "Tell Toppenberg & Niemann about your event and get one quote for DJ, lights, and speakers.",
+      "Tell Toppenberg & Niemann about your event, and get one quote for DJ, lights and speakers.",
     preferToTalk: "Call or write",
     price: "From DKK 3,000, with a live light technician and a DJ all night.",
-    area: "We cover all of Zealand. Tell us where your event is.",
+    area: "We cover all of Zealand. Write where the event is.",
     response: "We reply within 1 working day.",
     nextHeading: "What happens next",
     next: [
@@ -94,7 +94,7 @@ const en = {
     notes: "Anything else",
     submit: "Open email draft",
     opened: "Your email draft is open. Press send in your mail app and we will reply within 1 working day.",
-    noDraft: "Nothing opened? Copy the message and email it to",
+    noDraft: "Nothing opened? Copy the message and send it to",
     copy: "Copy message",
     copied: "Copied",
     subject: "Event enquiry",

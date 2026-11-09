@@ -56,75 +56,79 @@ export function Packages({ lang }: { lang: Lang }) {
                 ))}
               </ul>
             </div>
-            <div className="flex flex-col gap-4">
-              <h4 className="font-display font-bold">{p.specs}</h4>
-              <dl className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-x-4 gap-y-2">
-                {pkg.specs.map((spec) => (
-                  <div key={spec.label.en} className="contents">
-                    <dt className="text-muted-foreground">{spec.label[lang]}</dt>
-                    <dd className={spec.placeholder ? "text-signal" : undefined}>{spec.value[lang]}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-            <div className="flex flex-col gap-4">
-              <h4 className="font-display font-bold">{p.realLife}</h4>
-              <ul className="grid grid-cols-2 gap-4">
-                {pkg.realLife.map((entry, i) => {
-                  if ("placeholder" in entry) {
+            {pkg.specs.length > 0 && (
+              <div className="flex flex-col gap-4">
+                <h4 className="font-display font-bold">{p.specs}</h4>
+                <dl className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-x-4 gap-y-2">
+                  {pkg.specs.map((spec) => (
+                    <div key={spec.label.en} className="contents">
+                      <dt className="text-muted-foreground">{spec.label[lang]}</dt>
+                      <dd className={spec.placeholder ? "text-signal" : undefined}>{spec.value[lang]}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
+            {pkg.realLife.length > 0 && (
+              <div className="flex flex-col gap-4">
+                <h4 className="font-display font-bold">{p.realLife}</h4>
+                <ul className="grid grid-cols-2 gap-4">
+                  {pkg.realLife.map((entry, i) => {
+                    if ("placeholder" in entry) {
+                      return (
+                        <li key={i} className="col-span-2">
+                          <PlaceholderMark show label={t.home.placeholderLabel}>
+                            {entry.label[lang]}
+                          </PlaceholderMark>
+                        </li>
+                      );
+                    }
+                    // An event of ours: its cover photo and name; anything else: the link's own label and picture.
+                    const event = "event" in entry ? eventBySlug(entry.event) : undefined;
+                    const label = event ? p.photosFrom(eventName(event, lang)) : "label" in entry ? entry.label[lang] : "";
+                    const image = event ? coverOf(event) : "image" in entry ? entry.image : undefined;
+                    const link = event
+                      ? { href: eventHref(lang, event.slug), external: false }
+                      : { href: "url" in entry ? entry.url : "#", external: true };
+                    const inner = (
+                      <>
+                        {image && (
+                          <span className="tn-placeholder relative block aspect-[4/3] overflow-hidden">
+                            <Image src={image} alt="" fill className="object-cover" sizes="(min-width: 768px) 20vw, 45vw" />
+                          </span>
+                        )}
+                        <span className="block pt-2 text-base underline-offset-4 group-hover:underline">{label}</span>
+                      </>
+                    );
                     return (
-                      <li key={i} className="col-span-2">
-                        <PlaceholderMark show label={t.home.placeholderLabel}>
-                          {entry.label[lang]}
-                        </PlaceholderMark>
+                      <li key={i}>
+                        {link.external ? (
+                          <a
+                            href={link.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            data-umami-event="package-photos-click"
+                            data-umami-event-name={pkg.slug}
+                            className="group block"
+                          >
+                            {inner}
+                          </a>
+                        ) : (
+                          <Link
+                            href={link.href}
+                            data-umami-event="package-photos-click"
+                            data-umami-event-name={pkg.slug}
+                            className="group block"
+                          >
+                            {inner}
+                          </Link>
+                        )}
                       </li>
                     );
-                  }
-                  // An event of ours: its cover photo and name; anything else: the link's own label and picture.
-                  const event = "event" in entry ? eventBySlug(entry.event) : undefined;
-                  const label = event ? p.photosFrom(eventName(event, lang)) : "label" in entry ? entry.label[lang] : "";
-                  const image = event ? coverOf(event) : "image" in entry ? entry.image : undefined;
-                  const link = event
-                    ? { href: eventHref(lang, event.slug), external: false }
-                    : { href: "url" in entry ? entry.url : "#", external: true };
-                  const inner = (
-                    <>
-                      {image && (
-                        <span className="tn-placeholder relative block aspect-[4/3] overflow-hidden">
-                          <Image src={image} alt="" fill className="object-cover" sizes="(min-width: 768px) 20vw, 45vw" />
-                        </span>
-                      )}
-                      <span className="block pt-2 text-base underline-offset-4 group-hover:underline">{label}</span>
-                    </>
-                  );
-                  return (
-                    <li key={i}>
-                      {link.external ? (
-                        <a
-                          href={link.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          data-umami-event="package-photos-click"
-                          data-umami-event-name={pkg.slug}
-                          className="group block"
-                        >
-                          {inner}
-                        </a>
-                      ) : (
-                        <Link
-                          href={link.href}
-                          data-umami-event="package-photos-click"
-                          data-umami-event-name={pkg.slug}
-                          className="group block"
-                        >
-                          {inner}
-                        </Link>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
+                  })}
+                </ul>
+              </div>
+            )}
             <Link
               href={`${href(lang, "contact")}?package=${pkg.slug}`}
               data-umami-event="package-quote-click"

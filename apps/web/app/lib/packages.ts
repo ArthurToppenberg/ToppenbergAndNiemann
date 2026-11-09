@@ -1,3 +1,4 @@
+import { shown } from "./dev.ts";
 import { largeTripod } from "./large-tripod.ts";
 import { eventBySlug } from "./events.ts";
 import { byLang, metres, type L } from "./i18n.ts";
@@ -66,7 +67,7 @@ const common = (): Included[] => [
 ];
 
 // The rows every package shows, in this order. Values we cannot know are `[ … ]` placeholders.
-const specs = (stage?: StageModel): Spec[] => [
+const specs = (stage?: StageModel): Spec[] => shown<Spec>([
   stage
     ? { label: { da: "Scenemål", en: "Stage size" }, value: stageSize(stage) }
     : { label: { da: "Scenemål", en: "Stage size" }, value: fill("udfyld", "fill in"), placeholder: true },
@@ -74,14 +75,14 @@ const specs = (stage?: StageModel): Spec[] => [
   { label: { da: "Højttalere", en: "Speakers" }, value: fill("modeller og antal", "models and number"), placeholder: true },
   { label: { da: "Strøm", en: "Power" }, value: fill("behov", "requirement"), placeholder: true },
   { label: { da: "Opbygning", en: "Setup time" }, value: fill("tid", "time"), placeholder: true },
-];
+]);
 
-const noPhotosYet: RealLife[] = [
+const noPhotosYet: RealLife[] = shown<Extract<RealLife, { placeholder?: true }>>([
   {
     placeholder: true,
     label: fill("link til billeder af denne pakke i virkeligheden", "link to photos of this package in real life"),
   },
-];
+]);
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 // TEMPLATE for one package. Copy a block, fill it in, and keep or delete the `draft` flag:
@@ -100,7 +101,7 @@ const noPhotosYet: RealLife[] = [
 //     ],
 //   },
 // ─────────────────────────────────────────────────────────────────────────────────────────────
-export const packages: Package[] = [
+export const packages: Package[] = shown<Package>([
   {
     slug: "u-scene",
     name: uStage.name,
@@ -147,7 +148,7 @@ export const packages: Package[] = [
     draft: true,
     placeholder: true,
   },
-];
+]);
 
 // An event named in `realLife` must exist, or the build fails instead of showing a dead link.
 for (const pkg of packages) {
