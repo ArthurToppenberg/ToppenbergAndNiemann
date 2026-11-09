@@ -5,7 +5,7 @@ import { getDictionary } from "../lib/dictionary";
 import { eventName, type EventItem } from "../lib/events";
 import { eventHref, type Lang } from "../lib/i18n";
 
-/** Height of the bar. The home hero subtracts it from its full-screen height (see Hero.tsx). */
+/** Height of the bar. */
 export const BANNER_HEIGHT = "2.5rem";
 
 // A slim bar above the header listing every upcoming event, soonest first. It renders nothing when

@@ -1,5 +1,5 @@
 import data from "./events.json" with { type: "json" };
-import { assertEventSlugs } from "./i18n.ts";
+import { assertEventSlugs, type Lang } from "./i18n.ts";
 import { isUpcoming, todayInCopenhagen } from "./event-dates.ts";
 
 /** One entry in events.json: everything about an event except its photos and videos. */
@@ -15,6 +15,10 @@ export type EventMeta = {
   image?: string;
   /** Optional ticket link; the event page shows a button only when this is set. */
   ticketUrl?: string;
+  /** Picture on the event's card on the home page. Defaults to the first real photo, then the first video's still. */
+  cover?: string;
+  /** One line on what we delivered (type of event, guests, scope), per language. The card shows it only when set. */
+  summary?: Partial<Record<Lang, string>>;
 };
 
 export type EventMedia = {
@@ -115,6 +119,18 @@ export function splitEvents(today = todayInCopenhagen()) {
   const upcoming = events.filter((e) => isUpcoming(e.date, today)).reverse();
   const past = events.filter((e) => !isUpcoming(e.date, today));
   return { upcoming, past };
+}
+
+/**
+ * The picture that stands for an event on the home page: the chosen `cover`, else the first real
+ * photo, else the still of its first video, else the placeholder (until the event has real pictures).
+ */
+export function coverOf(e: EventItem): string {
+  if (e.cover) return e.cover;
+  const photo = e.photos.find((p) => p !== PLACEHOLDER);
+  if (photo) return photo;
+  const clip = e.videos?.[0] ?? e.aftermovie;
+  return (clip && posters[clip]) || PLACEHOLDER;
 }
 
 export const eventName = (e: EventItem, lang: "da" | "en") =>

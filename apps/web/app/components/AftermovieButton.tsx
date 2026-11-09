@@ -10,9 +10,11 @@ type Props = {
   poster?: string;
   name: string;
   lang: Lang;
+  /** Set to put the movie behind your own text (a plain underlined button with a play icon) instead of the yellow "Play" button. */
+  children?: React.ReactNode;
 };
 
-export function AftermovieButton({ src, poster, name, lang }: Props) {
+export function AftermovieButton({ src, poster, name, lang, children }: Props) {
   const t = getDictionary(lang).eventsPage;
   const dialog = useRef<HTMLDialogElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -31,10 +33,26 @@ export function AftermovieButton({ src, poster, name, lang }: Props) {
         onClick={open}
         data-umami-event="aftermovie-play"
         data-umami-event-name={name}
-        className="inline-flex h-14 shrink-0 items-center gap-3 bg-signal px-6 font-display font-bold text-ink transition-transform active:scale-[0.98]"
+        className={
+          children
+            ? "group inline-flex items-start gap-2 text-left underline decoration-signal/60 underline-offset-4 transition-colors hover:text-signal hover:decoration-signal"
+            : "inline-flex h-14 shrink-0 items-center gap-3 bg-signal px-6 font-display font-bold text-ink transition-transform active:scale-[0.98]"
+        }
       >
-        <Play className="size-4 shrink-0 fill-current" />
-        {t.playAftermovie}
+        {children ? (
+          <>
+            <Play className="mt-[0.3em] size-3.5 shrink-0 fill-signal text-signal" aria-hidden />
+            <span>
+              {children}
+              <span className="sr-only"> – {t.playAftermovie}</span>
+            </span>
+          </>
+        ) : (
+          <>
+            <Play className="size-4 shrink-0 fill-current" />
+            {t.playAftermovie}
+          </>
+        )}
       </button>
       <dialog
         ref={dialog}

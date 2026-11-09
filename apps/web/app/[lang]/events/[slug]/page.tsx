@@ -53,17 +53,17 @@ export default async function EventPage({ params }: PageProps<"/[lang]/events/[s
     <main className="w-full">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <section className="frame flex flex-col gap-8 pb-16 pt-16 sm:pb-24 sm:pt-24">
-        <p data-reveal className="step-lead text-signal">
+        <p className="font-display font-bold text-signal">
           {upcoming ? t.eventPage.upcoming : t.eventPage.past}
         </p>
-        <h1 data-reveal style={{ "--d": "80ms" } as React.CSSProperties} className="step-giant max-w-[14ch] text-balance">
+        <h1 className="step-head max-w-[24ch] text-balance">
           {name}
         </h1>
-        <div data-reveal style={{ "--d": "160ms" } as React.CSSProperties} className="flex flex-col gap-1">
-          <p className="step-head capitalize">{formatEventDate(lang, event.date)}</p>
+        <div className="flex flex-col gap-1">
+          <p className="step-lead capitalize">{formatEventDate(lang, event.date)}</p>
           {upcoming && <p className="step-lead text-muted-foreground">{t.eventPage.daysUntil(daysUntil(event.date))}</p>}
         </div>
-        <div data-reveal style={{ "--d": "240ms" } as React.CSSProperties} className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4">
           {upcoming && event.ticketUrl && (
             <a
               href={event.ticketUrl}
@@ -100,7 +100,7 @@ export default async function EventPage({ params }: PageProps<"/[lang]/events/[s
       {event.image && (
         <section className="frame pb-16 sm:pb-24">
           {/* The picture is a portrait (A4) poster: shown whole, never cropped. */}
-          <div data-reveal className="relative mx-auto aspect-[1500/2122] w-full max-w-xl overflow-hidden bg-surface-2">
+          <div className="tn-placeholder relative mx-auto aspect-[1500/2122] w-full max-w-xl overflow-hidden">
             <Image
               src={event.image}
               alt={t.eventPage.imageAlt(name)}
@@ -114,15 +114,15 @@ export default async function EventPage({ params }: PageProps<"/[lang]/events/[s
       )}
 
       {hasMedia && (
-        <section className="frame flex flex-col gap-8 bg-surface py-16 sm:py-24">
+        <section className="frame flex flex-col gap-8 overflow-x-clip bg-surface py-20 sm:py-28">
           <EventMedia event={event} name={name} lang={lang} eager />
         </section>
       )}
 
       {!upcoming && (
-        <section className="frame py-12">
+        <section className="frame py-16">
           <Link
-            href={href(lang, "events")}
+            href={`${href(lang, "home")}#events`}
             className="font-display text-lg font-bold underline underline-offset-4 hover:text-signal"
           >
             {t.eventPage.allEvents}

@@ -6,7 +6,7 @@
 // A file counts as referenced if either
 //   1. a string literal in app/ (ts/tsx/css) is exactly its URL path, e.g.
 //      src="/events/foo/videos/a.mp4", or
-//   2. a string in the data exported by app/lib/{catalog,events,gear}.ts
+//   2. a string in the data exported by app/lib/{events,gear}.ts
 //      is its URL path (they build paths via helpers/templates, so they're imported, not grepped).
 //
 // Files directly in public/ (placeholder.svg, favicon, robots.txt...) always stay.
@@ -34,14 +34,16 @@ const note = (p, where) => referenced.has(p) || referenced.set(p, where);
 // 1. string literals in source
 const literal = /["'`](\/[^"'`\s${}]+\.[A-Za-z0-9]+)["'`]/g;
 for (const file of walk(join(root, "app")).filter((f) => /\.(tsx?|css)$/.test(f))) {
-  for (const [, p] of readFileSync(file, "utf8").matchAll(literal)) {
+  // Full-line // comments are skipped, so example paths in template comments don't count.
+  const code = readFileSync(file, "utf8").replace(/^\s*\/\/.*$/gm, "");
+  for (const [, p] of code.matchAll(literal)) {
     // Only count paths that exist, or look like our media — "/api/x.json" etc. aren't ours.
     if (onDisk.has(p) || isMediaFolder(p)) note(p, relative(root, file));
   }
 }
 
 // 2. everything the data modules export
-for (const mod of ["catalog", "events", "gear"]) {
+for (const mod of ["events", "gear"]) {
   const data = await import(pathToFileURL(join(root, `app/lib/${mod}.ts`)).href);
   const collect = (v) => {
     if (typeof v === "string") v.startsWith("/") && note(v, `app/lib/${mod}.ts`);

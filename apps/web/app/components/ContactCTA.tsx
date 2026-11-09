@@ -4,33 +4,23 @@ import { contact } from "../lib/contact";
 import { getDictionary } from "../lib/dictionary";
 import { href, type Lang } from "../lib/i18n";
 
-// The close inverts the page: the yellow becomes the ground, the dark becomes the ink.
+// The close of the home page and of every event page: how to get a quote, in one compact block.
 export function ContactCTA({ lang }: { lang: Lang }) {
   const t = getDictionary(lang);
-  const d = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
   return (
-    <section
-      id="contact"
-      className="on-signal frame flex min-h-[60svh] scroll-mt-16 lg:min-h-[90svh] flex-col justify-between gap-16 bg-signal py-12 text-ink sm:py-16"
-    >
-      <h2
-        data-reveal
-        className="max-w-[16ch] step-giant text-balance"
-      >
-        {t.cta.heading}
-      </h2>
-      <div className="grid items-end gap-10 lg:grid-cols-12">
-        <div className="flex flex-col gap-5 lg:col-span-5">
-          <p data-reveal style={d(100)} className="step-lead">
-            {t.cta.body}
-          </p>
-          <p data-reveal style={d(180)} className="flex flex-col gap-1 font-display font-bold">
+    <section id="kontakt" className="on-signal frame scroll-mt-16 bg-signal py-16 text-ink sm:py-24">
+      <div className="grid items-end gap-10 lg:grid-cols-12 lg:gap-x-8">
+        <div className="flex flex-col gap-6 lg:col-span-7">
+          <h2 className="step-head">{t.cta.heading}</h2>
+          <p className="step-lead max-w-[48ch]">{t.cta.body}</p>
+          <p className="flex flex-col gap-1 font-display font-bold">
             <a
               href={contact.emailHref}
               data-umami-event="contact-click"
               data-umami-event-method="email"
               data-umami-event-location="cta"
-              className="w-fit break-all underline underline-offset-4">
+              className="w-fit break-all underline underline-offset-4"
+            >
               {contact.email}
             </a>
             <a
@@ -38,12 +28,13 @@ export function ContactCTA({ lang }: { lang: Lang }) {
               data-umami-event="contact-click"
               data-umami-event-method="phone"
               data-umami-event-location="cta"
-              className="w-fit underline underline-offset-4">
+              className="w-fit underline underline-offset-4"
+            >
               {contact.phone}
             </a>
           </p>
         </div>
-        <div data-reveal style={d(260)} className="flex lg:col-span-3 lg:col-start-10 lg:justify-end">
+        <div className="flex lg:col-span-4 lg:col-start-9 lg:justify-end">
           <Link
             href={href(lang, "contact")}
             data-umami-event="cta-send-message"

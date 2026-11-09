@@ -61,15 +61,27 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
-    // "What we bring" (hvad-vi-tilbyder) became "About us": keep its old addresses alive.
+    // Om os, Udstyr and the events list were folded into the home page: keep every old address
+    // (current, renamed and the internal /da/… ones) pointing at the part of it that replaced them.
+    const home = { da: href("da", "home"), en: href("en", "home") };
     const renamed = [
-      { source: "/hvad-vi-tilbyder", destination: href("da", "about") },
-      { source: "/en/what-we-bring", destination: href("en", "about") },
-      { source: "/what-we-bring", destination: href("en", "about") },
-      // "Catalog" (katalog) became "Equipment" (udstyr).
-      { source: "/katalog", destination: href("da", "catalog") },
-      { source: "/en/catalog", destination: href("en", "catalog") },
-      { source: "/catalog", destination: href("en", "catalog") },
+      { source: "/om-os", destination: home.da },
+      { source: "/hvad-vi-tilbyder", destination: home.da },
+      { source: "/da/about", destination: home.da },
+      { source: "/en/about", destination: home.en },
+      { source: "/about", destination: home.en },
+      { source: "/en/what-we-bring", destination: home.en },
+      { source: "/what-we-bring", destination: home.en },
+      { source: "/udstyr", destination: `${home.da}#pakker` },
+      { source: "/katalog", destination: `${home.da}#pakker` },
+      { source: "/da/catalog", destination: `${home.da}#pakker` },
+      { source: "/en/equipment", destination: `${home.en}#pakker` },
+      { source: "/equipment", destination: `${home.en}#pakker` },
+      { source: "/en/catalog", destination: `${home.en}#pakker` },
+      { source: "/catalog", destination: `${home.en}#pakker` },
+      { source: "/events", destination: `${home.da}#events` },
+      { source: "/da/events", destination: `${home.da}#events` },
+      { source: "/en/events", destination: `${home.en}#events` },
     ].map((r) => ({ ...r, permanent: true }));
     return [
       ...renamed,

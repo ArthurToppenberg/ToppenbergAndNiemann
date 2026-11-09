@@ -81,16 +81,21 @@ body {
   outline-color: var(--ink);
 }
 
+/* Shown behind every photo while it loads (and if it never does): the Toppenberg & Niemann placeholder. */
+@utility tn-placeholder {
+  background: #55544a url("/placeholder.svg") center / cover no-repeat;
+}
+
 @utility text-balance {
   text-wrap: balance;
 }
 
-/* Margins: one pair for the whole page; the type reaches for the edges. */
+/* Margins: generous side padding, and the content never gets wider than 72rem (backgrounds stay full-width). */
 @utility frame {
-  padding-inline: clamp(1rem, 2.2vw, 2rem);
+  padding-inline: max(clamp(1.25rem, 5vw, 4rem), calc((100% - 72rem) / 2));
 }
 
-/* Type steps. Everything on the page is one of these, plus the monument and giant words. */
+/* Type steps. Everything on the page is one of these. */
 @utility step-small {
   font-size: 1rem;
   line-height: 1.45;
@@ -113,70 +118,29 @@ body {
   line-height: 0.95;
   letter-spacing: -0.035em;
 }
-@utility step-giant {
-  font-family: var(--font-franklin), system-ui, sans-serif;
-  font-weight: 800;
-  font-size: clamp(3.5rem, 11.5vw, 10rem);
-  line-height: 0.88;
-  letter-spacing: -0.045em;
+
+/*
+ * Glittering text: the yellow name-plate colour with a bright glint that sweeps across now and
+ * then. Plain yellow when the visitor asked for less motion.
+ */
+.glimmer {
+  color: var(--signal);
+  background: linear-gradient(105deg, var(--signal) 0 40%, #fff8dc 50%, var(--signal) 60% 100%) 100% 0 / 250% 100% no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: glimmer 3.5s ease-in-out infinite;
 }
 
-/* Edge-to-edge marquee: the page's one loud moment. Transform only. */
-@keyframes marquee {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-50%, 0, 0); }
-}
-
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee 48s linear infinite;
-}
-
-.marquee:hover .marquee-track,
-.marquee:focus-within .marquee-track {
-  animation-play-state: paused;
-}
-
-/* Lights in the U stage diagram: each addressable segment flickers on its own. */
-@keyframes segment-flicker {
-  0%, 100% { opacity: 1; }
-  12% { opacity: 0.15; }
-  24% { opacity: 0.9; }
-  41% { opacity: 0.25; }
-  58% { opacity: 1; }
-  73% { opacity: 0.35; }
-  86% { opacity: 1; }
-}
-
-.segment-flicker {
-  animation: segment-flicker 1.6s linear infinite;
+@keyframes glimmer {
+  0%, 30% { background-position: 100% 0; }
+  70%, 100% { background-position: 0 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .segment-flicker,
-  .marquee-track {
+  .glimmer {
     animation: none;
-  }
-}
-
-/*
- * Reveal on scroll, once. Hidden only when scripts run (.js) and motion is welcome; the parts of a
- * section arrive in turn through --d (ms), set per element.
- */
-@media (prefers-reduced-motion: no-preference) {
-  .js [data-reveal] {
-    opacity: 0;
-    transform: translate3d(0, 28px, 0);
-    transition:
-      opacity 700ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms),
-      transform 900ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms);
-  }
-  .js [data-reveal].is-in {
-    opacity: 1;
-    transform: none;
-  }
-  .js [data-reveal="fade"] {
-    transform: none;
+    background: none;
+    -webkit-text-fill-color: currentColor;
   }
 }

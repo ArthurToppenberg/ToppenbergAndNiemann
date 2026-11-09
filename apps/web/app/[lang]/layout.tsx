@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Hanken_Grotesk, Libre_Franklin, Source_Serif_4 } from "next/font/google";
-import { MotionProvider } from "../components/MotionProvider";
-import { Reveal } from "../components/Reveal";
 import { ScrollDepth } from "../components/ScrollDepth";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
-import { BANNER_HEIGHT, UpcomingBanner } from "../components/UpcomingBanner";
+import { UpcomingBanner } from "../components/UpcomingBanner";
 import { contact } from "../lib/contact";
 import { getDictionary } from "../lib/dictionary";
 import { events, splitEvents } from "../lib/events";
@@ -48,7 +46,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   const { home } = getDictionary(lang);
   return {
     metadataBase: new URL(siteUrl),
-    title: { default: `${home.siteTitle} — ${brand}`, template: `%s — ${brand}` },
+    title: { default: brand, template: `%s — ${brand}` },
     description: home.siteDescription,
     twitter: { card: "summary_large_image" },
   };
@@ -74,7 +72,6 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   return (
     <html lang={lang} className="dark" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(lang)) }}
@@ -90,18 +87,12 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         className={`${hanken.variable} ${franklin.variable} ${sourceSerif.variable} antialiased`}
       >
         <ScrollDepth />
-        <Reveal />
-        <MotionProvider>
-          <div
-            className="flex min-h-svh flex-col bg-background text-foreground"
-            style={upcoming.length > 0 ? ({ "--banner-h": BANNER_HEIGHT } as React.CSSProperties) : undefined}
-          >
-            <UpcomingBanner lang={lang} events={upcoming} />
-            <SiteHeader lang={lang} eventSlugs={events.map((e) => e.slug)} />
-            <div className="flex min-h-0 flex-1 flex-col">{children}</div>
-            <SiteFooter lang={lang} />
-          </div>
-        </MotionProvider>
+        <div className="flex min-h-svh flex-col bg-background text-foreground">
+          <UpcomingBanner lang={lang} events={upcoming} />
+          <SiteHeader lang={lang} eventSlugs={events.map((e) => e.slug)} />
+          <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+          <SiteFooter lang={lang} />
+        </div>
       </body>
     </html>
   );

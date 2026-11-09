@@ -18,7 +18,7 @@ export function pageMetadata(
   route: RouteKey,
   { title, description, absoluteTitle = false }: { title: string; description: string; absoluteTitle?: boolean },
 ): Metadata {
-  const fullTitle = `${title} — Toppenberg & Niemann`;
+  const fullTitle = absoluteTitle ? title : `${title} — Toppenberg & Niemann`;
   return {
     title: absoluteTitle ? { absolute: fullTitle } : title,
     description,

@@ -12,15 +12,14 @@ export type L = Record<Lang, string>;
 export const same = (s: string): L => ({ da: s, en: s });
 export const byLang = (f: (lang: Lang) => string): L => ({ da: f("da"), en: f("en") });
 
-export const routeKeys = ["home", "about", "catalog", "events", "contact"] as const;
+// The site is one home page (packages + previous events), the event pages and a contact page.
+// Om os, Udstyr and the events list were folded into the home page: next.config.ts redirects them.
+export const routeKeys = ["home", "contact"] as const;
 export type RouteKey = (typeof routeKeys)[number];
 
 // URL slug per language. Internal folder names are the route keys.
 const slugs: Record<RouteKey, L> = {
   home: same(""),
-  about: { da: "om-os", en: "about" },
-  catalog: { da: "udstyr", en: "equipment" },
-  events: same("events"),
   contact: { da: "kontakt", en: "contact" },
 };
 
@@ -65,13 +64,15 @@ export function eventSlugFromPath(pathname: string, slugs: readonly string[]): s
   return parts.length === 1 && slugs.includes(parts[0]) ? parts[0] : undefined;
 }
 
+// Pages that no longer exist but whose old addresses redirect (next.config.ts): an event must not take them.
+export const retiredSlugs = ["om-os", "about", "hvad-vi-tilbyder", "what-we-bring", "udstyr", "equipment", "katalog", "catalog", "events"];
+
 // Top-level names that already mean something: other pages, the language prefixes and folders in public/.
 const reservedSlugs = new Set<string>([
   ...routeKeys.flatMap((route) => langs.map((lang) => slugs[route][lang])),
   ...routeKeys,
   ...langs,
-  "catalog",
-  "events",
+  ...retiredSlugs,
   "gear",
   "hero",
   "api",
