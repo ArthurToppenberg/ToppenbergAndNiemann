@@ -12,8 +12,8 @@ const en = {
   },
   footer: { follow: "Follow", top: "Back to top" },
   cta: {
-    heading: "Get a quote",
-    body: "Send us the date, the venue and the guest count. You get one quote for truss, lighting, speakers and DJ. From DKK 3,000 with a live light technician and DJ all night. We cover all of Zealand.",
+    heading: "Hosting an event?",
+    body: "We supply stage, lights, sound and a DJ in one quote, and we set it up, run the show and strike it again. Across all of Zealand.",
     send: "Contact us",
   },
   home: {
@@ -117,8 +117,8 @@ const da: Dictionary = {
   },
   footer: { follow: "Følg", top: "Til toppen" },
   cta: {
-    heading: "Få et tilbud",
-    body: "Send os datoen, stedet og antal gæster. Du får ét tilbud på truss, lys, højttalere og DJ. Fra 3.000 kr. med lysmand og DJ hele aftenen. Vi kommer til hele Sjælland.",
+    heading: "Skal du holde et event?",
+    body: "Vi leverer scene, lys, lyd og DJ i ét tilbud, og vi bygger op, kører showet og tager ned igen. I hele Sjælland.",
     send: "Kontakt os",
   },
   home: {

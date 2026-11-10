@@ -1,5 +1,17 @@
 [
   {
+    "slug": "dtu-ge-galla-2027",
+    "name": "Dtu Ge Galla 2027",
+    "date": "2027-02-20",
+    "image": "/events/dtu-ge-galla-2027/images.png"
+  },
+  {
+    "slug": "egmond-vennefest-2026",
+    "name": "Egmond Vennefest 2026",
+    "date": "2026-11-13",
+    "image": "/events/egmond-vennefest-2026/egmond.jpg"
+  },
+  {
     "slug": "kampsax-winterfest",
     "name": "Kampsax Winterfest",
     "date": "2027-01-08",
