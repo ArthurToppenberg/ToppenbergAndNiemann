@@ -15,6 +15,8 @@ export type EventMeta = {
   image?: string;
   /** Optional ticket link; the event page shows a button only when this is set. */
   ticketUrl?: string;
+  /** Optional link to the event's Facebook page; the event page shows a button only when this is set. */
+  facebookUrl?: string;
   /** Picture on the event's card on the home page. Defaults to the first real photo, then the first video's still. */
   cover?: string;
   /** One line on what we delivered (type of event, guests, scope), per language. The card shows it only when set. */

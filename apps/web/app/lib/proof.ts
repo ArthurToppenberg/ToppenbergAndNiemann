@@ -16,11 +16,13 @@ export type Entry = {
   aftermovie?: string;
   /** The part of `text` that glitters, per language. Must appear in `text` word for word. */
   shine?: L;
+  /** Id of an element on the home page: clicking the line scrolls there. */
+  scrollTo?: string;
 };
 
 // Lines under the hero buttons that show we have done this many times, one per line.
 export const socialProof: Entry[] = shown<Entry>([
-  { text: { da: "6+ af DTUs fedeste sommerfester", en: "6+ of DTU's best summer parties" } },
+  { text: { da: "6+ af DTUs fedeste sommerfester", en: "6+ of DTU's best summer parties" }, scrollTo: "past-events" },
   {
     text: {
       da: "350+ mennesker til Kampsax Sommerfest, powered af Toppenberg & Niemann",

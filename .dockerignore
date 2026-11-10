@@ -11,3 +11,4 @@
 !.env.example
 media
 apps/web/media
+apps/web/public

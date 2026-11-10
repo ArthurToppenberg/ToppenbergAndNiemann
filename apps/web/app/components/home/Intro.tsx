@@ -34,6 +34,18 @@ function proofText(line: Entry, lang: Lang) {
 function ProofLine({ line, lang }: { line: Entry; lang: Lang }) {
   const text = proofText(line, lang);
   const event = line.aftermovie ? eventBySlug(line.aftermovie) : undefined;
+  if (line.scrollTo && !event?.aftermovie) {
+    return (
+      <a
+        href={`#${line.scrollTo}`}
+        data-umami-event="proof-scroll"
+        data-umami-event-name={line.scrollTo}
+        className="underline decoration-signal/60 underline-offset-4 transition-colors hover:text-signal hover:decoration-signal"
+      >
+        {text}
+      </a>
+    );
+  }
   if (!event?.aftermovie) return <>{text}</>;
   return (
     <AftermovieButton src={event.aftermovie} poster={posters[event.aftermovie]} name={eventName(event, lang)} lang={lang}>

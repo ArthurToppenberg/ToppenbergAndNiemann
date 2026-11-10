@@ -28,12 +28,10 @@ next-env.d.ts
 *.pem
 
 # raw source media (large; web-ready assets live in apps/web/public)
-/media/
-apps/web/media/
+apps/web/unused-media/
 
 # tasteskill working files (screenshots, direction sheet)
 .taste-skill/
 
-# event media lives on the server (bind-mounted into the tn container), not in git
-/apps/web/public/events/
-/apps/web/public/hero/*.mp4
+# all of public/ (media, favicons) lives on the server (bind-mounted into the tn container), not in git
+/apps/web/public/

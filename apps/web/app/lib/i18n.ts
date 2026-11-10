@@ -12,7 +12,7 @@ export type L = Record<Lang, string>;
 export const same = (s: string): L => ({ da: s, en: s });
 export const byLang = (f: (lang: Lang) => string): L => ({ da: f("da"), en: f("en") });
 
-// The site is one home page (packages + previous events), the event pages and a contact page.
+// The site is one home page (packages + events), the event pages and a contact page.
 // Om os, Udstyr and the events list were folded into the home page: next.config.ts redirects them.
 export const routeKeys = ["home", "contact"] as const;
 export type RouteKey = (typeof routeKeys)[number];

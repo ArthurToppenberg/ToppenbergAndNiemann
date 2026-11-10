@@ -25,7 +25,7 @@ RUN groupadd --system --gid 1001 nodejs \
 # etc. Copying it straight to /app puts the entrypoint at /app/apps/web/server.js.
 COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/static ./apps/web/.next/static
-COPY --from=builder --chown=nextjs:nodejs /app/apps/web/public ./apps/web/public
+# public/ is not in git or the image: the tn container bind-mounts it from ~/apps/tn/media.
 
 # next/image's runtime optimizer writes here; standalone output doesn't
 # include it, so it has to be created and owned by the runtime user up front.

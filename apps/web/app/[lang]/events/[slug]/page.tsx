@@ -91,6 +91,18 @@ export default async function EventPage({ params }: PageProps<"/[lang]/events/[s
               </a>
             </>
           )}
+          {upcoming && event.facebookUrl && (
+            <a
+              href={event.facebookUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-umami-event="event-facebook"
+              data-umami-event-name={slug}
+              className="inline-flex h-14 items-center bg-surface-2 px-6 font-display font-bold transition-colors hover:bg-surface-3 hover:text-signal"
+            >
+              {t.eventPage.facebook}
+            </a>
+          )}
           {event.aftermovie && (
             <AftermovieButton src={event.aftermovie} poster={posters[event.aftermovie]} name={name} lang={lang} />
           )}

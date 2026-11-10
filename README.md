@@ -28,31 +28,33 @@ Runs `apps/web` on [http://localhost:3000](http://localhost:3000).
 pnpm build
 ```
 
-## Public media layout
+## Public folder (not in git)
 
 ```
 apps/web/public/
-  placeholder.svg
-  events/<event-slug>/{photos,videos}/   # kampsax-sommerfest-2026, kampsax-bbq-2026, pitbull-2026, sensommer-2026
-  gear/{speaker-build,truss}/      # build / setup photos and clips
+  favicon.*, apple-touch-icon.png, placeholder.svg
+  about/, catalog/, gear/, hero/
+  events/<event-slug>/{photos,videos}/
 ```
 
-## Event media (not in git)
+All of `apps/web/public/` is gitignored and not baked into the image, so GitHub holds no media. On the
+server it is bind-mounted read-only into the tn container from `~/apps/tn/media` (see
+`apps/tn/docker-compose.yml` on the box), so it is served at the same URLs as before.
 
-`apps/web/public/events/` is gitignored and not baked into the image. On the server it is
-bind-mounted read-only into the tn container from `~/apps/tn/media/events` (see
-`apps/tn/docker-compose.yml` on the box), so it is served at the same `/events/...` URLs.
-
-To publish new event media, copy it over **before** pushing code that references it:
+To publish media, mirror it to the server **before** pushing code that references it:
 
 ```bash
-rsync -a apps/web/public/events/ ~/apps/tn/media/events/
+pnpm --filter web media:sync
 ```
 
-Everything else in `public/` (gear, catalog, about, hero poster) is committed and ships in the image.
+This makes `~/apps/tn/media` an exact copy of `public/`: anything missing locally is deleted from the
+server (it refuses to run if `public/` is empty). A git pre-commit hook (`.git/hooks/pre-commit`, local
+to the server) runs it on every commit. Caddy caches `/events`, `/gear`, `/catalog` and `/hero` for a
+week, so give a replaced file a new name. A fresh clone has an empty `public/`; this server's copy is
+the only one, so back it up elsewhere.
 
 - Photos are resized and converted to WebP at request time by `next/image`
-  (quality 95, measured SSIM >= 0.99 vs. the originals; see `next.config.ts`). Videos are served as committed, so keep
+  (quality 95, measured SSIM >= 0.99 vs. the originals; see `next.config.ts`). Videos are served as-is, so keep
   them web-ready (H.264/AV1, `+faststart`).
 - Caddy sends `Cache-Control: public, max-age=604800` for `/events`, `/gear`,
   `/catalog` and `/hero` (see `apps/caddy/Caddyfile` on the server). Files keep their
