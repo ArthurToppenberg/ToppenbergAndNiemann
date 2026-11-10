@@ -8,7 +8,7 @@ export function Faq({ lang }: { lang: Lang }) {
   if (faq.length === 0) return null;
   const t = getDictionary(lang);
   return (
-    <section className="frame bg-surface py-20 sm:py-28">
+    <section className="frame py-20 sm:py-28">
       <h2 className="step-head pb-10 sm:pb-14">{t.home.faq.heading}</h2>
       <div className="flex max-w-3xl flex-col gap-4">
         {faq.map((item, i) => (

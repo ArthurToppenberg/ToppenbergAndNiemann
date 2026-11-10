@@ -7,30 +7,27 @@ import { eventHref, type Lang } from "../../lib/i18n";
 
 type Card = { event: EventItem; cover: string };
 
-// All events as cards: first the upcoming ones (with their poster), then the past ones (with a photo
-// from the night). Each card shows its picture, name and date, one click to the event page.
+// All events as cards in two clearly titled groups: first the upcoming ones (with their poster), then the
+// previous ones (with a photo from the night). Each card shows its picture, name and date, one click to the event page.
 // An event without a picture yet shows the placeholder.
 export function EventGrid({ lang }: { lang: Lang }) {
   const t = getDictionary(lang);
   const { upcoming, past } = splitEvents();
   const upcomingCards = upcoming.map((event) => ({ event, cover: event.image ?? coverOf(event) }));
   const pastCards = past.map((event) => ({ event, cover: coverOf(event) }));
-  const showSubheadings = upcomingCards.length > 0;
+  const hasUpcoming = upcomingCards.length > 0;
   return (
     <section id="events" className="frame scroll-mt-16 py-20 sm:py-28">
-      <h2 id={showSubheadings ? undefined : "past-events"} className="step-head scroll-mt-16 pb-10 sm:pb-14">
-        {t.home.events.heading}
-      </h2>
-      {showSubheadings && (
-        <>
-          <h3 className="pb-6 font-display text-2xl font-bold">{t.home.events.upcoming}</h3>
+      {hasUpcoming && (
+        <div>
+          <h2 className="step-head pb-10 sm:pb-14">{t.home.events.upcoming}</h2>
           <CardList cards={upcomingCards} lang={lang} eagerFrom={0} />
-          <h3 id="past-events" className="scroll-mt-16 pb-6 pt-14 font-display text-2xl font-bold sm:pt-20">
-            {t.home.events.past}
-          </h3>
-        </>
+        </div>
       )}
-      <CardList cards={pastCards} lang={lang} eagerFrom={showSubheadings ? -1 : 0} />
+      <div id="past-events" className={`scroll-mt-16 ${hasUpcoming ? "pt-20 sm:pt-28" : ""}`}>
+        <h2 className="step-head pb-10 sm:pb-14">{t.home.events.past}</h2>
+        <CardList cards={pastCards} lang={lang} eagerFrom={hasUpcoming ? -1 : 0} />
+      </div>
     </section>
   );
 }
@@ -48,7 +45,7 @@ function CardList({ cards, lang, eagerFrom }: { cards: Card[]; lang: Lang; eager
               href={eventHref(lang, event.slug)}
               data-umami-event="event-card"
               data-umami-event-name={event.slug}
-              className="group flex h-full flex-col bg-surface transition-colors hover:bg-surface-2"
+              className="group flex h-full flex-col bg-surface-2 transition-colors hover:bg-surface-3"
             >
               <span className="tn-placeholder relative block aspect-[4/3] overflow-hidden">
                 <Image

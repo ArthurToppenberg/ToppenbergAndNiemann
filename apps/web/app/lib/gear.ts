@@ -170,7 +170,7 @@ export const sections: GearSection[] = [
         quantity: 2,
         specs: eon(12, 127, "60 Hz – 20 kHz (-3 dB)", "669 × 382 × 324", 14.5),
       }),
-      item("sound", "subwoofer-cabinet.jpg", same("Cubo subwoofer"), {
+      item("sound", "subwoofer-cabinet.jpg", same("18 inch subwoofer"), {
         quantity: 2,
         specs: [
           { label: label.power, value: same("3000 W") },

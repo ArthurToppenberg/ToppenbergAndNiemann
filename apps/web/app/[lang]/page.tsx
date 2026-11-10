@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]">): Promis
 }
 
 // The home page is the two things the site is about, the packages we deliver and the events we have done.
-// What organisers say sits just above the packages, the questions customers ask below the events
+// What organisers say and the questions customers ask follow the events, just before the contact block
 // (both in app/lib/proof.ts, placeholders until filled in).
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
@@ -30,9 +30,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   return (
     <main className="w-full">
       <Intro lang={lang} />
-      <Testimonials lang={lang} />
       <Packages lang={lang} />
       <EventGrid lang={lang} />
+      <Testimonials lang={lang} />
       <Faq lang={lang} />
       <ContactCTA lang={lang} />
     </main>

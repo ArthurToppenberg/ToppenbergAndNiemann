@@ -8,7 +8,7 @@ export function Testimonials({ lang }: { lang: Lang }) {
   if (testimonials.length === 0) return null;
   const t = getDictionary(lang);
   return (
-    <section className="frame pb-20 sm:pb-28">
+    <section className="frame bg-surface py-20 sm:py-28">
       <h2 className="step-head pb-10 sm:pb-14">{t.home.testimonials.heading}</h2>
       <ul className="grid gap-6 md:grid-cols-3 lg:gap-10">
         {testimonials.map((item, i) => (
