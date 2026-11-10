@@ -30,8 +30,5 @@ next-env.d.ts
 # raw source media (large; web-ready assets live in apps/web/public)
 apps/web/unused-media/
 
-# tasteskill working files (screenshots, direction sheet)
-.taste-skill/
-
 # all of public/ (media, favicons) lives on the server (bind-mounted into the tn container), not in git
 /apps/web/public/
