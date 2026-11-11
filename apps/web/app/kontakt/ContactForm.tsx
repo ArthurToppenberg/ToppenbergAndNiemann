@@ -2,11 +2,10 @@
 
 import { Mail } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { contact } from "../../lib/contact";
-import { getDictionary } from "../../lib/dictionary";
-import { daysUntil, guestBucket, track } from "../../lib/analytics";
-import type { Lang } from "../../lib/i18n";
-import { packages } from "../../lib/packages";
+import { contact } from "../lib/contact";
+import { dictionary } from "../lib/dictionary";
+import { daysUntil, guestBucket, track } from "../lib/analytics";
+import { packages } from "../lib/packages";
 
 // Empty template slots (see app/lib/packages.ts) are not offered.
 const realPackages = packages.filter((p) => !p.placeholder);
@@ -14,8 +13,8 @@ const realPackages = packages.filter((p) => !p.placeholder);
 const field =
   "h-14 w-full bg-surface-2 px-4 text-lg text-foreground placeholder:text-muted-foreground focus-visible:bg-surface-3";
 
-export function ContactForm({ lang }: { lang: Lang }) {
-  const dict = getDictionary(lang);
+export function ContactForm() {
+  const dict = dictionary;
   const t = dict.form;
   const [message, setMessage] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -39,7 +38,7 @@ export function ContactForm({ lang }: { lang: Lang }) {
       `${t.lines.date}: ${d.get("date") || "-"}`,
       `${t.lines.venue}: ${d.get("venue") || "-"}`,
       `${t.lines.guests}: ${d.get("guests") || "-"}`,
-      `${t.lines.package}: ${packages.find((p) => p.slug === d.get("package"))?.name[lang] ?? "-"}`,
+      `${t.lines.package}: ${packages.find((p) => p.slug === d.get("package"))?.name ?? "-"}`,
       "",
       `${d.get("notes") || ""}`,
     ];
@@ -102,7 +101,7 @@ export function ContactForm({ lang }: { lang: Lang }) {
           <option value="">{t.packageNone}</option>
           {realPackages.map((p) => (
             <option key={p.slug} value={p.slug}>
-              {p.name[lang]}
+              {p.name}
             </option>
           ))}
         </select>

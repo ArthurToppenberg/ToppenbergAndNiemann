@@ -2,22 +2,17 @@
 
 import { cn } from "@app/ui/lib/utils";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { getDictionary } from "../lib/dictionary";
-import { eventHref, eventSlugFromPath, href, resolveRoute, type Lang } from "../lib/i18n";
+import { dictionary } from "../lib/dictionary";
+import { paths } from "../lib/routes";
 import { Logo } from "./Logo";
 
 // An ordinary sticky bar: the logo, the two things the site is about (they are sections of the home
-// page, so from other pages the links go there), one action and the language switch.
-export function SiteHeader({ lang, eventSlugs }: { lang: Lang; eventSlugs: string[] }) {
-  const t = getDictionary(lang);
-  const otherLang: Lang = lang === "da" ? "en" : "da";
-  const pathname = usePathname();
-  // The language switch keeps you where you are: on the same event, or the same page.
-  const eventSlug = eventSlugFromPath(pathname, eventSlugs);
-  const current = resolveRoute(pathname) ?? "home";
-  const home = href(lang, "home");
+// page, so from other pages the links go there), and one action. On the dev server it also links every
+// admin page (`adminPages` is empty in production builds).
+export function SiteHeader({ adminPages = [] }: { adminPages?: { href: string; label: string }[] }) {
+  const t = dictionary;
+  const home = paths.home;
   const [menuOpen, setMenuOpen] = useState(false);
   const close = () => setMenuOpen(false);
   const link = "self-start py-3 font-medium text-foreground/75 transition-colors hover:text-foreground md:py-1";
@@ -53,26 +48,18 @@ export function SiteHeader({ lang, eventSlugs }: { lang: Lang; eventSlugs: strin
           <Link href={`${home}#events`} onClick={close} className={link}>
             {t.nav.events}
           </Link>
+          {adminPages.map((page) => (
+            <Link key={page.href} href={page.href} onClick={close} className={cn(link, "font-mono text-sm text-signal/80 hover:text-signal")}>
+              admin/{page.label}
+            </Link>
+          ))}
           <Link
-            href={href(lang, "contact")}
+            href={paths.contact}
             data-umami-event="header-get-quote"
             onClick={close}
             className="mt-2 inline-flex h-12 items-center justify-center bg-signal px-5 font-bold text-ink transition-transform active:scale-[0.97] md:mt-0 md:h-10"
           >
             {t.nav.getQuote}
-          </Link>
-          <Link
-            href={eventSlug ? eventHref(otherLang, eventSlug) : href(otherLang, current)}
-            hrefLang={otherLang}
-            lang={otherLang}
-            data-umami-event="language-switch"
-            data-umami-event-from={lang}
-            data-umami-event-to={otherLang}
-            aria-label={t.nav.switchAria}
-            onClick={close}
-            className={link}
-          >
-            {t.nav.switchLabel}
           </Link>
         </div>
       </nav>

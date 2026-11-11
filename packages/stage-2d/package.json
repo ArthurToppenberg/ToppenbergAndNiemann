@@ -1,0 +1,21 @@
+{
+  "name": "@app/stage-2d",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Draws a stage model as a flat front-view SVG. Server-safe, no three.js.",
+  "scripts": {
+    "clean": "rimraf node_modules"
+  },
+  "dependencies": {
+    "@app/stage": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "catalog:"
+  },
+  "devDependencies": {
+    "@types/react": "^19"
+  },
+  "exports": {
+    ".": "./src/index.tsx"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@app/stage",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Stage designs: the JSON format, its loader and the part model both renderers draw from.",
+  "scripts": {
+    "clean": "rimraf node_modules"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./stage.schema.json": "./stage.schema.json"
+  }
+}

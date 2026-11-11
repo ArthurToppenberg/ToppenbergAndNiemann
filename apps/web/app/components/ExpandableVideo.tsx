@@ -2,18 +2,16 @@
 
 import { X } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { getDictionary } from "../lib/dictionary";
-import type { Lang } from "../lib/i18n";
+import { dictionary } from "../lib/dictionary";
 
 type Props = {
   src: string;
   poster?: string;
   name: string;
-  lang: Lang;
 };
 
-export function ExpandableVideo({ src, poster, name, lang }: Props) {
-  const t = getDictionary(lang).eventsPage;
+export function ExpandableVideo({ src, poster, name }: Props) {
+  const t = dictionary.eventsPage;
   const dialog = useRef<HTMLDialogElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const preview = useRef<HTMLVideoElement>(null);

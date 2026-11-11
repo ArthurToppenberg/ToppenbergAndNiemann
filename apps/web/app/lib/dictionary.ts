@@ -1,119 +1,10 @@
-import type { Lang } from "./i18n.ts";
-
-const en = {
-  nav: {
-    packages: "Packages",
-    events: "Events",
-    getQuote: "Get a quote",
-    openMenu: "Open menu",
-    closeMenu: "Close menu",
-    switchLabel: "Dansk",
-    switchAria: "Skift til dansk",
-  },
-  footer: { follow: "Follow", top: "Back to top" },
-  cta: {
-    heading: "Hosting an event?",
-    body: "We supply stage, lights, sound and a DJ in one quote, and we set it up, run the show and strike it again. Across all of Zealand.",
-    send: "Contact us",
-  },
-  home: {
-    intro: {
-      heading: "Hosting an event?",
-      line: "We supply stage, lights, sound and a DJ in one quote, and we set it up, run the show and strike it again. Across all of Zealand.",
-      seePackages: "See the packages",
-      printAlt: (n: number) => `Photo ${n} from Kampsax Summer Party`,
-    },
-    packages: {
-      heading: "Packages",
-      includes: "This is included",
-      specs: "Specifications",
-      realLife: "See it in real life",
-      photosFrom: (name: string) => `Photos from ${name}`,
-      request: (name: string) => `Ask for a quote on ${name}`,
-      draft: "Draft: contents not confirmed yet",
-      technical: "Technical equipment list",
-      quantity: (n: number) => `${n} in stock`,
-    },
-    events: { upcoming: "Upcoming events", past: "Previous events" },
-    testimonials: { heading: "What organisers say" },
-    faq: { heading: "Frequently asked questions" },
-    placeholderLabel: "Placeholder: replace with real text",
-    siteDescription:
-      "Level up your next party with DJ, lights and speakers. One team, one quote, one contact.",
-  },
-  upcoming: {
-    label: "Upcoming",
-    aria: "Upcoming events",
-  },
-  eventPage: {
-    upcoming: "Upcoming event",
-    past: "Previous event",
-    daysUntil: (n: number) => (n === 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n} days`),
-    follow: "Follow us on Instagram for news about the event.",
-    followCta: "Follow on Instagram",
-    tickets: "Tickets",
-    facebook: "See the event on Facebook",
-    allEvents: "All events",
-    imageAlt: (name: string) => `Poster for ${name}`,
-    description: (name: string, date: string) => `${name}, ${date}. By Toppenberg & Niemann.`,
-  },
-  eventsPage: {
-    playAftermovie: "Watch the aftermovie",
-    aftermovieLabel: (name: string) => `${name} aftermovie`,
-    expand: "Enlarge with sound",
-    expandLabel: (name: string) => `Enlarge video from ${name} with sound`,
-    videoLabel: (name: string) => `Video from ${name}`,
-    photoAlt: (name: string, n: number) => `${name} photo ${n}`,
-    close: "Close",
-  },
-  contactPage: {
-    heading: "Contact us",
-    lead: "Tell us about the event and you get one quote. The price depends on your event.",
-    title: "Contact",
-    description:
-      "Tell Toppenberg & Niemann about your event, and get one quote for DJ, lights and speakers.",
-    preferToTalk: "Call or write",
-    price: "From DKK 3,000, with a live light technician and a DJ all night.",
-    area: "We cover all of Zealand. Write where the event is.",
-    response: "We reply within 1 working day.",
-    nextHeading: "What happens next",
-    next: [
-      "You write. The date, the venue and the guest count are enough.",
-      "We reply within 1 working day and arrange a site visit.",
-      "You get one quote for all of it: stage, lights, sound and DJ.",
-    ],
-  },
-  form: {
-    name: "Your name",
-    phone: "Phone",
-    date: "Date of the event",
-    venue: "Venue",
-    venuePlaceholder: "Tent, hall or field, and where",
-    package: "Package",
-    packageNone: "Not sure yet",
-    guests: "Roughly how many guests",
-    notes: "Anything else",
-    submit: "Open email draft",
-    opened: "Your email draft is open. Press send in your mail app and we will reply within 1 working day.",
-    noDraft: "Nothing opened? Copy the message and send it to",
-    copy: "Copy message",
-    copied: "Copied",
-    subject: "Event enquiry",
-    lines: { name: "Name", phone: "Phone", date: "Date", venue: "Venue", guests: "Guests", package: "Package" },
-  },
-};
-
-export type Dictionary = typeof en;
-
-const da: Dictionary = {
+export const dictionary = {
   nav: {
     packages: "Pakker",
     events: "Events",
     getQuote: "Få et tilbud",
     openMenu: "Åbn menu",
     closeMenu: "Luk menu",
-    switchLabel: "English",
-    switchAria: "Switch to English",
   },
   footer: { follow: "Følg", top: "Til toppen" },
   cta: {
@@ -132,12 +23,13 @@ const da: Dictionary = {
       heading: "Pakker",
       includes: "Dette følger med",
       specs: "Specifikationer",
-      realLife: "Se den i virkeligheden",
-      photosFrom: (name: string) => `Billeder fra ${name}`,
+      usedAt: "Events med denne scene",
+      usedAtPlaceholder: "[events, der har brugt denne scene]",
       request: (name: string) => `Bed om tilbud på ${name}`,
       draft: "Udkast: indholdet er ikke bekræftet endnu",
       technical: "Teknisk udstyrsliste",
       quantity: (n: number) => `${n} på lager`,
+      dragToTurn: "Træk for at dreje, scroll for at zoome",
     },
     events: { upcoming: "Kommende events", past: "Tidligere events" },
     testimonials: { heading: "Det siger arrangørerne" },
@@ -207,6 +99,3 @@ const da: Dictionary = {
     lines: { name: "Navn", phone: "Telefon", date: "Dato", venue: "Sted", guests: "Gæster", package: "Pakke" },
   },
 };
-
-const dictionaries: Record<Lang, Dictionary> = { da, en };
-export const getDictionary = (lang: Lang) => dictionaries[lang];

@@ -1,5 +1,4 @@
 import { shown } from "./dev.ts";
-import type { L } from "./i18n.ts";
 
 // Everything on the home page that only the owners can fill in: proof that it works, the small print
 // on the price, and the answers to the questions customers ask. Every entry below is a PLACEHOLDER
@@ -10,26 +9,23 @@ import type { L } from "./i18n.ts";
 
 /** One text on the page. `placeholder` marks it as not real yet. */
 export type Entry = {
-  text: L;
+  text: string;
   placeholder?: true;
   /** Slug of an event: clicking the line plays that event's aftermovie. */
   aftermovie?: string;
-  /** The part of `text` that glitters, per language. Must appear in `text` word for word. */
-  shine?: L;
+  /** The part of `text` that glitters. Must appear in `text` word for word. */
+  shine?: string;
   /** Id of an element on the home page: clicking the line scrolls there. */
   scrollTo?: string;
 };
 
 // Lines under the hero buttons that show we have done this many times, one per line.
 export const socialProof: Entry[] = shown<Entry>([
-  { text: { da: "6+ af DTUs fedeste sommerfester", en: "6+ of DTU's best summer parties" }, scrollTo: "past-events" },
+  { text: "6+ af DTUs fedeste sommerfester", scrollTo: "past-events" },
   {
-    text: {
-      da: "350+ mennesker til Kampsax Sommerfest, powered af Toppenberg & Niemann",
-      en: "350+ people at Kampsax Summer Party, powered by Toppenberg & Niemann",
-    },
+    text: "350+ mennesker til Kampsax Sommerfest, powered af Toppenberg & Niemann",
     aftermovie: "kampsax-sommerfest-2026",
-    shine: { da: "Kampsax Sommerfest", en: "Kampsax Summer Party" },
+    shine: "Kampsax Sommerfest",
   },
 ]);
 
@@ -37,55 +33,56 @@ export const socialProof: Entry[] = shown<Entry>([
 export const priceNote: Entry | null =
   shown<Entry>([
     {
-      text: {
-        da: "[Placeholder: * Pris inkl./ekskl. moms, antal timer, hvad transport koster]",
-        en: "[Placeholder: * Price incl./excl. VAT, number of hours, what transport costs]",
-      },
-      placeholder: true,
+      text: "* Prisen er inkl. moms og dækker op til 5 timers spilletid. Transport i Storkøbenhavn er inkluderet, længere væk koster 5 kr./km.",
     },
   ])[0] ?? null;
 
-export type Testimonial = { quote: L; name: L; event: L; placeholder?: true };
+export type Testimonial = { quote: string; name: string; event: string; placeholder?: true };
 
 // Short quotes from organisers. Up to three fit the layout.
 export const testimonials: Testimonial[] = shown<Testimonial>([
   {
-    quote: { da: "[Placeholder: citat fra en tilfreds arrangør]", en: "[Placeholder: quote from a happy organiser]" },
-    name: { da: "[Navn, rolle]", en: "[Name, role]" },
-    event: { da: "[Event]", en: "[Event]" },
+    quote: "[Placeholder: citat fra en tilfreds arrangør]",
+    name: "[Navn, rolle]",
+    event: "[Event]",
     placeholder: true,
   },
   {
-    quote: { da: "[Placeholder: citat fra en tilfreds arrangør]", en: "[Placeholder: quote from a happy organiser]" },
-    name: { da: "[Navn, rolle]", en: "[Name, role]" },
-    event: { da: "[Event]", en: "[Event]" },
+    quote: "[Placeholder: citat fra en tilfreds arrangør]",
+    name: "[Navn, rolle]",
+    event: "[Event]",
     placeholder: true,
   },
   {
-    quote: { da: "[Placeholder: citat fra en tilfreds arrangør]", en: "[Placeholder: quote from a happy organiser]" },
-    name: { da: "[Navn, rolle]", en: "[Name, role]" },
-    event: { da: "[Event]", en: "[Event]" },
+    quote: "[Placeholder: citat fra en tilfreds arrangør]",
+    name: "[Navn, rolle]",
+    event: "[Event]",
     placeholder: true,
   },
 ]);
 
-export type Question = { q: L; a: L; placeholder?: true };
+export type Question = { q: string; a: string; placeholder?: true };
 
 // Questions customers ask before they book (price, hours, power, safety, insurance, how far you travel).
 export const faq: Question[] = shown<Question>([
   {
-    q: { da: "[Placeholder: spørgsmål, fx «Er prisen inkl. moms?»]", en: "[Placeholder: question, e.g. “Is the price incl. VAT?”]" },
-    a: { da: "[Placeholder: svar]", en: "[Placeholder: answer]" },
-    placeholder: true,
+    q: "Er prisen inkl. moms?",
+    a: "Ja, de priser, du ser på siden, er inkl. moms.",
   },
   {
-    q: { da: "[Placeholder: spørgsmål, fx «Hvor mange timer er med?»]", en: "[Placeholder: question, e.g. “How many hours are included?”]" },
-    a: { da: "[Placeholder: svar]", en: "[Placeholder: answer]" },
-    placeholder: true,
+    q: "Hvor mange timer er med?",
+    a: "Prisen dækker op til 5 timers spilletid. Du har både DJ og lysmand med hele aftenen. Opsætning og nedtagning kommer oveni og er med i prisen. Skal festen køre længere, så skriv til os, og vi finder en løsning.",
   },
   {
-    q: { da: "[Placeholder: spørgsmål, fx «Hvad skal I bruge af strøm?»]", en: "[Placeholder: question, e.g. “What power do you need?”]" },
-    a: { da: "[Placeholder: svar]", en: "[Placeholder: answer]" },
-    placeholder: true,
+    q: "Hvad skal I bruge af strøm?",
+    a: "Til Bar Standard skal vi have mindst én 10 A-gruppe på 220 V, og til Festival Standard mindst én 16 A-gruppe på 220 V. Er du i tvivl om, hvad lokalet kan, så send os et billede af tavlen, og vi tjekker det med dig.",
+  },
+  {
+    q: "Hvor lang tid tager opsætning og nedtagning?",
+    a: "Bar Standard tager 1 time at sætte op og 1 time at pakke ned. Festival Standard tager 2 timer begge veje. Vi klarer det hele selv, så du skal ikke løfte en finger.",
+  },
+  {
+    q: "Kører I også uden for København?",
+    a: "Ja. Transport i Storkøbenhavn er inkluderet i prisen. Længere væk koster det 5 kr. pr. km.",
   },
 ]);

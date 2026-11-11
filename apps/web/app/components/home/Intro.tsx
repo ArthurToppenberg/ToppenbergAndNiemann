@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AftermovieButton } from "../AftermovieButton";
-import { getDictionary } from "../../lib/dictionary";
-import { eventBySlug, eventName, posters } from "../../lib/events";
-import { href, type Lang } from "../../lib/i18n";
+import { dictionary } from "../../lib/dictionary";
+import { eventBySlug, posters } from "../../lib/events";
+import { paths } from "../../lib/routes";
 import { type Entry, socialProof } from "../../lib/proof";
 import { PlaceholderMark } from "./PlaceholderMark";
 
@@ -16,9 +16,9 @@ const prints = [
 ];
 
 // A proof line, with its `shine` phrase glittering.
-function proofText(line: Entry, lang: Lang) {
-  const text = line.text[lang];
-  const shine = line.shine?.[lang];
+function proofText(line: Entry) {
+  const text = line.text;
+  const shine = line.shine;
   const at = shine ? text.indexOf(shine) : -1;
   if (!shine || at < 0) return text;
   return (
@@ -31,8 +31,8 @@ function proofText(line: Entry, lang: Lang) {
 }
 
 // A proof line that opens an aftermovie when it has one.
-function ProofLine({ line, lang }: { line: Entry; lang: Lang }) {
-  const text = proofText(line, lang);
+function ProofLine({ line }: { line: Entry }) {
+  const text = proofText(line);
   const event = line.aftermovie ? eventBySlug(line.aftermovie) : undefined;
   if (line.scrollTo && !event?.aftermovie) {
     return (
@@ -48,7 +48,7 @@ function ProofLine({ line, lang }: { line: Entry; lang: Lang }) {
   }
   if (!event?.aftermovie) return <>{text}</>;
   return (
-    <AftermovieButton src={event.aftermovie} poster={posters[event.aftermovie]} name={eventName(event, lang)} lang={lang}>
+    <AftermovieButton src={event.aftermovie} poster={posters[event.aftermovie]} name={event.name}>
       {text}
     </AftermovieButton>
   );
@@ -56,8 +56,8 @@ function ProofLine({ line, lang }: { line: Entry; lang: Lang }) {
 
 // The top of the home page: what we do and what it costs on the left, a collage of our nights on the
 // right (under the text on a phone), then straight on to the packages.
-export function Intro({ lang }: { lang: Lang }) {
-  const t = getDictionary(lang);
+export function Intro() {
+  const t = dictionary;
   return (
     <section className="frame grid items-center gap-16 overflow-x-clip py-20 sm:py-28 lg:grid-cols-2 lg:gap-12">
       <div className="flex flex-col gap-8">
@@ -71,7 +71,7 @@ export function Intro({ lang }: { lang: Lang }) {
             {t.home.intro.seePackages}
           </a>
           <Link
-            href={href(lang, "contact")}
+            href={paths.contact}
             data-umami-event="hero-get-quote"
             className="inline-flex h-14 items-center bg-surface-2 px-6 font-display font-bold transition-colors hover:bg-surface-3 hover:text-signal"
           >
@@ -81,9 +81,9 @@ export function Intro({ lang }: { lang: Lang }) {
         {socialProof.length > 0 && (
           <ul className="flex max-w-[56ch] flex-col gap-2 font-display font-bold">
             {socialProof.map((line) => (
-              <li key={line.text.en}>
+              <li key={line.text}>
                 <PlaceholderMark show={line.placeholder} label={t.home.placeholderLabel}>
-                  <ProofLine line={line} lang={lang} />
+                  <ProofLine line={line} />
                 </PlaceholderMark>
               </li>
             ))}

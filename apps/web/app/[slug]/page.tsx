@@ -2,41 +2,44 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AftermovieButton } from "../../../components/AftermovieButton";
-import { ContactCTA } from "../../../components/ContactCTA";
-import { EventMedia } from "../../../components/EventMedia";
-import { contact } from "../../../lib/contact";
-import { getDictionary } from "../../../lib/dictionary";
-import { daysUntil, formatEventDate, isUpcoming } from "../../../lib/event-dates";
-import { eventBySlug, eventName, events, posters } from "../../../lib/events";
-import { eventHref, href, isLang, langs } from "../../../lib/i18n";
-import { eventMetadata } from "../../../lib/metadata";
-import { siteUrl } from "../../../lib/site";
+import { AftermovieButton } from "../components/AftermovieButton";
+import { ContactCTA } from "../components/ContactCTA";
+import { EventMedia } from "../components/EventMedia";
+import { contact } from "../lib/contact";
+import { dictionary } from "../lib/dictionary";
+import { daysUntil, formatEventDate, isUpcoming } from "../lib/event-dates";
+import { eventBySlug, events, posters } from "../lib/events";
+import { eventHref, paths } from "../lib/routes";
+import { eventMetadata } from "../lib/metadata";
+import { siteUrl } from "../lib/site";
 
 // Whether an event is upcoming or past changes with the calendar, so the static page is rebuilt hourly.
 export const revalidate = 3600;
 
-export const generateStaticParams = () => langs.flatMap((lang) => events.map((event) => ({ lang, slug: event.slug })));
+// Only the events in events.json exist; any other address is a 404.
+export const dynamicParams = false;
 
-export async function generateMetadata({ params }: PageProps<"/[lang]/events/[slug]">): Promise<Metadata> {
-  const { lang, slug } = await params;
+export const generateStaticParams = () => events.map((event) => ({ slug: event.slug }));
+
+export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
   const event = eventBySlug(slug);
-  if (!isLang(lang) || !event) return {};
-  const { eventPage } = getDictionary(lang);
-  const name = eventName(event, lang);
-  return eventMetadata(lang, slug, {
+  if (!event) return {};
+  const { eventPage } = dictionary;
+  const name = event.name;
+  return eventMetadata(slug, {
     title: name,
-    description: eventPage.description(name, formatEventDate(lang, event.date)),
+    description: eventPage.description(name, formatEventDate(event.date)),
     image: event.image,
   });
 }
 
-export default async function EventPage({ params }: PageProps<"/[lang]/events/[slug]">) {
-  const { lang, slug } = await params;
+export default async function EventPage({ params }: PageProps<"/[slug]">) {
+  const { slug } = await params;
   const event = eventBySlug(slug);
-  if (!isLang(lang) || !event) notFound();
-  const t = getDictionary(lang);
-  const name = eventName(event, lang);
+  if (!event) notFound();
+  const t = dictionary;
+  const name = event.name;
   const upcoming = isUpcoming(event.date);
   const hasMedia = event.photos.length > 0 || (event.videos?.length ?? 0) > 0;
   // Only what we know goes in: there is no venue or time on file yet.
@@ -45,8 +48,8 @@ export default async function EventPage({ params }: PageProps<"/[lang]/events/[s
     "@type": "Event",
     name,
     startDate: event.date,
-    url: `${siteUrl}${eventHref(lang, slug)}`,
-    inLanguage: lang,
+    url: `${siteUrl}${eventHref(slug)}`,
+    inLanguage: "da",
     organizer: { "@type": "Organization", name: "Toppenberg & Niemann", url: siteUrl },
   };
   return (
@@ -60,7 +63,7 @@ export default async function EventPage({ params }: PageProps<"/[lang]/events/[s
           {name}
         </h1>
         <div className="flex flex-col gap-1">
-          <p className="step-lead capitalize">{formatEventDate(lang, event.date)}</p>
+          <p className="step-lead capitalize">{formatEventDate(event.date)}</p>
           {upcoming && <p className="step-lead text-muted-foreground">{t.eventPage.daysUntil(daysUntil(event.date))}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-4">
@@ -104,7 +107,7 @@ export default async function EventPage({ params }: PageProps<"/[lang]/events/[s
             </a>
           )}
           {event.aftermovie && (
-            <AftermovieButton src={event.aftermovie} poster={posters[event.aftermovie]} name={name} lang={lang} />
+            <AftermovieButton src={event.aftermovie} poster={posters[event.aftermovie]} name={name} />
           )}
         </div>
       </section>
@@ -127,21 +130,21 @@ export default async function EventPage({ params }: PageProps<"/[lang]/events/[s
 
       {hasMedia && (
         <section className="frame flex flex-col gap-8 overflow-x-clip bg-surface py-20 sm:py-28">
-          <EventMedia event={event} name={name} lang={lang} eager />
+          <EventMedia event={event} name={name} eager />
         </section>
       )}
 
       {!upcoming && (
         <section className="frame py-16">
           <Link
-            href={`${href(lang, "home")}#events`}
+            href={`${paths.home}#events`}
             className="font-display text-lg font-bold underline underline-offset-4 hover:text-signal"
           >
             {t.eventPage.allEvents}
           </Link>
         </section>
       )}
-      <ContactCTA lang={lang} />
+      <ContactCTA />
     </main>
   );
 }

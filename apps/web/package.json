@@ -11,6 +11,9 @@
     "clean": "rimraf .next .turbo node_modules out"
   },
   "dependencies": {
+    "@app/stage": "workspace:*",
+    "@app/stage-2d": "workspace:*",
+    "@app/stage-3d": "workspace:*",
     "@app/ui": "workspace:*",
     "framer-motion": "^12.34.3",
     "lucide-react": "^0.574.0",

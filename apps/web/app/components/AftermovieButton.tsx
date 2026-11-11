@@ -2,20 +2,18 @@
 
 import { Play, X } from "lucide-react";
 import { useRef } from "react";
-import { getDictionary } from "../lib/dictionary";
-import type { Lang } from "../lib/i18n";
+import { dictionary } from "../lib/dictionary";
 
 type Props = {
   src: string;
   poster?: string;
   name: string;
-  lang: Lang;
   /** Set to put the movie behind your own text (a plain underlined button with a play icon) instead of the yellow "Play" button. */
   children?: React.ReactNode;
 };
 
-export function AftermovieButton({ src, poster, name, lang, children }: Props) {
-  const t = getDictionary(lang).eventsPage;
+export function AftermovieButton({ src, poster, name, children }: Props) {
+  const t = dictionary.eventsPage;
   const dialog = useRef<HTMLDialogElement>(null);
   const video = useRef<HTMLVideoElement>(null);
 

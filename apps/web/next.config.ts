@@ -1,16 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { NextConfig } from "next";
-import {
-  assertEventSlugs,
-  defaultLang,
-  eventHref,
-  eventInternalPath,
-  href,
-  internalPath,
-  langs,
-  routeKeys,
-} from "./app/lib/i18n.ts";
+import { assertEventSlugs } from "./app/lib/routes.ts";
 
 // Read as plain JSON: the config is loaded before the app's own module setup exists.
 const eventSlugs: string[] = JSON.parse(readFileSync(path.join(__dirname, "app/lib/events.json"), "utf8")).map(
@@ -24,28 +15,6 @@ const nextConfig: NextConfig = {
   // misses `@app/ui` (workspace:*) and the root pnpm-lock.yaml — the traced
   // standalone server would fail to resolve its own workspace dependency.
   outputFileTracingRoot: path.join(__dirname, "../../"),
-  // The default language (Danish) is served unprefixed: rewrite its public URLs onto
-  // the internal /da/... routes, and send direct /da/... hits to the public URL.
-  // `afterFiles` keeps public/ assets and the other app routes (robots, sitemap) untouched.
-  async rewrites() {
-    return {
-      beforeFiles: [],
-      // Every language, not only the default: an English slug that differs from its route folder
-      // (equipment -> catalog) needs the same rewrite.
-      afterFiles: langs
-        .flatMap((lang) =>
-          routeKeys.map((route) => ({ source: href(lang, route), destination: internalPath(lang, route) })),
-        )
-        .filter(({ source, destination }) => source !== destination)
-        // Each event gets its own address at the root: /kampsax-winterfest, /en/kampsax-winterfest.
-        .concat(
-          langs.flatMap((lang) =>
-            eventSlugs.map((slug) => ({ source: eventHref(lang, slug), destination: eventInternalPath(lang, slug) })),
-          ),
-        ),
-      fallback: [],
-    };
-  },
   async headers() {
     return [
       {
@@ -61,53 +30,45 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
-    // Om os, Udstyr and the events list were folded into the home page: keep every old address
-    // (current, renamed and the internal /da/… ones) pointing at the part of it that replaced them.
-    const home = { da: href("da", "home"), en: href("en", "home") };
-    const renamed = [
-      { source: "/om-os", destination: home.da },
-      { source: "/hvad-vi-tilbyder", destination: home.da },
-      { source: "/da/about", destination: home.da },
-      { source: "/en/about", destination: home.en },
-      { source: "/about", destination: home.en },
-      { source: "/en/what-we-bring", destination: home.en },
-      { source: "/what-we-bring", destination: home.en },
-      { source: "/udstyr", destination: `${home.da}#pakker` },
-      { source: "/katalog", destination: `${home.da}#pakker` },
-      { source: "/da/catalog", destination: `${home.da}#pakker` },
-      { source: "/en/equipment", destination: `${home.en}#pakker` },
-      { source: "/equipment", destination: `${home.en}#pakker` },
-      { source: "/en/catalog", destination: `${home.en}#pakker` },
-      { source: "/catalog", destination: `${home.en}#pakker` },
-      { source: "/events", destination: `${home.da}#events` },
-      { source: "/da/events", destination: `${home.da}#events` },
-      { source: "/en/events", destination: `${home.en}#events` },
-    ].map((r) => ({ ...r, permanent: true }));
-    return [
-      ...renamed,
-      ...routeKeys.map((route) => ({
-        source: internalPath(defaultLang, route),
-        destination: href(defaultLang, route),
-        permanent: true,
-      })),
-      // An event has one public address: send the internal /…/events/<slug> path there.
-      ...langs.flatMap((lang) =>
-        eventSlugs.map((slug) => ({
-          source: eventInternalPath(lang, slug),
-          destination: eventHref(lang, slug),
-          permanent: true,
-        })),
-      ),
-      // The site used to be English at the root: keep those old URLs working.
-      ...routeKeys
-        .map((route) => ({ route, legacy: href("en", route).replace(/^\/en/, "") || "/" }))
-        .filter(({ route, legacy }) => legacy !== "/" && legacy !== href(defaultLang, route))
-        .map(({ route, legacy }) => ({
-          source: legacy,
-          destination: href("en", route),
-          permanent: true,
-        })),
+    // The site used to have an English version under /en and a /da prefix, and Om os, Udstyr and the
+    // events list were folded into the home page. Every old address goes straight to its Danish
+    // replacement in one hop.
+    const redirects = [
+      // Old language prefixes.
+      { source: "/en", destination: "/" },
+      { source: "/da", destination: "/" },
+      { source: "/en/contact", destination: "/kontakt" },
+      { source: "/da/contact", destination: "/kontakt" },
+      { source: "/da/kontakt", destination: "/kontakt" },
+      { source: "/contact", destination: "/kontakt" },
+      // Old addresses of pages that became sections of the home page.
+      { source: "/om-os", destination: "/" },
+      { source: "/hvad-vi-tilbyder", destination: "/" },
+      { source: "/about", destination: "/" },
+      { source: "/da/about", destination: "/" },
+      { source: "/en/about", destination: "/" },
+      { source: "/what-we-bring", destination: "/" },
+      { source: "/en/what-we-bring", destination: "/" },
+      { source: "/udstyr", destination: "/#pakker" },
+      { source: "/katalog", destination: "/#pakker" },
+      { source: "/equipment", destination: "/#pakker" },
+      { source: "/catalog", destination: "/#pakker" },
+      { source: "/da/catalog", destination: "/#pakker" },
+      { source: "/en/equipment", destination: "/#pakker" },
+      { source: "/en/catalog", destination: "/#pakker" },
+      { source: "/events", destination: "/#events" },
+      { source: "/da/events", destination: "/#events" },
+      { source: "/en/events", destination: "/#events" },
+      // An event has one public address, /<slug>: send the old /da/<slug>, /en/<slug> and
+      // /{da,en}/events/<slug> forms there.
+      ...eventSlugs.flatMap((slug) => [
+        { source: `/da/${slug}`, destination: `/${slug}` },
+        { source: `/en/${slug}`, destination: `/${slug}` },
+        { source: `/da/events/${slug}`, destination: `/${slug}` },
+        { source: `/en/events/${slug}`, destination: `/${slug}` },
+      ]),
     ];
+    return redirects.map((r) => ({ ...r, permanent: true }));
   },
   images: {
     // Photos in public/ are full-size camera exports; serve them resized as WebP.

@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Hanken_Grotesk, Libre_Franklin, Source_Serif_4 } from "next/font/google";
-import { ScrollDepth } from "../components/ScrollDepth";
-import { SiteFooter } from "../components/SiteFooter";
-import { SiteHeader } from "../components/SiteHeader";
-import { UpcomingBanner } from "../components/UpcomingBanner";
-import { contact } from "../lib/contact";
-import { getDictionary } from "../lib/dictionary";
-import { events, splitEvents } from "../lib/events";
-import { href, isLang, langs, type Lang } from "../lib/i18n";
-import { siteUrl } from "../lib/site";
-import "../globals.css";
+import { ScrollDepth } from "./components/ScrollDepth";
+import { SiteFooter } from "./components/SiteFooter";
+import { SiteHeader } from "./components/SiteHeader";
+import { UpcomingBanner } from "./components/UpcomingBanner";
+import { adminPages } from "./lib/admin-pages";
+import { contact } from "./lib/contact";
+import { dictionary } from "./lib/dictionary";
+import { splitEvents } from "./lib/events";
+import { siteUrl } from "./lib/site";
+import "./globals.css";
 
 // Hanken Grotesk is only for the logo name-plate, which keeps its original lettering.
 const hanken = Hanken_Grotesk({
@@ -38,12 +37,8 @@ export const dynamicParams = false;
 // The banner lists upcoming events, which changes with the calendar, so pages are rebuilt hourly.
 export const revalidate = 3600;
 
-export const generateStaticParams = () => langs.map((lang) => ({ lang }));
-
-export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
-  const { lang } = await params;
-  if (!isLang(lang)) return {};
-  const { home } = getDictionary(lang);
+export function generateMetadata(): Metadata {
+  const { home } = dictionary;
   return {
     metadataBase: new URL(siteUrl),
     title: { default: brand, template: `%s — ${brand}` },
@@ -59,29 +54,27 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   };
 }
 
-const jsonLd = (lang: Lang) => ({
+const jsonLd = {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
   name: brand,
-  url: `${siteUrl}${href(lang, "home") === "/" ? "" : href(lang, "home")}`,
+  url: siteUrl,
   image: `${siteUrl}/hero/hero-poster.jpg`,
-  description: getDictionary(lang).home.siteDescription,
-  inLanguage: lang,
+  description: dictionary.home.siteDescription,
+  inLanguage: "da",
   telephone: contact.phone,
   email: contact.email,
   areaServed: "DK",
-});
+};
 
-export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
-  const { lang } = await params;
-  if (!isLang(lang)) notFound();
+export default function RootLayout({ children }: LayoutProps<"/">) {
   const { upcoming } = splitEvents();
   return (
-    <html lang={lang} className="dark" suppressHydrationWarning>
+    <html lang="da" className="dark" suppressHydrationWarning>
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(lang)) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <script
           defer
@@ -95,10 +88,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       >
         <ScrollDepth />
         <div className="flex min-h-svh flex-col bg-background text-foreground">
-          <UpcomingBanner lang={lang} events={upcoming} />
-          <SiteHeader lang={lang} eventSlugs={events.map((e) => e.slug)} />
+          <UpcomingBanner events={upcoming} />
+          <SiteHeader adminPages={adminPages()} />
           <div className="flex min-h-0 flex-1 flex-col">{children}</div>
-          <SiteFooter lang={lang} />
+          <SiteFooter />
         </div>
       </body>
     </html>

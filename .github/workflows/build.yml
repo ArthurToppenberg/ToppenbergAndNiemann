@@ -3,21 +3,26 @@ name: Build
 on:
   push:
     branches: ["main"]
+    # Docs never end up in the image (.dockerignore drops them), so skip the
+    # build. Never add build.yml, deploy.yml or the Dockerfile here.
+    paths-ignore: ["**/*.md"]
   pull_request:
     branches: ["main"]
+    paths-ignore: ["**/*.md"]
   workflow_dispatch:
 
 permissions:
   contents: read
   packages: write
 
-concurrency:
-  group: build-tn-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Job-level (not workflow-level) so a newer push cancels a stale *build*
+    # but can never cancel an in-flight deploy job from the same run.
+    concurrency:
+      group: build-tn-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -33,7 +38,34 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Docker Buildx
+        id: buildx
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      # BuildKit cache mounts (Next's .next/cache) are not part of the layer
+      # cache that type=gha exports, so carry them across runs by hand.
+      # The key is unique per commit so every run saves a fresh copy; the
+      # restore-keys prefix picks up the newest earlier one.
+      - name: Restore Next.js build cache
+        id: next-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: next-cache
+          key: next-cache-${{ github.sha }}
+          restore-keys: next-cache-
+
+      # Injects the restored dir into the builder before the build and
+      # (in its post step) extracts it again afterwards, ahead of the
+      # actions/cache save. Keep the target in sync with the Dockerfile.
+      - name: Inject Next.js build cache into BuildKit
+        uses: reproducible-containers/buildkit-cache-dance@5422eac04292c961a382e0f584ea0f03ad9da723 # v3.4.0
+        with:
+          builder: ${{ steps.buildx.outputs.name }}
+          cache-dir: next-cache
+          cache-map: |
+            {
+              "next-cache": "/app/apps/web/.next/cache"
+            }
+          skip-extraction: ${{ steps.next-cache.outputs.cache-hit }}
 
       - name: Build (and push outside of pull_request)
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
@@ -45,3 +77,13 @@ jobs:
             ghcr.io/arthurtoppenberg/toppenbergandniemann:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  # Runs in the same workflow run as the build, so there's no workflow_run
+  # hop. Only pushes to main deploy: never pull_request, and never a manual
+  # "build only" workflow_dispatch of this workflow. needs: build also means
+  # a failed or cancelled build never deploys.
+  deploy:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit

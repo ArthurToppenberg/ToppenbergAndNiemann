@@ -1,0 +1,509 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Stage design",
+  "description": "A stage as a front view: x to the right, y up from the floor, all in mm. Each part is placed by its bottom-left corner. Loaded by loadStage() in @app/stage, which also checks the file.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "parts"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "description": "Stable identifier, e.g. \"u-stage\"."
+    },
+    "name": {
+      "type": "string",
+      "description": "Name shown on the site."
+    },
+    "parts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/straight"
+          },
+          {
+            "$ref": "#/$defs/corner"
+          },
+          {
+            "$ref": "#/$defs/tee"
+          },
+          {
+            "$ref": "#/$defs/cross"
+          },
+          {
+            "$ref": "#/$defs/euroLong"
+          },
+          {
+            "$ref": "#/$defs/euroShort"
+          },
+          {
+            "$ref": "#/$defs/stairville"
+          },
+          {
+            "$ref": "#/$defs/movingHead"
+          },
+          {
+            "$ref": "#/$defs/ledPar"
+          },
+          {
+            "$ref": "#/$defs/smokeMachine"
+          },
+          {
+            "$ref": "#/$defs/speaker"
+          },
+          {
+            "$ref": "#/$defs/subwoofer"
+          },
+          {
+            "$ref": "#/$defs/djTable"
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "description": "Unique within the stage."
+    },
+    "x": {
+      "type": "number",
+      "description": "Left edge, mm from the stage's left edge."
+    },
+    "y": {
+      "type": "number",
+      "description": "Bottom edge, mm above the floor."
+    },
+    "z": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Truss only: front edge, mm behind the rig's front face (default 0). For runs that go backwards, e.g. a tripod's third leg."
+    },
+    "note": {
+      "type": "string",
+      "description": "Where or how it is mounted, shown after the part's details."
+    },
+    "direction": {
+      "enum": [
+        "horizontal",
+        "vertical"
+      ]
+    },
+    "straight": {
+      "description": "Straight truss section, 290 × 290 mm profile.",
+      "type": "object",
+      "required": [
+        "type",
+        "id",
+        "x",
+        "y",
+        "length",
+        "direction"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "straight"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "x": {
+          "$ref": "#/$defs/x"
+        },
+        "y": {
+          "$ref": "#/$defs/y"
+        },
+        "z": {
+          "$ref": "#/$defs/z"
+        },
+        "length": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Length in mm, e.g. 2500 or 800."
+        },
+        "direction": {
+          "enum": [
+            "horizontal",
+            "vertical",
+            "depth"
+          ],
+          "description": "\"depth\" runs backwards from z, away from the viewer."
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        }
+      }
+    },
+    "corner": {
+      "description": "2-way 90° corner, 500 mm legs. By default the outer corner is bottom-left.",
+      "type": "object",
+      "required": [
+        "type",
+        "id",
+        "x",
+        "y"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "corner"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "x": {
+          "$ref": "#/$defs/x"
+        },
+        "y": {
+          "$ref": "#/$defs/y"
+        },
+        "z": {
+          "$ref": "#/$defs/z"
+        },
+        "mirror": {
+          "type": "boolean",
+          "description": "Outer corner on the right (at the back when depthwise)."
+        },
+        "flip": {
+          "type": "boolean",
+          "description": "Outer corner at the top (a corner hanging from a beam)."
+        },
+        "depthwise": {
+          "type": "boolean",
+          "description": "The horizontal leg runs front to back (turning a run that goes backwards); mirror then puts the outer corner at the back."
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        }
+      }
+    },
+    "tee": {
+      "description": "3-way T junction in a horizontal run, 500 mm long; its stem points back, away from the viewer.",
+      "type": "object",
+      "required": [
+        "type",
+        "id",
+        "x",
+        "y"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "tee"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "x": {
+          "$ref": "#/$defs/x"
+        },
+        "y": {
+          "$ref": "#/$defs/y"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        }
+      }
+    },
+    "euroLong": {
+      "description": "Long euro light: 1 m LED bar, 4 segments.",
+      "type": "object",
+      "required": [
+        "type",
+        "id",
+        "x",
+        "y"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "euro-long"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "x": {
+          "$ref": "#/$defs/x"
+        },
+        "y": {
+          "$ref": "#/$defs/y"
+        },
+        "direction": {
+          "$ref": "#/$defs/direction",
+          "description": "Defaults to horizontal."
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        }
+      }
+    },
+    "euroShort": {
+      "description": "Short euro light: 50 cm LED bar, 1 segment, horizontal.",
+      "type": "object",
+      "required": [
+        "type",
+        "id",
+        "x",
+        "y"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "euro-short"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "x": {
+          "$ref": "#/$defs/x"
+        },
+        "y": {
+          "$ref": "#/$defs/y"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        }
+      }
+    },
+    "stairville": {
+      "description": "Stairville: 1 m LED bar, 8 segments.",
+      "type": "object",
+      "required": [
+        "type",
+        "id",
+        "x",
+        "y",
+        "direction"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "stairville"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "x": {
+          "$ref": "#/$defs/x"
+        },
+        "y": {
+          "$ref": "#/$defs/y"
+        },
+        "direction": {
+          "$ref": "#/$defs/direction"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        }
+      }
+    },
+    "movingHead": {
+      "description": "Prolights Fury 400S moving head, hung upside down; box 330 × 450 mm.",
+      "type": "object",
+      "required": [
+        "type",
+        "id",
+        "x",
+        "y"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "moving-head"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "x": {
+          "$ref": "#/$defs/x"
+        },
+        "y": {
+          "$ref": "#/$defs/y"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        }
+      }
+    },
+    "djTable": {
+      "description": "DJ table on the floor, 1.5 m wide and 1 m high; drawn behind the rig.",
+      "type": "object",
+      "required": [
+        "type",
+        "id",
+        "x"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "dj-table"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "x": {
+          "$ref": "#/$defs/x"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        }
+      }
+    },
+    "cross": {
+      "description": "4-way junction (Nixpro): a flat cross, 500 × 500 mm, in the plane of the front view.",
+      "type": "object",
+      "required": [
+        "type",
+        "id",
+        "x",
+        "y"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "cross"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "x": {
+          "$ref": "#/$defs/x"
+        },
+        "y": {
+          "$ref": "#/$defs/y"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        }
+      }
+    },
+    "ledPar": {
+      "description": "LED flat par RGB, about 200 × 240 mm with its bracket.",
+      "type": "object",
+      "required": [
+        "type",
+        "id",
+        "x",
+        "y"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "led-par"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "x": {
+          "$ref": "#/$defs/x"
+        },
+        "y": {
+          "$ref": "#/$defs/y"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        }
+      }
+    },
+    "smokeMachine": {
+      "description": "Smoke machine, about 260 wide × 220 high × 480 deep.",
+      "type": "object",
+      "required": [
+        "type",
+        "id",
+        "x",
+        "y"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "smoke-machine"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "x": {
+          "$ref": "#/$defs/x"
+        },
+        "y": {
+          "$ref": "#/$defs/y"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        }
+      }
+    },
+    "speaker": {
+      "description": "JBL active speaker. EON710: 332 × 587 mm, EON712: 382 × 669 mm (width × height).",
+      "type": "object",
+      "required": [
+        "type",
+        "id",
+        "model",
+        "x",
+        "y"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "speaker"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "x": {
+          "$ref": "#/$defs/x"
+        },
+        "y": {
+          "$ref": "#/$defs/y"
+        },
+        "model": {
+          "enum": [
+            "EON710",
+            "EON712"
+          ]
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        }
+      }
+    },
+    "subwoofer": {
+      "description": "18 inch subwoofer, about 600 × 600 × 600 mm.",
+      "type": "object",
+      "required": [
+        "type",
+        "id",
+        "x",
+        "y"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "subwoofer"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "x": {
+          "$ref": "#/$defs/x"
+        },
+        "y": {
+          "$ref": "#/$defs/y"
+        },
+        "note": {
+          "$ref": "#/$defs/note"
+        }
+      }
+    }
+  }
+}

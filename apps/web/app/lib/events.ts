@@ -1,5 +1,5 @@
 import data from "./events.json" with { type: "json" };
-import { assertEventSlugs, type Lang } from "./i18n.ts";
+import { assertEventSlugs } from "./routes.ts";
 import { isUpcoming, todayInCopenhagen } from "./event-dates.ts";
 
 /** One entry in events.json: everything about an event except its photos and videos. */
@@ -7,8 +7,6 @@ export type EventMeta = {
   /** The event's address: tnevents.dk/<slug>. */
   slug: string;
   name: string;
-  /** Danish display name, when it differs from `name`. */
-  nameDa?: string;
   /** The day it happens, "YYYY-MM-DD". The event moves to "previous" the day after. */
   date: string;
   /** Optional picture for the event page (and, if it is a jpg or png, the share preview). Until there is a real one: /placeholder.svg. */
@@ -19,8 +17,8 @@ export type EventMeta = {
   facebookUrl?: string;
   /** Picture on the event's card on the home page. Defaults to the first real photo, then the first video's still. */
   cover?: string;
-  /** One line on what we delivered (type of event, guests, scope), per language. The card shows it only when set. */
-  summary?: Partial<Record<Lang, string>>;
+  /** One line on what we delivered (type of event, guests, scope), The card shows it only when set. */
+  summary?: string;
 };
 
 export type EventMedia = {
@@ -132,9 +130,6 @@ export function coverOf(e: EventItem): string {
   const clip = e.videos?.[0] ?? e.aftermovie;
   return (clip && posters[clip]) || PLACEHOLDER;
 }
-
-export const eventName = (e: EventItem, lang: "da" | "en") =>
-  lang === "da" && e.nameDa ? e.nameDa : e.name;
 
 /** First frame of every clip, shown until it plays (public/…/<clip>.poster.jpg). */
 export const posters: Record<string, string> = Object.fromEntries(

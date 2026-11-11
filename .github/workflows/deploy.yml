@@ -1,12 +1,14 @@
 name: Deploy
 
 on:
-  workflow_run:
-    workflows: ["Build"]
-    types: [completed]
+  # Called by build.yml after a successful build of a push to main.
+  workflow_call:
   # Lets you redeploy the currently-pushed :latest image without forcing a
   # rebuild (e.g. after a manual VPS-side change was reverted).
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: deploy-tn
@@ -15,15 +17,6 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    # Only cascade from a Build run that was itself triggered by a push to
-    # main — not from a pull_request build (never deploys unmerged code) and
-    # not from a manual "build only" run (that's the whole point of being
-    # able to trigger Build on its own).
-    if: |
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.event == 'push' &&
-       github.event.workflow_run.head_branch == 'main')
     steps:
       - name: Deploy to VPS
         env:

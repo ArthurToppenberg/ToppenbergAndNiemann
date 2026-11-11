@@ -1,0 +1,24 @@
+{
+  "name": "@app/stage-3d",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Renders a stage model in 3D with three.js, loaded lazily in the browser.",
+  "scripts": {
+    "clean": "rimraf node_modules"
+  },
+  "dependencies": {
+    "@app/stage": "workspace:*",
+    "three": "^0.187.0"
+  },
+  "peerDependencies": {
+    "react": "catalog:"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/three": "^0.187.0"
+  },
+  "exports": {
+    ".": "./src/index.tsx",
+    "./engine": "./src/engine.ts"
+  }
+}

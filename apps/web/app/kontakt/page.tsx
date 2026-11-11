@@ -1,22 +1,17 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { contact } from "../../lib/contact";
-import { getDictionary } from "../../lib/dictionary";
-import { isLang } from "../../lib/i18n";
-import { pageMetadata } from "../../lib/metadata";
+import { contact } from "../lib/contact";
+import { dictionary } from "../lib/dictionary";
+import { pageMetadata } from "../lib/metadata";
+import { paths } from "../lib/routes";
 import { ContactForm } from "./ContactForm";
 
-export async function generateMetadata({ params }: PageProps<"/[lang]/contact">): Promise<Metadata> {
-  const { lang } = await params;
-  if (!isLang(lang)) return {};
-  const { contactPage } = getDictionary(lang);
-  return pageMetadata(lang, "contact", { title: contactPage.title, description: contactPage.description });
+export function generateMetadata(): Metadata {
+  const { contactPage } = dictionary;
+  return pageMetadata(paths.contact, { title: contactPage.title, description: contactPage.description });
 }
 
-export default async function ContactPage({ params }: PageProps<"/[lang]/contact">) {
-  const { lang } = await params;
-  if (!isLang(lang)) notFound();
-  const t = getDictionary(lang);
+export default function ContactPage() {
+  const t = dictionary;
   return (
     <main className="frame w-full pb-20 pt-16 sm:pb-32 sm:pt-24">
       <div className="flex flex-col gap-6 pb-14 sm:pb-20">
@@ -25,7 +20,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
       </div>
       <div className="grid gap-16 lg:grid-cols-12 lg:gap-x-8">
         <div className="lg:col-span-6">
-          <ContactForm lang={lang} />
+          <ContactForm />
         </div>
         <aside className="flex min-w-0 flex-col gap-14 lg:col-span-5 lg:col-start-8">
           <div className="flex flex-col gap-1">

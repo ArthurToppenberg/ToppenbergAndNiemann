@@ -1,18 +1,17 @@
 import Link from "next/link";
 import { contact } from "../lib/contact";
-import { getDictionary } from "../lib/dictionary";
-import { href, type Lang } from "../lib/i18n";
+import { dictionary } from "../lib/dictionary";
+import { paths } from "../lib/routes";
 import { Logo } from "./Logo";
 
-// A short, ordinary footer: who we are, how to reach us, the language switch.
-export function SiteFooter({ lang }: { lang: Lang }) {
-  const t = getDictionary(lang);
-  const otherLang: Lang = lang === "da" ? "en" : "da";
+// A short, ordinary footer: who we are and how to reach us.
+export function SiteFooter() {
+  const t = dictionary;
   const link = "py-1 hover:text-signal";
   return (
     <footer className="frame bg-surface py-16">
       <div className="flex flex-wrap items-start justify-between gap-x-16 gap-y-10">
-        <Link href={href(lang, "home")} aria-label="Toppenberg & Niemann" className="transition-opacity hover:opacity-85">
+        <Link href={paths.home} aria-label="Toppenberg & Niemann" className="transition-opacity hover:opacity-85">
           <Logo />
         </Link>
         <div className="flex flex-col font-display text-base font-medium">
@@ -39,9 +38,6 @@ export function SiteFooter({ lang }: { lang: Lang }) {
           <a href={contact.instagram} target="_blank" rel="noopener noreferrer" className={link}>
             Instagram
           </a>
-          <Link href={href(otherLang, "home")} hrefLang={otherLang} lang={otherLang} aria-label={t.nav.switchAria} className={link}>
-            {t.nav.switchLabel}
-          </Link>
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 pt-12 font-display text-sm text-muted-foreground">

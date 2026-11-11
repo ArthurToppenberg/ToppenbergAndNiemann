@@ -6,9 +6,25 @@ WORKDIR /app
 
 # ---- install + build (full monorepo context) ----
 FROM base AS builder
-COPY . .
+ENV NEXT_TELEMETRY_DISABLED=1
+
+# Install from the manifests alone, so this layer is only rebuilt when
+# dependencies change, not on every source edit. The root package.json is
+# needed too: it carries pnpm.overrides, without which --frozen-lockfile fails.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/web/package.json apps/web/
+COPY packages/ui/package.json packages/ui/
+COPY packages/stage/package.json packages/stage/
+COPY packages/stage-2d/package.json packages/stage-2d/
+COPY packages/stage-3d/package.json packages/stage-3d/
 RUN pnpm install --frozen-lockfile
-RUN pnpm build
+
+# .dockerignore excludes **/node_modules, so this can't overwrite the install.
+COPY . .
+# Next's incremental build cache lives outside the image layers. In CI,
+# buildkit-cache-dance (see .github/workflows/build.yml) saves/restores it
+# between runs; keep the target path in sync with its cache-map.
+RUN --mount=type=cache,target=/app/apps/web/.next/cache pnpm build
 
 # ---- runtime ----
 FROM node:22-bookworm-slim AS runner

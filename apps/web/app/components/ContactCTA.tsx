@@ -1,12 +1,12 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { contact } from "../lib/contact";
-import { getDictionary } from "../lib/dictionary";
-import { href, type Lang } from "../lib/i18n";
+import { dictionary } from "../lib/dictionary";
+import { paths } from "../lib/routes";
 
 // The close of the home page and of every event page: how to get a quote, in one compact block.
-export function ContactCTA({ lang }: { lang: Lang }) {
-  const t = getDictionary(lang);
+export function ContactCTA() {
+  const t = dictionary;
   return (
     <section id="kontakt" className="on-signal frame scroll-mt-16 bg-signal py-16 text-ink sm:py-24">
       <div className="grid items-end gap-10 lg:grid-cols-12 lg:gap-x-8">
@@ -36,7 +36,7 @@ export function ContactCTA({ lang }: { lang: Lang }) {
         </div>
         <div className="flex lg:col-span-4 lg:col-start-9 lg:justify-end">
           <Link
-            href={href(lang, "contact")}
+            href={paths.contact}
             data-umami-event="cta-send-message"
             className="group inline-flex h-14 w-full items-center justify-between gap-4 bg-ink px-6 font-display font-bold text-signal transition-transform active:scale-[0.98] lg:w-auto"
           >
