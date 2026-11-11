@@ -46,6 +46,7 @@ const label = {
   power: "Effekt",
   maxSpl: "Maks. lydtryk",
   response: "Frekvensgang",
+  enclosure: "Kabinet",
   dimensions: "Mål (H × B × D)",
 };
 
@@ -169,8 +170,9 @@ export const sections: GearSection[] = [
         specs: [
           { label: label.power, value: "3000 W" },
           { label: label.maxSpl, value: "120 dB peak" },
-          { label: label.response, value: "35 – 100 Hz" },
-          { label: label.dimensions, value: "ca. 600 × 600 × 600 mm" },
+          { label: label.response, value: "40 – 110 Hz" },
+          { label: label.enclosure, value: "Hybrid (båndpas-horn)" },
+          { label: label.dimensions, value: "620 × 620 × 650 mm" },
           { label: label.weight, value: "ca. 40 kg" },
         ],
       }),

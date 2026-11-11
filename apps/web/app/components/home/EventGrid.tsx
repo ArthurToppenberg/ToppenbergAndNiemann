@@ -5,7 +5,7 @@ import { formatEventDate } from "../../lib/event-dates";
 import { coverOf, splitEvents, type EventItem } from "../../lib/events";
 import { eventHref } from "../../lib/routes";
 
-type Card = { event: EventItem; cover: string };
+export type Card = { event: EventItem; cover: string };
 
 // All events as cards in two clearly titled groups: first the upcoming ones (with their poster), then the
 // previous ones (with a photo from the night). Each card shows its picture, name and date, one click to the event page.
@@ -32,7 +32,7 @@ export function EventGrid() {
   );
 }
 
-function CardList({ cards, eagerFrom }: { cards: Card[]; eagerFrom: number }) {
+export function CardList({ cards, eagerFrom }: { cards: Card[]; eagerFrom: number }) {
   return (
     <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-10">
       {cards.map(({ event, cover }, i) => {

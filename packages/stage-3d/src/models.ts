@@ -8,7 +8,7 @@
 // (mm behind the front plane) is moved back by that much, and a "depth" run goes along z.
 
 import * as THREE from "three";
-import { CORNER_LEG, PROFILE, TEE_STEM, type PartKind, type StagePart } from "@app/stage";
+import { CORNER_LEG, PROFILE, SUBWOOFER, TEE_STEM, type PartKind, type StagePart } from "@app/stage";
 import { BRACE_R, CHORD_R, HALF, beam, flat, node, type Parts, type Vec } from "./geometry";
 
 export type BuildContext = { onTruss: boolean };
@@ -334,38 +334,41 @@ const speaker: Model3D = (parts: Parts, p: StagePart, { onTruss }: BuildContext)
   parts.box("signal", flat(cx - p.w * 0.03, cx + p.w * 0.03, p.y + p.h * 0.05, p.y + p.h * 0.05 + 8, gz, gz + 2));
 };
 
-/** 18" subwoofer: boxy cabinet with corner caps and feet, side handle slots and a big front driver. */
+/**
+ * Cubo 18 hybrid subwoofer: a plain box of 18 mm panels. The front is closed above and open below
+ * (the mouth), with the driver's basket and magnet showing inside; a handle slot in each side.
+ */
 const subwoofer: Model3D = (parts: Parts, p: StagePart, { onTruss }: BuildContext) => {
   const d = p.d ?? PROFILE;
   const zc = centreZ(d, onTruss);
   const z0 = zc - d / 2;
   const z1 = zc + d / 2;
   const top = p.y + p.h;
-  const foot = 14;
-  const cap = 36;
-  const gz = z1 - 2; // front of the baffle
+  const t = SUBWOOFER.wall;
+  const cx = p.x + p.w / 2;
 
-  // Cabinet, a hair narrower than the box so the corner caps and side slots stand proud of it.
-  parts.box("body", flat(p.x + 2, p.x + p.w - 2, p.y + foot, top - 1.5, z0 + 2, z1 - 10));
+  // Sides, top, bottom, back, and the closed upper front panel above the mouth.
+  parts.box("body", flat(p.x, p.x + t, p.y, top, z0, z1));
+  parts.box("body", flat(p.x + p.w - t, p.x + p.w, p.y, top, z0, z1));
+  parts.box("body", flat(p.x + t, p.x + p.w - t, top - t, top, z0, z1));
+  parts.box("body", flat(p.x + t, p.x + p.w - t, p.y, p.y + SUBWOOFER.mouthBottom, z0, z1));
+  parts.box("body", flat(p.x + t, p.x + p.w - t, p.y + t, top - t, z0, z0 + t));
+  parts.box("body", flat(p.x + t, p.x + p.w - t, p.y + SUBWOOFER.mouthTop, top - t, z1 - t, z1));
 
-  // Rubber feet and the eight corner caps.
-  for (const x of [p.x + 10, p.x + p.w - 10 - 60]) {
-    for (const z of [z0 + 10, z1 - 10 - 60]) parts.box("body", flat(x, x + 60, p.y, p.y + foot, z, z + 60));
-  }
-  for (const [x0, x1] of [[p.x, p.x + cap], [p.x + p.w - cap, p.x + p.w]]) {
-    for (const [zz0, zz1] of [[z0, z0 + cap], [z1 - cap, z1]]) {
-      parts.box("plate", flat(x0, x1, p.y + foot, p.y + foot + cap, zz0, zz1));
-      parts.box("plate", flat(x0, x1, top - cap, top - 1.5, zz0, zz1));
-    }
-  }
+  // Inside the mouth: the driver's basket (wide end back) and its magnet, a little way in.
+  const cy = p.y + (SUBWOOFER.mouthBottom + SUBWOOFER.mouthTop) / 2 + 20;
+  const basket = new THREE.CylinderGeometry(170, 95, 150, 32);
+  basket.rotateX(-Math.PI / 2);
+  basket.translate(cx, cy, z1 - 330);
+  parts.add("cone", basket);
+  const magnet = new THREE.CylinderGeometry(95, 95, 90, 24);
+  magnet.rotateX(Math.PI / 2);
+  magnet.translate(cx, cy, z1 - 210);
+  parts.add("plate", magnet);
 
-  // Front baffle with the 18" driver in the middle.
-  parts.box("grille", flat(p.x + cap + 4, p.x + p.w - cap - 4, p.y + foot + cap + 4, top - cap - 4, z1 - 12, gz));
-  driver(parts, [p.x + p.w / 2, p.y + p.h / 2, gz], p.w * 0.4);
-
-  // Recessed handle slots in both sides.
-  for (const x of [p.x, p.x + p.w - 6]) {
-    parts.box("cone", flat(x, x + 6, p.y + p.h * 0.5, p.y + p.h * 0.5 + 50, zc - 90, zc + 90));
+  // Recessed handle slots, high up near the front of each side.
+  for (const x of [p.x - 1, p.x + p.w - 4]) {
+    parts.box("cone", flat(x, x + 5, p.y + 440, p.y + 500, z1 - 230, z1 - 60));
   }
 };
 

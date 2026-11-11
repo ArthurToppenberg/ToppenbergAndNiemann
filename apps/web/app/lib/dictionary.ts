@@ -2,6 +2,7 @@ export const dictionary = {
   nav: {
     packages: "Pakker",
     events: "Events",
+    dj: "DJ",
     getQuote: "Få et tilbud",
     openMenu: "Åbn menu",
     closeMenu: "Luk menu",
@@ -33,6 +34,10 @@ export const dictionary = {
       dragToTurn: "Træk for at dreje, scroll for at zoome",
     },
     events: { upcoming: "Kommende events", past: "Tidligere events" },
+    behindTheScenes: {
+      heading: "Bag scenen",
+      lead: "Vi forbereder, bygger op, kører showet og pakker ned igen selv. Her er lidt af det, gæsterne normalt ikke ser.",
+    },
     testimonials: { heading: "Det siger arrangørerne" },
     faq: { heading: "Ofte stillede spørgsmål" },
     placeholderLabel: "Placeholder: erstat med rigtig tekst",
@@ -66,6 +71,17 @@ export const dictionary = {
     videoLabel: (name: string) => `Video fra ${name}`,
     photoAlt: (name: string, n: number) => `${name} billede ${n}`,
     close: "Luk",
+  },
+  djPage: {
+    title: "DJ Tutu",
+    description:
+      "Mød DJ Tutu, DJ'en bag Toppenberg & Niemann: fester for 350+ gæster, DTU-sommerfester og hele aftenen bag pulten. DJ, lys og lyd i ét tilbud på hele Sjælland.",
+    facts: "Kort fortalt",
+    playedAt: "Har spillet til",
+    photos: "Billeder",
+    photoAlt: "DJ Tutu bag pulten",
+    photoBy: (name: string) => `Foto: ${name}`,
+    book: "Book DJ Tutu",
   },
   contactPage: {
     heading: "Kontakt os",

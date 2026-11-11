@@ -110,28 +110,6 @@ export const packages: Package[] = shown<Package>([
     specs: specs(largeTripod, "Min. 1 × 16 A, 220 V", "2 timer til opsætning, 2 timer til nedtagning"),
     events: [],
   },
-  {
-    slug: "pakke-3",
-    name: fill("Pakke 3: navn"),
-    price: fill("pris"),
-    image: PLACEHOLDER,
-    guests: fill("antal gæster"),
-    includes: common(),
-    specs: specs(),
-    events: [],
-    placeholder: true,
-  },
-  {
-    slug: "pakke-4",
-    name: fill("Pakke 4: navn"),
-    price: fill("pris"),
-    image: PLACEHOLDER,
-    guests: fill("antal gæster"),
-    includes: common(),
-    specs: specs(),
-    events: [],
-    placeholder: true,
-  },
 ]);
 
 // An event named in `events` must exist, or the build fails instead of showing a dead link.

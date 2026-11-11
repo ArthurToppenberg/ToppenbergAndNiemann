@@ -31,7 +31,7 @@ function proofText(line: Entry) {
 }
 
 // A proof line that opens an aftermovie when it has one.
-function ProofLine({ line }: { line: Entry }) {
+export function ProofLine({ line }: { line: Entry }) {
   const text = proofText(line);
   const event = line.aftermovie ? eventBySlug(line.aftermovie) : undefined;
   if (line.scrollTo && !event?.aftermovie) {

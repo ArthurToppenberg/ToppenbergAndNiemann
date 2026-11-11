@@ -86,3 +86,19 @@ export const faq: Question[] = shown<Question>([
     a: "Ja. Transport i Storkøbenhavn er inkluderet i prisen. Længere væk koster det 5 kr. pr. km.",
   },
 ]);
+
+export type BehindTheScenesPhoto = { src: string; caption: string; placeholder?: true };
+
+// "Bag scenen": photos of how we work (prep, rigging, testing, running the show, teardown). Put the files
+// in public/behind-the-scenes/ and set `src` to "/behind-the-scenes/<file>". Portrait photos (3:4) fit the cards; 4 or 8 fill the rows on desktop.
+// Hidden while there are none.
+export const behindTheScenes: BehindTheScenesPhoto[] = shown<BehindTheScenesPhoto>([
+  { src: "/behind-the-scenes/01-samling-vaerksted.jpg", caption: "Subwooferne bygger vi selv fra bunden" },
+  { src: "/behind-the-scenes/02-lys-monteres.jpg", caption: "Lyset monteres på trussen" },
+  { src: "/behind-the-scenes/03-truss-rigges.jpg", caption: "Truss-scenen rigges op" },
+  { src: "/behind-the-scenes/04-scenen-tager-form.jpg", caption: "Scenen tager form" },
+  { src: "/behind-the-scenes/05-subwoofere.jpg", caption: "Subwooferne kobles til" },
+  { src: "/behind-the-scenes/06-klar.jpg", caption: "Moving heads og DJ-pult klar til aftenen" },
+  { src: "/behind-the-scenes/07-dj-pult.jpg", caption: "Bag DJ-pulten" },
+  { src: "/behind-the-scenes/08-pakket.jpg", caption: "Alt pakket i traileren igen" },
+]);

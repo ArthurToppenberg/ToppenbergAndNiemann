@@ -478,7 +478,7 @@
       }
     },
     "subwoofer": {
-      "description": "18 inch subwoofer, about 600 × 600 × 600 mm.",
+      "description": "18 inch subwoofer (Cubo 18 hybrid), 620 × 620 × 650 mm (H × W × D).",
       "type": "object",
       "required": [
         "type",

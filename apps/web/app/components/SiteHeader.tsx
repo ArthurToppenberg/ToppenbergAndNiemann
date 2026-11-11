@@ -48,6 +48,9 @@ export function SiteHeader({ adminPages = [] }: { adminPages?: { href: string; l
           <Link href={`${home}#events`} onClick={close} className={link}>
             {t.nav.events}
           </Link>
+          <Link href={paths.dj} onClick={close} className={link}>
+            {t.nav.dj}
+          </Link>
           {adminPages.map((page) => (
             <Link key={page.href} href={page.href} onClick={close} className={cn(link, "font-mono text-sm text-signal/80 hover:text-signal")}>
               admin/{page.label}

@@ -1,9 +1,9 @@
-// The site is Danish only. It is one home page (packages + events), the event pages and a contact page.
+// The site is Danish only. It is one home page (packages + events), the event pages, a DJ page and a contact page.
 // Om os, Udstyr and the events list were folded into the home page: next.config.ts redirects them.
 //
 // Event pages live at the root: tnevents.dk/<slug>, served by app/[slug]/page.tsx.
 
-export const paths = { home: "/", contact: "/kontakt" } as const;
+export const paths = { home: "/", contact: "/kontakt", dj: "/dj" } as const;
 
 /** Public URL path of an event page. */
 export const eventHref = (slug: string) => `/${slug}`;
@@ -14,6 +14,7 @@ export const retiredSlugs = ["om-os", "about", "hvad-vi-tilbyder", "what-we-brin
 // Top-level names that already mean something: other pages, the old language prefixes and folders in public/.
 const reservedSlugs = new Set<string>([
   "kontakt",
+  "dj",
   "contact",
   "admin",
   "da",

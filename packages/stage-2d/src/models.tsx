@@ -3,7 +3,7 @@
 // draw a new kind of piece, edit or add its entry in `models` below.
 
 import type { ReactNode } from "react";
-import { CORNER_LEG, PROFILE, type PartKind, type StagePart } from "@app/stage";
+import { CORNER_LEG, PROFILE, SUBWOOFER, type PartKind, type StagePart } from "@app/stage";
 
 /** Maps stage mm to SVG px: `S` px per mm, y up from the floor line at `floor`. */
 export type Frame = { S: number; floor: number; X: (mm: number) => number; Y: (mm: number) => number };
@@ -241,18 +241,21 @@ const Speaker: Model = ({ p, f }) => {
   );
 };
 
-/** 18" subwoofer: a square box with one large driver. */
+/** Cubo 18 hybrid subwoofer: a plain box, closed above and open below, with the driver seen inside the mouth. */
 const Subwoofer: Model = ({ p, f }) => {
   const { x, y, w, h } = box(p, f);
+  const mx = x + SUBWOOFER.wall * f.S;
+  const mw = w - 2 * SUBWOOFER.wall * f.S;
+  const my = y + h - SUBWOOFER.mouthTop * f.S;
+  const mh = (SUBWOOFER.mouthTop - SUBWOOFER.mouthBottom) * f.S;
   const cx = x + w / 2;
-  const cy = y + h / 2;
+  const cy = my + mh * 0.58;
   return (
     <g stroke={EDGE} strokeWidth={2}>
-      <rect x={x} y={y} width={w} height={h} rx={w * 0.03} fill={BODY} />
-      <rect x={x + w * 0.05} y={y + h * 0.05} width={w * 0.9} height={h * 0.9} fill="#1c1c1c" strokeWidth={1.5} />
-      <circle cx={cx} cy={cy} r={w * 0.4} fill="#0e0e0e" />
-      <circle cx={cx} cy={cy} r={w * 0.3} fill="#141414" strokeWidth={1.5} />
-      <circle cx={cx} cy={cy} r={w * 0.11} fill="#262626" />
+      <rect x={x} y={y} width={w} height={h} rx={w * 0.01} fill={BODY} />
+      <rect x={mx} y={my} width={mw} height={mh} fill="#0a0a0a" strokeWidth={1.5} />
+      <ellipse cx={cx} cy={cy} rx={mw * 0.3} ry={mh * 0.4} fill="#141414" strokeWidth={1.5} />
+      <circle cx={cx} cy={cy} r={mh * 0.17} fill="#262626" strokeWidth={1.5} />
     </g>
   );
 };

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ContactCTA } from "./components/ContactCTA";
+import { BehindTheScenes } from "./components/home/BehindTheScenes";
 import { EventGrid } from "./components/home/EventGrid";
 import { Faq } from "./components/home/Faq";
 import { Intro } from "./components/home/Intro";
@@ -27,6 +28,7 @@ export default function Home() {
       <Intro />
       <Packages />
       <EventGrid />
+      <BehindTheScenes />
       <Testimonials />
       <Faq />
       <ContactCTA />

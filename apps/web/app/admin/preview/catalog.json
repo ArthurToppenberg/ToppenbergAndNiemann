@@ -4,7 +4,7 @@
   "name": "Katalog",
   "parts": [
     {"type": "subwoofer", "id": "sub", "x": 0, "y": 0},
-    {"type": "speaker", "id": "eon712", "model": "EON712", "x": 109, "y": 600},
+    {"type": "speaker", "id": "eon712", "model": "EON712", "x": 119, "y": 620},
     {"type": "speaker", "id": "eon710", "model": "EON710", "x": 800, "y": 0},
     {"type": "smoke-machine", "id": "smoke", "x": 1300, "y": 0},
     {"type": "straight", "id": "post", "x": 1800, "y": 0, "length": 2500, "direction": "vertical"},
