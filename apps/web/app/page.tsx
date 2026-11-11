@@ -12,7 +12,7 @@ import { paths } from "./lib/routes";
 export function generateMetadata(): Metadata {
   const { home } = dictionary;
   return pageMetadata(paths.home, {
-    title: "Toppenberg & Niemann",
+    title: home.siteTitle,
     description: home.siteDescription,
     absoluteTitle: true,
   });

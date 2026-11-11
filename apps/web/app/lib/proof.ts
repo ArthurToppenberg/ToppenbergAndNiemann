@@ -21,7 +21,7 @@ export type Entry = {
 
 // Lines under the hero buttons that show we have done this many times, one per line.
 export const socialProof: Entry[] = shown<Entry>([
-  { text: "6+ af DTUs fedeste sommerfester", scrollTo: "past-events" },
+  { text: "Bag 6+ af DTUs fedeste sommerfester", scrollTo: "past-events" },
   {
     text: "350+ mennesker til Kampsax Sommerfest, powered af Toppenberg & Niemann",
     aftermovie: "kampsax-sommerfest-2026",

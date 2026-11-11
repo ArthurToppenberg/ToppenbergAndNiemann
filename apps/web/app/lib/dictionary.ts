@@ -14,6 +14,8 @@ export const dictionary = {
   },
   home: {
     intro: {
+      // Shown small above the heading, inside the h1: it is what people search for.
+      kicker: "DJ, lys og lyd til fest på Sjælland",
       heading: "Skal du holde et event?",
       line: "Vi leverer scene, lys, lyd og DJ i ét tilbud, og vi bygger op, kører showet og tager ned igen. I hele Sjælland.",
       seePackages: "Se pakkerne",
@@ -34,8 +36,10 @@ export const dictionary = {
     testimonials: { heading: "Det siger arrangørerne" },
     faq: { heading: "Ofte stillede spørgsmål" },
     placeholderLabel: "Placeholder: erstat med rigtig tekst",
+    // The home page's <title>: what people search for first, the name last.
+    siteTitle: "DJ, lys og lyd til fest på Sjælland — Toppenberg & Niemann",
     siteDescription:
-      "Løft din næste fest med DJ, lys og højttalere. Ét hold, ét tilbud, én kontakt.",
+      "Scene, lys, lyd og DJ til din fest eller dit event i hele Sjælland. Vi bygger op, kører showet og tager ned igen. Ét hold, ét tilbud.",
   },
   upcoming: {
     label: "Kommende",
@@ -51,7 +55,8 @@ export const dictionary = {
     facebook: "Se eventet på Facebook",
     allEvents: "Alle events",
     imageAlt: (name: string) => `Plakat til ${name}`,
-    description: (name: string, date: string) => `${name}, ${date}. Af Toppenberg & Niemann.`,
+    description: (name: string, date: string) =>
+      `${name}, ${date}. Scene, lys, lyd og DJ ved Toppenberg & Niemann, til fester og events i hele Sjælland.`,
   },
   eventsPage: {
     playAftermovie: "Se aftermovie",

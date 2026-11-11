@@ -29,7 +29,8 @@ export async function generateMetadata({ params }: PageProps<"/[slug]">): Promis
   const name = event.name;
   return eventMetadata(slug, {
     title: name,
-    description: eventPage.description(name, formatEventDate(event.date)),
+    // A written summary says more than the generic line, so it wins when there is one.
+    description: event.summary ?? eventPage.description(name, formatEventDate(event.date)),
     image: event.image,
   });
 }
@@ -42,19 +43,26 @@ export default async function EventPage({ params }: PageProps<"/[slug]">) {
   const name = event.name;
   const upcoming = isUpcoming(event.date);
   const hasMedia = event.photos.length > 0 || (event.videos?.length ?? 0) > 0;
-  // Only what we know goes in: there is no venue or time on file yet.
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Event",
-    name,
-    startDate: event.date,
-    url: `${siteUrl}${eventHref(slug)}`,
-    inLanguage: "da",
-    organizer: { "@type": "Organization", name: "Toppenberg & Niemann", url: siteUrl },
-  };
+  // Search engines reject Event markup without a location, so it is only emitted once the venue is on file.
+  // Only what we know goes in: there is no time or street address on file.
+  const jsonLd = event.venue
+    ? {
+        "@context": "https://schema.org",
+        "@type": "Event",
+        name,
+        startDate: event.date,
+        url: `${siteUrl}${eventHref(slug)}`,
+        inLanguage: "da",
+        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+        location: { "@type": "Place", name: event.venue },
+        ...(event.summary && { description: event.summary }),
+        ...(event.image && !event.image.endsWith(".svg") && { image: `${siteUrl}${event.image}` }),
+        organizer: { "@type": "Organization", name: "Toppenberg & Niemann", url: siteUrl },
+      }
+    : null;
   return (
     <main className="w-full">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />}
       <section className="frame flex flex-col gap-8 pb-16 pt-16 sm:pb-24 sm:pt-24">
         <p className="font-display font-bold text-signal">
           {upcoming ? t.eventPage.upcoming : t.eventPage.past}
@@ -65,7 +73,9 @@ export default async function EventPage({ params }: PageProps<"/[slug]">) {
         <div className="flex flex-col gap-1">
           <p className="step-lead capitalize">{formatEventDate(event.date)}</p>
           {upcoming && <p className="step-lead text-muted-foreground">{t.eventPage.daysUntil(daysUntil(event.date))}</p>}
+          {event.venue && <p className="step-lead text-muted-foreground">{event.venue}</p>}
         </div>
+        {event.summary && <p className="max-w-[56ch] text-lg">{event.summary}</p>}
         <div className="flex flex-wrap items-center gap-4">
           {upcoming && event.ticketUrl && (
             <a

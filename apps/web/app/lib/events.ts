@@ -17,8 +17,10 @@ export type EventMeta = {
   facebookUrl?: string;
   /** Picture on the event's card on the home page. Defaults to the first real photo, then the first video's still. */
   cover?: string;
-  /** One line on what we delivered (type of event, guests, scope), The card shows it only when set. */
+  /** One or two sentences on what we delivered (type of event, guests, scope). The card and the event page show it only when set. */
   summary?: string;
+  /** Where it takes place, e.g. "Kampsax Kollegiet, Kongens Lyngby". Search engines only accept Event markup with a location, so the page leaves the markup out until this is set. */
+  venue?: string;
 };
 
 export type EventMedia = {

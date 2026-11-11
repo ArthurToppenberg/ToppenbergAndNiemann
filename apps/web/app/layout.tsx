@@ -54,17 +54,23 @@ export function generateMetadata(): Metadata {
   };
 }
 
+// EntertainmentBusiness is the LocalBusiness subtype closest to "we bring the stage, lights, sound and DJ".
+// No street address: there is no public one, and inventing one would be worse than leaving it out.
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "LocalBusiness",
+  "@type": "EntertainmentBusiness",
   name: brand,
   url: siteUrl,
+  logo: `${siteUrl}/apple-touch-icon.png`,
   image: `${siteUrl}/hero/hero-poster.jpg`,
   description: dictionary.home.siteDescription,
   inLanguage: "da",
   telephone: contact.phone,
   email: contact.email,
-  areaServed: "DK",
+  priceRange: "Fra 3.000 kr.",
+  currenciesAccepted: "DKK",
+  areaServed: { "@type": "AdministrativeArea", name: "Sjælland" },
+  sameAs: [contact.instagram],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

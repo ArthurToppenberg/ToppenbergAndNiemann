@@ -61,7 +61,10 @@ export function Intro() {
   return (
     <section className="frame grid items-center gap-16 overflow-x-clip py-20 sm:py-28 lg:grid-cols-2 lg:gap-12">
       <div className="flex flex-col gap-8">
-        <h1 className="step-head max-w-[24ch] text-balance">{t.home.intro.heading}</h1>
+        <h1 className="flex flex-col gap-3">
+          <span className="font-display font-bold text-signal">{t.home.intro.kicker}</span>
+          <span className="step-head max-w-[24ch] text-balance">{t.home.intro.heading}</span>
+        </h1>
         <p className="step-lead max-w-[56ch] text-muted-foreground">{t.home.intro.line}</p>
         <div className="flex flex-wrap gap-4 pt-2">
           <a
