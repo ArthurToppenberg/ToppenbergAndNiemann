@@ -28,11 +28,6 @@ export type Package = {
   specs: Spec[];
   /** Slugs of the events (events.json) that used this stage; the card links to each with its cover photo and name. */
   events: string[];
-  /**
-   * True until Arthur and Fillip have confirmed exactly what is in the package. A draft card says so
-   * on the page, so unconfirmed contents cannot go live unnoticed. Remove the flag once they are exact.
-   */
-  draft?: boolean;
   /** An empty template slot (not a real package yet): it is left out of the quote form's package list. */
   placeholder?: true;
 };
@@ -45,14 +40,10 @@ const fill = (text: string): string => `[${text}]`;
 
 const LIGHT_KINDS: PartKind[] = ["euro", "stairville", "par", "moving"];
 
-/** The lights stated on the card, counted by name from the stage model ("2 Euro-lys, lang, 2 Stairville"). */
+/** The total number of lights in the stage model ("8 stk."), without model names. */
 const stageLights = (stage: StageModel): string | undefined => {
-  const counts = new Map<string, number>();
-  for (const p of stage.parts) {
-    if (LIGHT_KINDS.includes(p.kind)) counts.set(p.name, (counts.get(p.name) ?? 0) + 1);
-  }
-  const lines = [...counts].map(([name, n]) => `${n} × ${name}`);
-  return lines.length > 0 ? lines.join(", ") : undefined;
+  const total = stage.parts.filter((p) => LIGHT_KINDS.includes(p.kind)).length;
+  return total > 0 ? `${total} stk.` : undefined;
 };
 
 const common = (): Included[] => [
@@ -83,7 +74,7 @@ const specs = (stage?: StageModel, power?: string, crew?: string): Spec[] => sho
 ]);
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
-// TEMPLATE for one package. Copy a block, fill it in, and keep or delete the `draft` flag:
+// TEMPLATE for one package. Copy a block, and fill it in:
 //
 //   {
 //     slug: "min-pakke",                                  // used in the quote link; lowercase, dashes
@@ -107,7 +98,6 @@ export const packages: Package[] = shown<Package>([
     includes: common(),
     specs: specs(uStage, "Min. 1 × 10 A, 220 V", "1 time til opsætning, 1 time til nedtagning"),
     events: [],
-    draft: true,
   },
   {
     slug: "festival-standard",
@@ -119,7 +109,6 @@ export const packages: Package[] = shown<Package>([
     includes: common(),
     specs: specs(largeTripod, "Min. 1 × 16 A, 220 V", "2 timer til opsætning, 2 timer til nedtagning"),
     events: [],
-    draft: true,
   },
   {
     slug: "pakke-3",
@@ -130,7 +119,6 @@ export const packages: Package[] = shown<Package>([
     includes: common(),
     specs: specs(),
     events: [],
-    draft: true,
     placeholder: true,
   },
   {
@@ -142,7 +130,6 @@ export const packages: Package[] = shown<Package>([
     includes: common(),
     specs: specs(),
     events: [],
-    draft: true,
     placeholder: true,
   },
 ]);

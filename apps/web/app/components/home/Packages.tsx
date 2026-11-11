@@ -58,9 +58,6 @@ export function Packages() {
               <h3 className="font-display text-2xl font-bold leading-tight">{pkg.name}</h3>
               <p className="font-display text-lg font-bold text-signal">{pkg.price}</p>
               <p className="text-muted-foreground">{pkg.guests}</p>
-              {pkg.draft && (
-                <p className="w-fit border border-signal px-2 py-1 font-display text-sm font-bold text-signal">{p.draft}</p>
-              )}
             </div>
             <div className="flex flex-col gap-4">
               <h4 className="font-display font-bold">{p.includes}</h4>

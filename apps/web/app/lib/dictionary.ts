@@ -26,7 +26,6 @@ export const dictionary = {
       usedAt: "Events med denne scene",
       usedAtPlaceholder: "[events, der har brugt denne scene]",
       request: (name: string) => `Bed om tilbud på ${name}`,
-      draft: "Udkast: indholdet er ikke bekræftet endnu",
       technical: "Teknisk udstyrsliste",
       quantity: (n: number) => `${n} på lager`,
       dragToTurn: "Træk for at dreje, scroll for at zoome",
