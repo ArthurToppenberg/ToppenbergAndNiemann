@@ -75,11 +75,11 @@ export const faq: Question[] = shown<Question>([
   },
   {
     q: "Hvad skal I bruge af strøm?",
-    a: "Til Bar Standard skal vi have mindst én 10 A-gruppe på 220 V, og til Festival Standard mindst én 16 A-gruppe på 220 V. Er du i tvivl om, hvad lokalet kan, så send os et billede af tavlen, og vi tjekker det med dig.",
+    a: "Til Bar Standard skal vi have mindst én 10 A-gruppe på 220 V, og til Udendørs Scene Standard mindst én 16 A-gruppe på 220 V. Er du i tvivl om, hvad lokalet kan, så send os et billede af tavlen, og vi tjekker det med dig.",
   },
   {
     q: "Hvor lang tid tager opsætning og nedtagning?",
-    a: "Bar Standard tager 1 time at sætte op og 1 time at pakke ned. Festival Standard tager 2 timer begge veje. Vi klarer det hele selv, så du skal ikke løfte en finger.",
+    a: "Bar Standard tager 1 time at sætte op og 1 time at pakke ned. Udendørs Scene Standard tager 2 timer begge veje. Vi klarer det hele selv, så du skal ikke løfte en finger.",
   },
   {
     q: "Kører I også uden for København?",

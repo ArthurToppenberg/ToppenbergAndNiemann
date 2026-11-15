@@ -55,6 +55,9 @@ const media: Record<string, EventMedia> = {
       ...numbered("kampsax_sensommerfest_", range(1, 106), "jpg", 3),
     ]),
   },
+  "egmond-vennefest-2026": {
+    photos: photos("egmond-vennefest-2026", numbered("egmond-vennefest-2026-", range(1, 8), "jpg", 2)),
+  },
   "pitbull-2026": {
     photos: [],
     videos: videos("pitbull-2026", [

@@ -6,17 +6,28 @@
     "image": "/events/dtu-ge-galla-2027/images.png"
   },
   {
-    "slug": "egmond-vennefest-2026",
-    "name": "Egmond Vennefest 2026",
-    "date": "2026-11-13",
-    "image": "/events/egmond-vennefest-2026/egmond.jpg"
-  },
-  {
     "slug": "kampsax-winterfest",
     "name": "Kampsax Winterfest",
     "date": "2027-01-08",
     "image": "/events/kampsax-winterfest-2027/poster.jpg",
     "facebookUrl": "https://www.facebook.com/events/1089176247276686"
+  },
+  {
+    "slug": "egmond-vennefest-2026",
+    "name": "Egmond Vennefest 2026",
+    "date": "2026-11-13"
+  },
+  {
+    "slug": "marathon-bar-2026",
+    "name": "MARATHON BAR 2026",
+    "date": "2026-10-08",
+    "image": "/events/marathon-bar-2026/thesaxen-marathonbar-2026-10-09.png",
+    "cover": "/events/marathon-bar-2026/thesaxen-marathonbar-2026-10-09.png"
+  },
+  {
+    "slug": "international-night-2026",
+    "name": "Kampsax International Night 2026",
+    "date": "2026-10-02"
   },
   {
     "slug": "kampsax-sommerfest-2026",
@@ -37,17 +48,5 @@
     "slug": "kampsax-bbq-2026",
     "name": "Kampsax BBQ 2026",
     "date": "2026-06-05"
-  },
-  {
-    "slug": "international-night-2026",
-    "name": "Kampsax International Night 2026",
-    "date": "2026-03-13"
-  },
-  {
-    "slug": "marathon-bar-2026",
-    "name": "MARATHON BAR 2026",
-    "date": "2026-02-27",
-    "image": "/events/marathon-bar-2026/thesaxen-marathonbar-2026-10-09.png",
-    "cover": "/events/marathon-bar-2026/thesaxen-marathonbar-2026-10-09.png"
   }
 ]
