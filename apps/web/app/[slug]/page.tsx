@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { AftermovieButton } from "../components/AftermovieButton";
 import { ContactCTA } from "../components/ContactCTA";
 import { EventMedia } from "../components/EventMedia";
+import { SnowBackground } from "../components/SnowBackground";
+import { EventSummary } from "../components/EventSummary";
 import { contact } from "../lib/contact";
 import { dictionary } from "../lib/dictionary";
 import { daysUntil, formatEventDate, isUpcoming } from "../lib/event-dates";
@@ -61,7 +63,8 @@ export default async function EventPage({ params }: PageProps<"/[slug]">) {
       }
     : null;
   return (
-    <main className="w-full">
+    <main className="isolate w-full">
+      {event.effect === "snow" && <SnowBackground />}
       {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />}
       <section className="frame flex flex-col gap-8 pb-16 pt-16 sm:pb-24 sm:pt-24">
         <p className="font-display font-bold text-signal">
@@ -75,7 +78,6 @@ export default async function EventPage({ params }: PageProps<"/[slug]">) {
           {upcoming && <p className="step-lead text-muted-foreground">{t.eventPage.daysUntil(daysUntil(event.date))}</p>}
           {event.venue && <p className="step-lead text-muted-foreground">{event.venue}</p>}
         </div>
-        {event.summary && <p className="max-w-[56ch] whitespace-pre-line text-lg">{event.summary}</p>}
         <div className="flex flex-wrap items-center gap-4">
           {upcoming && event.ticketUrl && (
             <a
@@ -120,6 +122,7 @@ export default async function EventPage({ params }: PageProps<"/[slug]">) {
             <AftermovieButton src={event.aftermovie} poster={posters[event.aftermovie]} name={name} />
           )}
         </div>
+        {event.summary && <EventSummary summary={event.summary} />}
       </section>
 
       {event.image && (

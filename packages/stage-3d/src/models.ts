@@ -98,11 +98,13 @@ const lightBar: Model3D = (parts, p, { onTruss }) => {
     const a = (len * i) / segments + 12;
     const b = (len * (i + 1)) / segments - 12;
     const inset = thick * 0.22;
-    parts.box(
+    // Each segment is a lamp of its own, so the light show can switch them one by one.
+    parts.lampBox(
       "led",
       horizontal
         ? flat(p.x + a, p.x + b, p.y + inset, p.y + p.h - inset, z1, z1 + 4)
         : flat(p.x + inset, p.x + p.w - inset, p.y + a, p.y + b, z1, z1 + 4),
+      p.id,
     );
   }
 };
@@ -126,7 +128,7 @@ const movingHead: Model3D = (parts, p) => {
   const lens = new THREE.CylinderGeometry(p.w * 0.2, p.w * 0.2, 12, 20);
   lens.rotateX(Math.PI / 2 - 0.5);
   lens.translate(cx, headY - p.w * 0.14, p.w * 0.26);
-  parts.add("led", lens);
+  parts.lamp("led", lens, p.id);
 };
 
 /** DJ table behind the rig, with two decks and a mixer on top. */
@@ -190,7 +192,10 @@ const ledPar: Model3D = (parts: Parts, p: StagePart, { onTruss }: BuildContext) 
   ] as const;
   for (const [material, deg] of leds) {
     const a = (deg * Math.PI) / 180;
-    parts.disc(material, [cx + Math.cos(a) * led, cy + Math.sin(a) * led, z1], 21, 4, 20);
+    const lamp = new THREE.CylinderGeometry(21, 21, 4, 20);
+    lamp.rotateX(Math.PI / 2);
+    lamp.translate(cx + Math.cos(a) * led, cy + Math.sin(a) * led, z1);
+    parts.lamp(material, lamp, p.id);
   }
   // Yoke: two side arms joined by a bar over the top, with a pivot knob on each side.
   const arm = 10;

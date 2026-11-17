@@ -46,6 +46,15 @@ export function Packages() {
                       "h-10 bg-signal px-4 font-display font-bold text-ink transition-transform active:scale-[0.98] disabled:opacity-60",
                     attrs: { "data-umami-event": "package-demo-click", "data-umami-event-name": pkg.slug },
                   }}
+                  toggle={{
+                    label: p.view,
+                    label2d: p.view2d,
+                    label3d: p.view3d,
+                    className:
+                      "h-10 min-w-12 bg-surface-3 px-3 font-display font-bold text-foreground transition-colors hover:text-signal",
+                    activeClassName: "bg-signal text-ink hover:text-ink",
+                    attrs: { "data-umami-event": "package-view-toggle", "data-umami-event-name": pkg.slug },
+                  }}
                   hint={
                     <Rotate3d
                       role="img"

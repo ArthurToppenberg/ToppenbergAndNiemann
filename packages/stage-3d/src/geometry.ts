@@ -30,10 +30,13 @@ export const MATERIALS = {
   signal: () => new THREE.MeshStandardMaterial({ color: "#f5c242", emissive: "#f5c242", emissiveIntensity: 1.2 }),
 } satisfies Record<string, () => THREE.Material>;
 export type MaterialName = keyof typeof MATERIALS;
+/** The materials a lamp (see `Parts.lamp`) can have: the glowing ones. */
+export type LampMaterial = "led" | "red" | "green" | "blue";
 
 /** Collects geometry per material and merges it, so a whole rig is a handful of draw calls. */
 export class Parts {
   private groups = new Map<MaterialName, THREE.BufferGeometry[]>();
+  private lamps: { material: LampMaterial; geometry: THREE.BufferGeometry; fixture: string }[] = [];
 
   /** Adds any geometry, already positioned in mm. */
   add(material: MaterialName, g: THREE.BufferGeometry) {
@@ -45,10 +48,21 @@ export class Parts {
 
   /** Axis-aligned box between two corners. */
   box(material: MaterialName, b: Box) {
-    const size = b.max.map((v, i) => Math.max(v - b.min[i], 1)) as Vec;
-    const g = new THREE.BoxGeometry(...size);
-    g.translate(...(b.min.map((v, i) => v + size[i] / 2) as Vec));
-    this.add(material, g);
+    this.add(material, boxGeometry(b));
+  }
+
+  /**
+   * A light that can be switched on its own: it stays a mesh of its own, with its own material, instead
+   * of being merged with the rest (the light show drives each lamp separately). `fixture` names the
+   * light it belongs to, so the lamps of one fixture (a par's three LEDs) can be driven together.
+   */
+  lamp(material: LampMaterial, g: THREE.BufferGeometry, fixture: string) {
+    this.lamps.push({ material, geometry: g, fixture });
+  }
+
+  /** A box-shaped lamp. */
+  lampBox(material: LampMaterial, b: Box, fixture: string) {
+    this.lamp(material, boxGeometry(b), fixture);
   }
 
   /** Cylinder of radius `r` from point a to point b. */
@@ -70,13 +84,27 @@ export class Parts {
   }
 
   meshes(): THREE.Mesh[] {
-    return [...this.groups].map(([name, list]) => {
+    const merged = [...this.groups].map(([name, list]) => {
       const mesh = new THREE.Mesh(mergeGeometries(list), MATERIALS[name]());
-      // The material's name, so the engine can find the lights again (to animate them).
+      // The material's name, so the engine can find parts again (the DJ mixer's light, to animate it).
       mesh.name = name;
       return mesh;
     });
+    const lamps = this.lamps.map(({ material, geometry, fixture }) => {
+      const mesh = new THREE.Mesh(geometry, MATERIALS[material]());
+      mesh.name = "lamp";
+      mesh.userData = { fixture, material };
+      return mesh;
+    });
+    return [...merged, ...lamps];
   }
+}
+
+function boxGeometry(b: Box): THREE.BoxGeometry {
+  const size = b.max.map((v, i) => Math.max(v - b.min[i], 1)) as Vec;
+  const g = new THREE.BoxGeometry(...size);
+  g.translate(...(b.min.map((v, i) => v + size[i] / 2) as Vec));
+  return g;
 }
 
 /** Box from a front-view rectangle plus a depth range (defaults to the truss depth). */

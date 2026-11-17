@@ -33,6 +33,9 @@ export const dictionary = {
       quantity: (n: number) => `${n} på lager`,
       dragToTurn: "Træk for at dreje, scroll for at zoome",
       demo: "Demo",
+      view: "Visning",
+      view2d: "2D",
+      view3d: "3D",
     },
     events: { upcoming: "Kommende events", past: "Tidligere events" },
     behindTheScenes: {

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { dictionary } from "../../lib/dictionary";
 import { formatEventDate } from "../../lib/event-dates";
+import { summaryExcerpt } from "../../lib/event-summary";
 import { coverOf, splitEvents, type EventItem } from "../../lib/events";
 import { eventHref } from "../../lib/routes";
 
@@ -37,7 +38,7 @@ export function CardList({ cards, eagerFrom }: { cards: Card[]; eagerFrom: numbe
     <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-10">
       {cards.map(({ event, cover }, i) => {
         const name = event.name;
-        const summary = event.summary;
+        const summary = event.summary && summaryExcerpt(event.summary);
         const eager = eagerFrom >= 0 && i < 3;
         return (
           <li key={event.slug}>
@@ -60,7 +61,7 @@ export function CardList({ cards, eagerFrom }: { cards: Card[]; eagerFrom: numbe
               <span className="flex flex-col gap-2 p-6">
                 <span className="font-display text-xl font-bold leading-tight group-hover:text-signal">{name}</span>
                 <span className="text-muted-foreground">{formatEventDate(event.date, "short")}</span>
-                {summary && <span className="pt-1">{summary}</span>}
+                {summary && <span className="line-clamp-4 pt-1">{summary}</span>}
               </span>
             </Link>
           </li>

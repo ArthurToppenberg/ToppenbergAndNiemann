@@ -21,6 +21,8 @@ export type EventMeta = {
   summary?: string;
   /** Where it takes place, e.g. "Kampsax Kollegiet, Kongens Lyngby". Search engines only accept Event markup with a location, so the page leaves the markup out until this is set. */
   venue?: string;
+  /** Optional effect drawn behind the event page, e.g. falling snow for a winter party. */
+  effect?: "snow";
 };
 
 export type EventMedia = {
@@ -100,7 +102,7 @@ const media: Record<string, EventMedia> = {
   "marathon-bar-2026": { photos: [PLACEHOLDER, PLACEHOLDER, PLACEHOLDER] },
 };
 
-const metas: EventMeta[] = data;
+const metas = data as EventMeta[];
 assertEventSlugs(metas.map((m) => m.slug));
 for (const slug of Object.keys(media)) {
   if (!metas.some((m) => m.slug === slug)) throw new Error(`events.ts has media for "${slug}" but events.json has no such event`);

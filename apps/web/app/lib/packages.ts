@@ -114,7 +114,7 @@ export const packages: Package[] = shown<Package>([
   {
     slug: "festival-standard",
     name: "Udendørs Scene Standard",
-    price: "Pris efter behov",
+    price: "Fra 5.000 kr.",
     image: PLACEHOLDER,
     stage: largeTripod,
     guests: "150–300 personer",
