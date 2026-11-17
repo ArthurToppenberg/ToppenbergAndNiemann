@@ -32,6 +32,7 @@ export const dictionary = {
       technical: "Teknisk udstyrsliste",
       quantity: (n: number) => `${n} på lager`,
       dragToTurn: "Træk for at dreje, scroll for at zoome",
+      demo: "Demo",
     },
     events: { upcoming: "Kommende events", past: "Tidligere events" },
     behindTheScenes: {

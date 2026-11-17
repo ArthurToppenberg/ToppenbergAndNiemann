@@ -70,7 +70,12 @@ export class Parts {
   }
 
   meshes(): THREE.Mesh[] {
-    return [...this.groups].map(([name, list]) => new THREE.Mesh(mergeGeometries(list), MATERIALS[name]()));
+    return [...this.groups].map(([name, list]) => {
+      const mesh = new THREE.Mesh(mergeGeometries(list), MATERIALS[name]());
+      // The material's name, so the engine can find the lights again (to animate them).
+      mesh.name = name;
+      return mesh;
+    });
   }
 }
 

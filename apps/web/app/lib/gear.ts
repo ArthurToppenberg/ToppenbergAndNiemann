@@ -1,6 +1,6 @@
 import { metres } from "./routes.ts";
 import { PROFILE, straightName, type StageModel } from "@app/stage";
-import { largeTripod, uStage } from "./stages.ts";
+import { largeTripod, uStage, uStageRotated } from "./stages.ts";
 
 export type Spec = { label: string; value: string };
 export type GearItem = {
@@ -64,7 +64,7 @@ const straight = (mm: number, quantity: number) => ({
 
 // Fail loudly if a stage diagram needs more pieces than the inventory lists.
 const stocked = (name: string, quantity: number) => {
-  for (const stage of [uStage, largeTripod]) {
+  for (const stage of [uStage, uStageRotated, largeTripod]) {
     const need = stage.required.get(name) ?? 0;
     if (need > quantity) {
       throw new Error(`${stage.name} needs ${need}× "${name}" but inventory has ${quantity}`);

@@ -75,7 +75,7 @@ export default async function EventPage({ params }: PageProps<"/[slug]">) {
           {upcoming && <p className="step-lead text-muted-foreground">{t.eventPage.daysUntil(daysUntil(event.date))}</p>}
           {event.venue && <p className="step-lead text-muted-foreground">{event.venue}</p>}
         </div>
-        {event.summary && <p className="max-w-[56ch] text-lg">{event.summary}</p>}
+        {event.summary && <p className="max-w-[56ch] whitespace-pre-line text-lg">{event.summary}</p>}
         <div className="flex flex-wrap items-center gap-4">
           {upcoming && event.ticketUrl && (
             <a

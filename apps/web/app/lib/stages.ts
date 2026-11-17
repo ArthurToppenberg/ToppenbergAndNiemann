@@ -3,6 +3,8 @@
 import { loadStage } from "@app/stage";
 import largeTripodDesign from "./stages/large-tripod.json";
 import uStageDesign from "./stages/u-stage.json";
+import uStageRotatedDesign from "./stages/u-stage-rotated.json";
 
 export const uStage = loadStage(uStageDesign);
+export const uStageRotated = loadStage(uStageRotatedDesign);
 export const largeTripod = loadStage(largeTripodDesign);

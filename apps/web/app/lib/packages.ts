@@ -1,7 +1,7 @@
 import { shown } from "./dev.ts";
 import { eventBySlug } from "./events.ts";
 import { metres } from "./routes.ts";
-import { largeTripod, uStage } from "./stages.ts";
+import { largeTripod, uStage, uStageRotated } from "./stages.ts";
 import type { PartKind, StageModel } from "@app/stage";
 
 /** One line in a package's "what is included" list. `detail` is the exact amount or model, when we state one. */
@@ -97,6 +97,18 @@ export const packages: Package[] = shown<Package>([
     guests: "50–100 personer",
     includes: common(),
     specs: specs(uStage, "Min. 1 × 10 A, 220 V", "1 time til opsætning, 1 time til nedtagning"),
+    events: [],
+  },
+  {
+    // Bar Standard with the truss turned 180°: an arch with the DJ table under it. Everything else is the same.
+    slug: "bar-standard-u",
+    name: "Bar Standard U",
+    price: "Fra 3.000 kr.",
+    image: PLACEHOLDER,
+    stage: uStageRotated,
+    guests: "50–100 personer",
+    includes: common(),
+    specs: specs(uStageRotated, "Min. 1 × 10 A, 220 V", "1 time til opsætning, 1 time til nedtagning"),
     events: [],
   },
   {

@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../packages/stage/stage.schema.json",
+  "id": "u-stage-rotated",
+  "name": "U-formet scene, vendt 180°",
+  "parts": [
+    {"type": "corner", "id": "corner-left", "x": 0, "y": 1600, "flip": true},
+    {"type": "corner", "id": "corner-right", "x": 3000, "y": 1600, "mirror": true, "flip": true},
+    {"type": "straight", "id": "base", "x": 500, "y": 1810, "length": 2500, "direction": "horizontal", "note": "øverste truss"},
+    {"type": "straight", "id": "arm-left-0", "x": 0, "y": 0, "length": 800, "direction": "vertical", "note": "venstre ben, sektion 1"},
+    {"type": "straight", "id": "arm-left-1", "x": 0, "y": 800, "length": 800, "direction": "vertical", "note": "venstre ben, sektion 2"},
+    {"type": "straight", "id": "arm-right-0", "x": 3210, "y": 0, "length": 800, "direction": "vertical", "note": "højre ben, sektion 1"},
+    {"type": "straight", "id": "arm-right-1", "x": 3210, "y": 800, "length": 800, "direction": "vertical", "note": "højre ben, sektion 2"},
+    {"type": "euro-long", "id": "euro-0", "x": 735, "y": 1920, "note": "monteret på den øverste truss"},
+    {"type": "euro-long", "id": "euro-1", "x": 1765, "y": 1920, "note": "monteret på den øverste truss"},
+    {"type": "stairville", "id": "stairville-left", "x": 110, "y": 300, "direction": "vertical", "note": "monteret på venstre ben"},
+    {"type": "stairville", "id": "stairville-right", "x": 3320, "y": 300, "direction": "vertical", "note": "monteret på højre ben"},
+    {"type": "dj-table", "id": "dj-table", "x": 1000, "note": "står under buen"}
+  ]
+}

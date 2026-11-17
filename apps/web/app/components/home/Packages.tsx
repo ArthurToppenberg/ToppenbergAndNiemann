@@ -40,6 +40,12 @@ export function Packages() {
                   parts={pkg.stage.parts}
                   width={pkg.stage.width}
                   height={pkg.stage.height}
+                  demo={{
+                    label: p.demo,
+                    className:
+                      "h-10 bg-signal px-4 font-display font-bold text-ink transition-transform active:scale-[0.98] disabled:opacity-60",
+                    attrs: { "data-umami-event": "package-demo-click", "data-umami-event-name": pkg.slug },
+                  }}
                   hint={
                     <Rotate3d
                       role="img"
