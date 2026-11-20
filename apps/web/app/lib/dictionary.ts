@@ -42,7 +42,7 @@ export const dictionary = {
       heading: "Bag scenen",
       lead: "Vi forbereder, bygger op, kører showet og pakker ned igen selv. Her er lidt af det, gæsterne normalt ikke ser.",
     },
-    testimonials: { heading: "Det siger arrangørerne" },
+    testimonials: { heading: "Det siger arrangørerne", more: "Læs hele udtalelsen", less: "Vis mindre" },
     faq: { heading: "Ofte stillede spørgsmål" },
     placeholderLabel: "Placeholder: erstat med rigtig tekst",
     // The home page's <title>: what people search for first, the name last.

@@ -37,15 +37,25 @@ export const priceNote: Entry | null =
     },
   ])[0] ?? null;
 
-export type Testimonial = { quote: string; name: string; event: string; placeholder?: true };
+export type Testimonial = {
+  /** The full text. */
+  quote: string;
+  /** A short passage of `quote`, word for word, shown large. The full text then folds away behind "read more". */
+  highlight?: string;
+  name: string;
+  /** Role or event, shown under the name. */
+  event?: string;
+  placeholder?: true;
+};
 
 // Short quotes from organisers. Up to three fit the layout.
 export const testimonials: Testimonial[] = shown<Testimonial>([
   {
-    quote: "[Placeholder: citat fra en tilfreds arrangør]",
-    name: "[Navn, rolle]",
-    event: "[Event]",
-    placeholder: true,
+    quote:
+      "I worked with the guys and attended several different events and I can say I am definitely satisfied with their service. The music was always on point, they always delivered to the taste of the guests and the vibe of the party, while also being flexible and integrating our requests into their set. The lights are also done extremely professionally and add to the experience. Looking forward to their work again!",
+    highlight: "The music was always on point, they always delivered to the taste of the guests and the vibe of the party.",
+    name: "Fanni Székedi",
+    event: "Generalkomitéen, General Engineering",
   },
   {
     quote: "[Placeholder: citat fra en tilfreds arrangør]",
