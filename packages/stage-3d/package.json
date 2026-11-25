@@ -2,12 +2,14 @@
   "name": "@app/stage-3d",
   "version": "0.0.0",
   "private": true,
-  "description": "Renders a stage model in 3D with three.js, loaded lazily in the browser.",
+  "description": "three.js for stages: the viewer of a stage model and the truss editor, loaded lazily in the browser.",
   "scripts": {
     "clean": "rimraf node_modules"
   },
   "dependencies": {
     "@app/stage": "workspace:*",
+    "@app/ui": "workspace:*",
+    "lucide-react": "^0.574.0",
     "three": "^0.187.0"
   },
   "peerDependencies": {
@@ -19,6 +21,7 @@
   },
   "exports": {
     ".": "./src/index.tsx",
+    "./editor": "./src/editor.tsx",
     "./engine": "./src/engine.ts"
   }
 }

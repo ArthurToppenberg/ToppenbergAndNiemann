@@ -122,4 +122,13 @@ export const dictionary = {
     subject: "Forespørgsel på event",
     lines: { name: "Navn", phone: "Telefon", date: "Dato", venue: "Sted", guests: "Gæster", package: "Pakke" },
   },
+  editor: {
+    title: "Truss-editor",
+    description: "Byg din egen truss-opstilling i 3D.",
+    toolbox: "Truss",
+    left: "tilbage",
+    backspace: "Backspace",
+    ground: "Sæt på gulvet",
+    failed: "3D-visningen kunne ikke startes. Prøv en browser med WebGL.",
+  },
 };

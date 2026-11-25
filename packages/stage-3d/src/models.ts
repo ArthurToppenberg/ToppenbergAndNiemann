@@ -34,7 +34,8 @@ const straight: Model3D = (parts, p) => {
  * 2-way 90° corner, mitred: two straight legs (one along x, one up along y) that run into the
  * outer corner and meet on a 45° seam, the way the real piece is welded. Each chord stops where it
  * reaches the seam and joins the matching chord of the other leg, so the outer and inner chords form
- * Ls. The seam itself is framed by a diagonal on the front and back faces, with one brace across it.
+ * Ls. The seam itself is framed by a diagonal on the front and back faces, with one brace across it;
+ * the braces on those faces zigzag through the diagonal from one leg into the other.
  */
 const corner: Model3D = (parts, p) => {
   // Local coordinates as in the 2D model: u from the outer side edge, v up from the floor, and z
@@ -61,17 +62,23 @@ const corner: Model3D = (parts, p) => {
     [lo, e],
   ];
   const n = Math.max(2, Math.round((CORNER_LEG - HALF) / PROFILE));
-  for (const pt of legs) {
+  legs.forEach((pt, leg) => {
     for (const [a, z] of chords) parts.tube("steel", pt(a, a, z), pt(a, CORNER_LEG, z), CHORD_R);
     chords.forEach((c, face) => {
       const d = chords[(face + 1) % 4];
       const on = ([a, z]: [number, number], k: number) => pt(a, a + ((CORNER_LEG - a) * k) / n, z);
+      // Where the zigzag starts at the seam. On the front and back faces it runs on through the seam
+      // diagonal, the same on both: the horizontal leg's into its outer end, the vertical leg's out of its
+      // inner end. Started from the same end, they would fan out of one point with the diagonal.
+      let first = face % 2 === 0 ? c : d;
+      if (c[1] === d[1]) first = (leg === 0) === (c[0] === lo) ? c : d;
+      const second = first === c ? d : c;
       for (let i = 0; i < n; i++) {
-        const [from, to] = (i + face) % 2 === 0 ? [c, d] : [d, c];
+        const [from, to] = i % 2 === 0 ? [first, second] : [second, first];
         parts.tube("steel", on(from, i), on(to, i + 1), BRACE_R, 6);
       }
     });
-  }
+  });
 
   // The seam: diagonals on the front and back faces, depth members at both ends, one cross brace.
   for (const z of [-e, e]) parts.tube("steel", at(lo, lo, z), at(hi, hi, z), BRACE_R * 1.6, 8);

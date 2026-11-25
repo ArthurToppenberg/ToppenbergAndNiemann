@@ -10,8 +10,7 @@ import * as THREE from "three";
 import { PROFILE, TRUSS_KINDS, type StagePart } from "@app/stage";
 import { HALF, Parts, type LampMaterial } from "./geometry";
 import { models } from "./models";
-
-const BG = "#0f0c07";
+import { BG, createRenderer, disposeMeshes, studioLights } from "./scene";
 
 const overlaps = (a: StagePart, b: StagePart) =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -85,9 +84,7 @@ type Snapshot = { color: THREE.Color; emissive: THREE.Color; intensity: number }
  * mouse). Renders only when something changes, and every frame while the light show plays.
  */
 export function mountStage(host: HTMLElement, { parts, width, height }: StageScene): MountedStage {
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setClearColor(BG);
+  const renderer = createRenderer();
   const canvas = renderer.domElement;
   canvas.style.display = "block";
   canvas.style.width = "100%";
@@ -111,14 +108,8 @@ export function mountStage(host: HTMLElement, { parts, width, height }: StageSce
   floor.rotation.x = -Math.PI / 2;
   scene.add(floor);
 
-  const hemi = new THREE.HemisphereLight("#fff6e0", "#1a1408", 1.4);
-  scene.add(hemi);
-  const key = new THREE.DirectionalLight("#ffffff", 2.2);
-  key.position.set(-4, 6, 8);
-  scene.add(key);
-  const rim = new THREE.DirectionalLight("#f5c242", 0.9);
-  rim.position.set(5, 3, -6);
-  scene.add(rim);
+  const [hemi, key, rim] = studioLights();
+  scene.add(hemi, key, rim);
   // Warm wash on the floor in front of the rig, as if the lights were on.
   const wash = new THREE.PointLight("#fff1cc", 6, 6, 1.6);
   wash.position.set(0, height / 2000, 1.2);
@@ -445,12 +436,7 @@ export function mountStage(host: HTMLElement, { parts, width, height }: StageSce
   const dispose = () => {
     stopDemo();
     resize.disconnect();
-    scene.traverse((o) => {
-      if (o instanceof THREE.Mesh) {
-        o.geometry.dispose();
-        (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose());
-      }
-    });
+    disposeMeshes(scene);
     renderer.dispose();
     canvas.remove();
   };

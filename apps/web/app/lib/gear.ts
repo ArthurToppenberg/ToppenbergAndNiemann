@@ -179,3 +179,8 @@ export const sections: GearSection[] = [
     ],
   },
 ];
+
+/** How many of each truss piece we have, by part name: the truss editor builds with no more. */
+export const trussStock: Record<string, number> = Object.fromEntries(
+  sections.find((s) => s.title === "Truss")!.items.map((i) => [i.name, i.quantity ?? 0]),
+);

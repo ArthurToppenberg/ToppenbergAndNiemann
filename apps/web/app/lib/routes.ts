@@ -3,7 +3,7 @@
 //
 // Event pages live at the root: tnevents.dk/<slug>, served by app/[slug]/page.tsx.
 
-export const paths = { home: "/", contact: "/kontakt", dj: "/dj" } as const;
+export const paths = { home: "/", contact: "/kontakt", dj: "/dj", editor: "/editor" } as const;
 
 /** Public URL path of an event page. */
 export const eventHref = (slug: string) => `/${slug}`;
@@ -15,6 +15,7 @@ export const retiredSlugs = ["om-os", "about", "hvad-vi-tilbyder", "what-we-brin
 const reservedSlugs = new Set<string>([
   "kontakt",
   "dj",
+  "editor",
   "contact",
   "admin",
   "da",

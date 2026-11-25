@@ -2,6 +2,7 @@
 @import "../../../packages/ui/src/styles/globals.css";
 
 @source "../../../packages/ui/src";
+@source "../../../packages/stage-3d/src";
 
 /*
  * Type: Libre Franklin does every heading, label and control; Source Serif 4 is the reading
