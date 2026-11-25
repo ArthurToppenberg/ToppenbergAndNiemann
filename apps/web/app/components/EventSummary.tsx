@@ -26,7 +26,7 @@ export function EventSummary({ summary }: { summary: string }) {
                     <span aria-hidden className="w-7 shrink-0 text-center text-2xl leading-none">
                       {item.icon}
                     </span>
-                    <span className="font-medium">{item.text}</span>
+                    <span className="min-w-0 break-words font-medium">{item.text}</span>
                   </li>
                 ))}
               </ul>

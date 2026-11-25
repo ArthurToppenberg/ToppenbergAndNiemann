@@ -7,7 +7,7 @@ export type SummaryBlock =
 
 export type SummarySection = { id?: string; label?: string; blocks: SummaryBlock[] };
 
-const FACT = /^(\p{Extended_Pictographic}️?)\s*(.+)$/u;
+const FACT = /^(\p{Extended_Pictographic}️?)\s+(.+)$/u;
 const ENGLISH_MARKER = /^#\s*english$/i;
 const ENGLISH_HINT = /^english version below/i;
 
