@@ -7,25 +7,25 @@ import { dictionary } from "../lib/dictionary";
 import { paths } from "../lib/routes";
 import { Logo } from "./Logo";
 
-// An ordinary sticky bar: the logo, the two things the site is about (they are sections of the home
-// page, so from other pages the links go there), and one action. On the dev server it also links every
+// An ordinary sticky bar: the logo, links to the main sections of the home page (from other pages
+// they go there), the DJ page and one action. On the dev server it also links every
 // admin page (`adminPages` is empty in production builds).
 export function SiteHeader({ adminPages = [] }: { adminPages?: { href: string; label: string }[] }) {
   const t = dictionary;
   const home = paths.home;
   const [menuOpen, setMenuOpen] = useState(false);
   const close = () => setMenuOpen(false);
-  const link = "self-start py-3 font-medium text-foreground/75 transition-colors hover:text-foreground md:py-1";
+  const link = "self-start whitespace-nowrap py-3 font-medium text-foreground/75 transition-colors hover:text-foreground lg:py-1";
 
   return (
     <header className="sticky top-0 z-50 w-full bg-background">
-      <nav className="frame flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-4">
+      <nav className="frame flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4">
         <Link href={home} aria-label="Toppenberg & Niemann" className="transition-opacity hover:opacity-85" onClick={close}>
           <Logo />
         </Link>
         <button
           type="button"
-          className="-mr-2 inline-flex size-11 items-center justify-center text-foreground md:hidden"
+          className="-mr-2 inline-flex size-11 items-center justify-center text-foreground lg:hidden"
           aria-label={menuOpen ? t.nav.closeMenu : t.nav.openMenu}
           aria-expanded={menuOpen}
           aria-controls="site-nav-links"
@@ -38,7 +38,7 @@ export function SiteHeader({ adminPages = [] }: { adminPages?: { href: string; l
         <div
           id="site-nav-links"
           className={cn(
-            "w-full flex-col items-stretch gap-1 pb-3 font-display text-base md:flex md:w-auto md:flex-row md:items-center md:gap-8 md:pb-0",
+            "w-full flex-col items-stretch gap-1 pb-3 font-display text-base lg:flex lg:w-auto lg:flex-row lg:items-center lg:gap-4 lg:pb-0 xl:gap-8",
             menuOpen ? "flex" : "hidden",
           )}
         >
@@ -47,6 +47,12 @@ export function SiteHeader({ adminPages = [] }: { adminPages?: { href: string; l
           </Link>
           <Link href={`${home}#events`} onClick={close} className={link}>
             {t.nav.events}
+          </Link>
+          <Link href={`${home}#bag-scenen`} onClick={close} className={link}>
+            {t.home.behindTheScenes.heading}
+          </Link>
+          <Link href={`${home}#udtalelser`} onClick={close} className={link}>
+            {t.home.testimonials.heading}
           </Link>
           <Link href={paths.dj} onClick={close} className={link}>
             {t.nav.dj}
@@ -60,7 +66,7 @@ export function SiteHeader({ adminPages = [] }: { adminPages?: { href: string; l
             href={paths.contact}
             data-umami-event="header-get-quote"
             onClick={close}
-            className="mt-2 inline-flex h-12 items-center justify-center bg-signal px-5 font-bold text-ink transition-transform active:scale-[0.97] md:mt-0 md:h-10"
+            className="mt-2 inline-flex h-12 whitespace-nowrap items-center justify-center bg-signal px-5 font-bold text-ink transition-transform active:scale-[0.97] lg:mt-0 lg:h-10"
           >
             {t.nav.getQuote}
           </Link>

@@ -8,7 +8,7 @@ export function Testimonials() {
   if (testimonials.length === 0) return null;
   const t = dictionary;
   return (
-    <section className="frame bg-surface py-20 sm:py-28">
+    <section id="udtalelser" className="frame scroll-mt-16 bg-surface py-20 sm:py-28">
       <h2 className="step-head pb-10 sm:pb-14">{t.home.testimonials.heading}</h2>
       <ul
         className={

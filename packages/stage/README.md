@@ -6,7 +6,7 @@ Stage designs as JSON, and the model both renderers draw from.
 |---|---|
 | `@app/stage` | The JSON format (`stage.schema.json`), its loader (`loadStage`) and the part model |
 | `@app/stage-2d` | `<StageDiagram>`: a flat front-view SVG, rendered on the server. Looks: `src/models.tsx` |
-| `@app/stage-3d` | `<Stage3D>`: a three.js model you can turn, loaded lazily. Looks: `src/models.ts`. `<StageEditor>` (`./editor`): the truss editor on `/editor`; its pieces are in `src/pieces.ts` |
+| `@app/stage-3d` | `<Stage3D>`: a three.js model you can turn, loaded lazily. Looks: `src/models.ts`. `<StageEditor>` (`./editor`): the truss editor on `/editor`; its pieces are in `src/pieces.ts`. `<SaxenViewer>` (`./saxen`): the venue model on `/venue/saxen` |
 
 ## Designing a stage
 

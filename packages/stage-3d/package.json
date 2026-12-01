@@ -2,7 +2,7 @@
   "name": "@app/stage-3d",
   "version": "0.0.0",
   "private": true,
-  "description": "three.js for stages: the viewer of a stage model and the truss editor, loaded lazily in the browser.",
+  "description": "three.js for stages: the viewer of a stage model, the truss editor and the Saxen venue model, loaded lazily in the browser.",
   "scripts": {
     "clean": "rimraf node_modules"
   },
@@ -22,6 +22,7 @@
   "exports": {
     ".": "./src/index.tsx",
     "./editor": "./src/editor.tsx",
+    "./saxen": "./src/saxen.tsx",
     "./engine": "./src/engine.ts"
   }
 }
