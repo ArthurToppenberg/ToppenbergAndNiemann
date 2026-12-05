@@ -12,7 +12,8 @@
     "status": "prisma migrate status",
     "diff": "prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script",
     "studio": "prisma studio --port 5555 --browser none",
-    "clean": "rimraf node_modules src/generated"
+    "clean": "rimraf node_modules src/generated",
+    "seed": "prisma db seed"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
