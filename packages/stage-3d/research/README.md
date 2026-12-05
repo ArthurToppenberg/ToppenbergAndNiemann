@@ -1,7 +1,7 @@
-# Truss reference material
+# Reference material
 
-Manufacturer CAD and drawings behind the truss models. Where the tubes run is in
-`packages/stage/src/truss.ts`; both renderers draw from it.
+Manufacturer CAD and drawings behind the truss and DJ gear models. Where the truss tubes run is in
+`packages/stage/src/truss.ts`; both renderers draw from it. The DJ gear is last.
 
 Everything in this folder except this file is git-ignored: it is large and under the vendors' terms.
 It only exists on the machine it was downloaded to. Downloaded 2026-12-05 and 2026-12-06.
@@ -50,3 +50,37 @@ They are not saved here.
 - Corner C21: 500 × 500 × 290 mm. C41: 500 × 500 × 290 mm, 8.8 kg.
 - T35: 290 × 500 × 500 mm. **Our model is 495 mm deep** (`TEE_STEM` in `model.ts`); not changed,
   since that would move connection points in saved designs.
+
+## DJ gear
+
+Pioneer DJ / AlphaTheta publish no CAD for either unit, so the models are built from the operating
+instructions. Downloaded 2026-12-06.
+
+| Folder | Source | Contents | Used for the models |
+|---|---|---|---|
+| `pioneerdj-cdj-3000/` | https://cdn01.4wall.com/cms/rentals/files/f6835e4eabc543.pdf (a rental firm's copy of the manual) | Operating instructions | **Yes**: top panel (p. 14), rear panel (p. 17), dimensions (p. 83) |
+| `pioneerdj-cdj-3000/` | https://www.pioneerdj.com/en/product/dj-players-turntables/cdj-3000/ | The official product page, saved | Dimensions, same as the manual |
+| `pioneerdj-djm-a9/` | https://cdn01.4wall.com/cms/rentals/files/f6835eb526b3d2.pdf (the same) | Operating instructions | **Yes**: top panel (p. 9), front and rear panel (p. 10), dimensions (p. 89) |
+| `pioneerdj-djm-a9/` | https://www.pioneerdj.com/en/product/dj-mixers/djm-a9/ | The official product page, saved | Dimensions, same as the manual |
+
+| Unit | Width × depth × height, mm | Notes |
+|---|---|---|
+| CDJ-3000 | 329 × 453 × 118 | Weight 5.5 kg |
+| DJM-A9 | 407.4 × 458.3 × 107.9 | Weight 10.2 kg. 140.7 high with the antenna upright; modelled pointing back |
+
+The panel drawings are to scale on both axes, so controls are placed straight from their pixels in the
+pages rendered at 2.2× (`packages/stage-3d/src/dj/panel.ts`). Heights not shown in a front or rear
+view are estimates.
+
+The table (1.5 × 0.7 m, 1 m high) and how the gear is spaced on it are assumed, not measured.
+
+## The person in the booth
+
+| Folder | Source | Contents | Used for the models |
+|---|---|---|---|
+| `microsoft-rocketbox/` | https://github.com/microsoft/Microsoft-Rocketbox, `Assets/Avatars/Adults/Male_Adult_08/Export/` | The avatar (FBX), its MIT licence, and the scripts that bake it | **Yes**: `src/person-mesh.ts` |
+
+`node bake.mjs Male_Adult_08.fbx person.json 01` lowers the arms 37°, scales the figure to 1800 mm
+and drops material 2, the hair cards, which need textures we don't ship. `src/person-mesh.ts` holds
+the result as base64 (16-bit positions and triangle numbers) under the licence text. `load.mjs`
+points at the three.js in this repository. `emit.py` writes the file from `person.json`.

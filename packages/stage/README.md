@@ -12,7 +12,7 @@ Stage designs as JSON, and the model both renderers draw from.
 
 A design is a front view: **x** to the right, **y** up from the floor, everything in **mm**. Each part is
 placed by its bottom-left corner. The 3D view adds depth by itself: truss is centred, lights that sit on
-truss go on its front face, and the DJ table stands behind the rig.
+truss go on its front face, and the DJ table stands behind the rig, with two CDJ-3000 players and a DJM-A9 mixer on it.
 
 Truss can also go backwards: `z` (on `straight` and `corner`) is how far behind the rig's front face the
 part's front face sits, in mm. A `straight` with `"direction": "depth"` runs back from there, and a

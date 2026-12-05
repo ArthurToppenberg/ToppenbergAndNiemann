@@ -3,7 +3,7 @@
 // draw a new kind of piece, edit or add its entry in `models` below.
 
 import type { ReactNode } from "react";
-import { BRACE_R, CHORD_R, RECEIVER, SUBWOOFER, truss, type PartKind, type Point, type StagePart, type Tube } from "@app/stage";
+import { BRACE_R, CHORD_R, DJ_MIXER, DJ_PLAYER, DJ_PLAYER_OFFSET, RECEIVER, SUBWOOFER, truss, type PartKind, type Point, type StagePart, type Tube } from "@app/stage";
 
 /** Maps stage mm to SVG px: `S` px per mm, y up from the floor line at `floor`. */
 export type Frame = { S: number; floor: number; X: (mm: number) => number; Y: (mm: number) => number };
@@ -185,32 +185,43 @@ const Subwoofer: Model = ({ p, f }) => {
   );
 };
 
-const TABLE_GEAR = 130; // mm of equipment drawn above the table top
 const TOP_THICK = 45; // mm
 
-/** DJ table with two decks and a mixer on top. */
+/** DJ table with two CDJ-3000 players and a DJM-A9 mixer on top, seen from behind the gear. */
 const Table: Model = ({ p, f }) => {
   const x = f.X(p.x);
   const w = p.w * f.S;
   const top = f.Y(p.y + p.h);
   const slab = TOP_THICK * f.S;
   const leg = 40 * f.S;
-  const gear = TABLE_GEAR * f.S;
   const inset = 60 * f.S;
   const bottom = f.Y(p.y);
+  const middle = p.x + p.w / 2;
+  /** A rectangle from x0 to x1 mm across, from y0 to y1 mm above the table top. */
+  const gear = (x0: number, x1: number, y0: number, y1: number, fill: string) => (
+    <rect x={f.X(x0)} y={top - y1 * f.S} width={(x1 - x0) * f.S} height={(y1 - y0) * f.S} fill={fill} stroke={EDGE} strokeWidth={1} />
+  );
   return (
     <g>
       {[x + inset, x + w - inset - leg].map((lx) => (
         <rect key={lx} x={lx} y={top + slab} width={leg} height={bottom - top - slab} fill="#3a3a3a" stroke={EDGE} strokeWidth={1.5} />
       ))}
       <rect x={x} y={top} width={w} height={slab} fill="#2a2a2a" stroke="#888" strokeWidth={2} />
-      <rect x={x + w * 0.1} y={top - gear} width={w * 0.24} height={gear} fill={BODY} stroke={EDGE} strokeWidth={2} />
-      <rect x={x + w * 0.66} y={top - gear} width={w * 0.24} height={gear} fill={BODY} stroke={EDGE} strokeWidth={2} />
-      <rect x={x + w * 0.38} y={top - gear * 0.9} width={w * 0.24} height={gear * 0.9} fill="#1f1f1f" stroke={EDGE} strokeWidth={2} />
-      {[0.22, 0.78].map((k) => (
-        <circle key={k} cx={x + w * k} cy={top - gear / 2} r={gear * 0.33} fill="#0c0c0c" stroke="#555" strokeWidth={2} />
+      {[-1, 1].map((side) => {
+        const left = middle + side * DJ_PLAYER_OFFSET - DJ_PLAYER.w / 2;
+        return (
+          <g key={side}>
+            {gear(left, left + DJ_PLAYER.w, 0, 88, BODY)}
+            {/* The raised screen at the back. */}
+            {gear(left + 49, left + 280, 88, DJ_PLAYER.h, BODY)}
+          </g>
+        );
+      })}
+      {/* The mixer's knobs, then its body in front of their feet. */}
+      {[-96, -49, -6, 37, 80, 177].map((dx) => (
+        <g key={dx}>{gear(middle + dx - 10, middle + dx + 10, 87.5, DJ_MIXER.h, "#6d7178")}</g>
       ))}
-      <rect x={x + w * 0.45} y={top - gear * 0.62} width={w * 0.1} height={gear * 0.2} fill={SIGNAL} opacity={0.85} />
+      {gear(middle - DJ_MIXER.w / 2, middle + DJ_MIXER.w / 2, 0, 87.5, "#1f1f1f")}
     </g>
   );
 };

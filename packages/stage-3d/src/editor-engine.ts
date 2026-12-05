@@ -19,9 +19,14 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { TransformControls } from "three/addons/controls/TransformControls.js";
 import { TABLE_WIDTH, djTable } from "@app/stage";
 import { buildRig } from "./engine";
+import { Parts } from "./geometry";
+import { person } from "./person";
 import { TRUSS_PIECES, type TrussPiece } from "./pieces";
 import { createRenderer, disposeMeshes, studioLights } from "./scene";
 import { changesNothing, createTurnHints, turnAxis, type Joint, type Turn, type TurnKeys } from "./turn-hints";
+
+/** How far behind the middle of the booth's table the person stands. */
+const BOOTH_PERSON = 560;
 
 const SIGNAL = "#f5c242";
 const LOOSE = "#e5383b";
@@ -285,6 +290,13 @@ export function mountEditor(
   const middle = new THREE.Box3().setFromObject(booth).getCenter(new THREE.Vector3());
   booth.position.set(-middle.x, 0, -middle.z);
   scene.add(booth);
+  // A person of 1.80 m stands in the booth behind the table, for scale. Added after the booth is
+  // centred, so the table stays on the origin.
+  const dj = new Parts();
+  person(dj);
+  const figure = new THREE.Group().add(...dj.meshes());
+  figure.position.set(middle.x, 0, middle.z - BOOTH_PERSON);
+  booth.add(figure);
 
   const camera = new THREE.PerspectiveCamera(40, 1, 50, 200000);
   camera.position.set(-3500, 3500, 6500);

@@ -8,7 +8,9 @@
 // (mm behind the front plane) is moved back by that much, and a "depth" run goes along z.
 
 import * as THREE from "three";
-import { BRACE_R, CHORD_R, PROFILE, RECEIVER, SUBWOOFER, truss, type ChordEnd, type PartKind, type StagePart } from "@app/stage";
+import { BRACE_R, CHORD_R, DJ_PLAYER_OFFSET, PROFILE, RECEIVER, SUBWOOFER, truss, type ChordEnd, type PartKind, type StagePart } from "@app/stage";
+import { player } from "./dj/cdj-3000";
+import { mixer } from "./dj/djm-a9";
 import { HALF, flat, type Parts, type Vec } from "./geometry";
 
 export type BuildContext = { onTruss: boolean };
@@ -91,7 +93,10 @@ const movingHead: Model3D = (parts, p) => {
   parts.lamp("led", lens, p.id);
 };
 
-/** DJ table behind the rig, with two decks and a mixer on top. */
+/** How far in from the DJ's edge of the table the gear's front edges are. */
+const GEAR_INSET = 110;
+
+/** DJ table behind the rig, with two CDJ-3000 players and a DJM-A9 mixer on top. */
 const table: Model3D = (parts, p) => {
   const [z0, z1] = TABLE_Z;
   const top = p.y + p.h;
@@ -102,21 +107,11 @@ const table: Model3D = (parts, p) => {
   for (const x of [p.x + inset, p.x + p.w - inset - leg]) {
     for (const z of [z0 + inset, z1 - inset - leg]) parts.box("table", flat(x, x + leg, p.y, top - slab, z, z + leg));
   }
-  const gear = 130;
-  const gz0 = z0 + 150;
-  const gz1 = z1 - 120;
-  for (const k of [0.1, 0.66]) {
-    const x0 = p.x + p.w * k;
-    const x1 = x0 + p.w * 0.24;
-    parts.box("body", flat(x0, x1, top, top + 60, gz0, gz1));
-    const platter = new THREE.CylinderGeometry(p.w * 0.09, p.w * 0.09, 12, 28);
-    platter.translate((x0 + x1) / 2, top + 66, (gz0 + gz1) / 2);
-    parts.add("platter", platter);
-  }
-  const mx0 = p.x + p.w * 0.38;
-  const mx1 = p.x + p.w * 0.62;
-  parts.box("body", flat(mx0, mx1, top, top + gear * 0.6, gz0, gz1));
-  parts.box("signal", flat(mx0 + 40, mx1 - 40, top + gear * 0.6, top + gear * 0.6 + 6, gz0 + 40, gz0 + 120));
+  // The DJ stands behind the table facing the crowd (+z), so their left is towards +x.
+  const middle = p.x + p.w / 2;
+  const place = (x: number) => ({ x, y: top, z: z0 + GEAR_INSET });
+  for (const side of [-1, 1]) player(parts, place(middle + side * DJ_PLAYER_OFFSET));
+  mixer(parts, place(middle));
 };
 
 // ── Rigging and effects ──
