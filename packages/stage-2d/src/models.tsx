@@ -3,7 +3,7 @@
 // draw a new kind of piece, edit or add its entry in `models` below.
 
 import type { ReactNode } from "react";
-import { CORNER_LEG, PROFILE, SUBWOOFER, type PartKind, type StagePart } from "@app/stage";
+import { BRACE_R, CHORD_R, RECEIVER, SUBWOOFER, truss, type PartKind, type Point, type StagePart, type Tube } from "@app/stage";
 
 /** Maps stage mm to SVG px: `S` px per mm, y up from the floor line at `floor`. */
 export type Frame = { S: number; floor: number; X: (mm: number) => number; Y: (mm: number) => number };
@@ -11,6 +11,7 @@ type Model = (props: { p: StagePart; f: Frame }) => ReactNode;
 
 export const STEEL = "#c9ccd1";
 export const SIGNAL = "#f5c242";
+const SEAM = "#5d6067";
 const BODY = "#161616";
 const EDGE = "#777";
 const GLOW = "#fff4d6";
@@ -18,120 +19,44 @@ const GLOW = "#fff4d6";
 /** Screen box of a part: left, top, width, height in px. */
 const box = (p: StagePart, f: Frame) => ({ x: f.X(p.x), y: f.Y(p.y + p.h), w: p.w * f.S, h: p.h * f.S });
 
-/** Zigzag braces between two chords, as an SVG points string. */
-function zigzag(from: number, to: number, a: number, b: number, horizontal: boolean, pitch: number) {
-  const n = Math.max(1, Math.round(Math.abs(to - from) / pitch));
-  const step = (to - from) / n;
-  const pts: string[] = [];
-  for (let i = 0; i <= n; i++) {
-    const along = from + step * i;
-    const across = i % 2 === 0 ? a : b;
-    pts.push(horizontal ? `${along},${across}` : `${across},${along}`);
-  }
-  return pts.join(" ");
-}
-
-/** A run of square truss in a px box: two chords and braces. */
-function TrussRun({ x, y, w, h, pitch }: { x: number; y: number; w: number; h: number; pitch: number }) {
-  const horizontal = w > h;
-  return (
-    <g fill="none" stroke={STEEL} strokeLinecap="round">
-      {horizontal ? (
-        <>
-          <line x1={x} y1={y} x2={x + w} y2={y} strokeWidth={5} />
-          <line x1={x} y1={y + h} x2={x + w} y2={y + h} strokeWidth={5} />
-          <polyline points={zigzag(x, x + w, y, y + h, true, pitch)} strokeWidth={2.5} />
-        </>
-      ) : (
-        <>
-          <line x1={x} y1={y} x2={x} y2={y + h} strokeWidth={5} />
-          <line x1={x + w} y1={y} x2={x + w} y2={y + h} strokeWidth={5} />
-          <polyline points={zigzag(y, y + h, x, x + w, false, pitch)} strokeWidth={2.5} />
-        </>
-      )}
-    </g>
+/**
+ * Any truss part, straight section or junction, as its tubes (@app/stage, truss.ts) seen from the front
+ * and drawn to scale: the braces nearest the viewer solid, those seen through the truss faint. A chord
+ * pointing at the viewer shows its open end.
+ */
+const Truss: Model = ({ p, f }) => {
+  const t = truss(p);
+  const chord = Math.max(2 * CHORD_R * f.S, 2);
+  const brace = Math.max(2 * BRACE_R * f.S, 1.2);
+  const depth = ({ from, to }: Tube) => (from[2] + to[2]) / 2;
+  const nearest = Math.max(...t.braces.map(depth));
+  const endOn = ({ from, to }: Tube) => Math.hypot(to[0] - from[0], to[1] - from[1]) < 1;
+  const line = ({ from, to }: Tube, width: number, key: number, stroke = STEEL) => (
+    <line key={key} x1={f.X(from[0])} y1={f.Y(from[1])} x2={f.X(to[0])} y2={f.Y(to[1])} stroke={stroke} strokeWidth={width} />
   );
-}
-
-/** A run pointing into the page, seen end-on: its square profile, crossed. `x` is the left edge in px. */
-function EndOn({ x, y, size }: { x: number; y: number; size: number }) {
-  return (
-    <g fill="none" stroke={STEEL} strokeLinecap="round">
-      <rect x={x} y={y} width={size} height={size} strokeWidth={3} />
-      <line x1={x} y1={y} x2={x + size} y2={y + size} strokeWidth={2.5} />
-      <line x1={x} y1={y + size} x2={x + size} y2={y} strokeWidth={2.5} />
-    </g>
-  );
-}
-
-/** Straight section; one running backwards ("depth") shows end-on. */
-const Straight: Model = ({ p, f }) => {
-  const b = box(p, f);
-  if ((p.d ?? 0) > Math.max(p.w, p.h)) return <EndOn x={b.x} y={b.y} size={b.w} />;
-  return <TrussRun {...b} pitch={PROFILE * f.S} />;
-};
-
-/** T junction seen from the front: the stem points into the page, so it shows end-on. */
-const Tee: Model = ({ p, f }) => {
-  const { x, y, w, h } = box(p, f);
+  const dot = ([x, y]: Point, r: number, fill: string, key: number) => <circle key={key} cx={f.X(x)} cy={f.Y(y)} r={r} fill={fill} />;
+  const far = t.braces.filter((b) => depth(b) < nearest - 1 && !endOn(b));
+  const near = t.braces.filter((b) => depth(b) >= nearest - 1 && !endOn(b));
+  // The seams where a receiver is welded on and where its outer band ends, across each chord seen side-on.
+  const seams = t.ends
+    .filter(({ out }) => Math.abs(out[2]) < 0.5)
+    .flatMap(({ at, out }) =>
+      [12, RECEIVER - 2].map((inwards): Tube => {
+        const [x, y, z] = [at[0] - out[0] * inwards, at[1] - out[1] * inwards, at[2]];
+        return { from: [x + out[1] * CHORD_R, y - out[0] * CHORD_R, z], to: [x - out[1] * CHORD_R, y + out[0] * CHORD_R, z] };
+      }),
+    );
   return (
     <g>
-      <TrussRun x={x} y={y} w={w} h={h} pitch={PROFILE * f.S} />
-      <EndOn x={x + w / 2 - h / 2} y={y} size={h} />
-    </g>
-  );
-};
-
-/** 4-way junction: a flat cross, one run across and one up, meeting in a box in the middle. */
-const Cross: Model = ({ p, f }) => {
-  const { x, y, w, h } = box(p, f);
-  const t = PROFILE * f.S;
-  const cx = x + (w - t) / 2;
-  const cy = y + (h - t) / 2;
-  const pitch = PROFILE * f.S;
-  return (
-    <g>
-      <TrussRun x={x} y={cy} w={w} h={t} pitch={pitch} />
-      <TrussRun x={cx} y={y} w={t} h={(h - t) / 2} pitch={pitch} />
-      <TrussRun x={cx} y={cy + t} w={t} h={(h - t) / 2} pitch={pitch} />
-      <rect x={cx} y={cy} width={t} height={t} fill="none" stroke={STEEL} strokeWidth={3} />
-    </g>
-  );
-};
-
-/** Local corner coordinates: u from the outer side edge, v up from the floor. */
-function cornerPoint(f: Frame, p: StagePart, u: number, v: number): [number, number] {
-  const mm = p.mirror ? p.x + CORNER_LEG - u : p.x + u;
-  return [f.X(mm), f.Y(p.y + (p.flip ? CORNER_LEG - v : v))];
-}
-
-/** Mitred corner: two straight legs meeting on a 45° seam at the outer corner (matches the 3D model). */
-const Corner: Model = ({ p, f }) => {
-  // A depthwise corner's horizontal leg points into the page; from the front only the upright leg shows.
-  if (p.depthwise) return <TrussRun {...box(p, f)} pitch={PROFILE * f.S} />;
-  const seg = (u1: number, v1: number, u2: number, v2: number, w = 5, key?: string) => {
-    const [x1, y1] = cornerPoint(f, p, u1, v1);
-    const [x2, y2] = cornerPoint(f, p, u2, v2);
-    return <line key={key} x1={x1} y1={y1} x2={x2} y2={y2} strokeWidth={w} />;
-  };
-  // Zigzag on each leg between its outer chord (starting at the corner) and its inner chord
-  // (starting on the seam), in the same stations as the 3D model.
-  const n = Math.max(2, Math.round((CORNER_LEG - PROFILE / 2) / PROFILE));
-  const along = (start: number, k: number) => start + ((CORNER_LEG - start) * k) / n;
-  const braces = Array.from({ length: n }, (_, i) => {
-    const [a0, a1] = i % 2 === 0 ? [0, PROFILE] : [PROFILE, 0];
-    const s0 = along(a0, i);
-    const s1 = along(a1, i + 1);
-    return [seg(s0, a0, s1, a1, 2.5, `x${i}`), seg(a0, s0, a1, s1, 2.5, `y${i}`)];
-  });
-  return (
-    <g fill="none" stroke={STEEL} strokeLinecap="round">
-      {seg(0, 0, CORNER_LEG, 0)}
-      {seg(0, 0, 0, CORNER_LEG)}
-      {seg(PROFILE, PROFILE, CORNER_LEG, PROFILE)}
-      {seg(PROFILE, PROFILE, PROFILE, CORNER_LEG)}
-      {seg(0, 0, PROFILE, PROFILE, 3)}
-      {braces}
+      <g opacity={0.35} strokeLinecap="round">
+        {far.map((b, i) => line(b, brace, i))}
+      </g>
+      <g strokeLinecap="round">{near.map((b, i) => line(b, brace, i))}</g>
+      <g>{t.chords.filter((c) => !endOn(c)).map((c, i) => line(c, chord, i))}</g>
+      <g>{t.bends.map((b, i) => dot(b, chord / 2, STEEL, i))}</g>
+      <g>{seams.map((s, i) => line(s, 1, i, SEAM))}</g>
+      <g>{t.chords.filter(endOn).map((c, i) => dot(c.from, chord / 2, STEEL, i))}</g>
+      <g>{t.chords.filter(endOn).map((c, i) => dot(c.from, chord * 0.32, SEAM, i))}</g>
     </g>
   );
 };
@@ -296,10 +221,10 @@ const Table: Model = ({ p, f }) => {
  */
 export const models: Record<PartKind, { draw: Model; layer: number }> = {
   table: { draw: Table, layer: 0 },
-  straight: { draw: Straight, layer: 1 },
-  corner: { draw: Corner, layer: 1 },
-  tee: { draw: Tee, layer: 1 },
-  cross: { draw: Cross, layer: 1 },
+  straight: { draw: Truss, layer: 1 },
+  corner: { draw: Truss, layer: 1 },
+  tee: { draw: Truss, layer: 1 },
+  cross: { draw: Truss, layer: 1 },
   speaker: { draw: Speaker, layer: 2 },
   subwoofer: { draw: Subwoofer, layer: 2 },
   smoke: { draw: SmokeMachine, layer: 2 },

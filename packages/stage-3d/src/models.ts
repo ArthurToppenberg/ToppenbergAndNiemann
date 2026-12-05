@@ -8,8 +8,8 @@
 // (mm behind the front plane) is moved back by that much, and a "depth" run goes along z.
 
 import * as THREE from "three";
-import { CORNER_LEG, PROFILE, SUBWOOFER, TEE_STEM, type PartKind, type StagePart } from "@app/stage";
-import { BRACE_R, CHORD_R, HALF, beam, flat, node, type Parts, type Vec } from "./geometry";
+import { BRACE_R, CHORD_R, PROFILE, RECEIVER, SUBWOOFER, truss, type ChordEnd, type PartKind, type StagePart } from "@app/stage";
+import { HALF, flat, type Parts, type Vec } from "./geometry";
 
 export type BuildContext = { onTruss: boolean };
 export type Model3D = (parts: Parts, p: StagePart, ctx: BuildContext) => void;
@@ -21,76 +21,29 @@ const TABLE_Z: [number, number] = [-HALF - 150 - TABLE_DEPTH, -HALF - 150];
 /** Depth range of a part: on the truss's front face when mounted on it, otherwise centred. */
 const depth = (d: number, onTruss: boolean): [number, number] => (onTruss ? [HALF + 4, HALF + 4 + d] : [-d / 2, d / 2]);
 
-/** Front face of a truss part in model z: the front plane is at HALF, `p.z` moves it back. */
-const front = (p: StagePart) => HALF - (p.z ?? 0);
+/** The chord is drawn this much thinner than its receivers, so they show as bands round it. */
+const BAND = 1.2;
 
-const straight: Model3D = (parts, p) => {
-  const d = p.d ?? PROFILE;
-  const axis = d > Math.max(p.w, p.h) ? 2 : p.w > p.h ? 0 : 1;
-  beam(parts, flat(p.x, p.x + p.w, p.y, p.y + p.h, front(p) - d, front(p)), axis);
-};
+/** The receiver at the end of a chord: two raised bands, the open bore and the hole for the coupler pin. */
+function receiver(parts: Parts, { at, out, side }: ChordEnd) {
+  const point = (inwards: number, sideways = 0) => at.map((v, i) => v - out[i] * inwards + side[i] * sideways) as Vec;
+  parts.tube("plate", point(0), point(12), CHORD_R, 12);
+  parts.tube("plate", point(RECEIVER - 4), point(RECEIVER), CHORD_R, 12);
+  parts.tube("cone", point(1), point(-0.4), 16, 12);
+  parts.tube("cone", point(25, CHORD_R - BAND - 4), point(25, CHORD_R - BAND + 0.6), 6, 10);
+}
 
-/**
- * 2-way 90° corner, mitred: two straight legs (one along x, one up along y) that run into the
- * outer corner and meet on a 45° seam, the way the real piece is welded. Each chord stops where it
- * reaches the seam and joins the matching chord of the other leg, so the outer and inner chords form
- * Ls. The seam itself is framed by a diagonal on the front and back faces, with one brace across it;
- * the braces on those faces zigzag through the diagonal from one leg into the other.
- */
-const corner: Model3D = (parts, p) => {
-  // Local coordinates as in the 2D model: u from the outer side edge, v up from the floor, and z
-  // across the profile from its centre. A depthwise corner turns this on its side: u runs back from
-  // the front face (from the back face when mirrored), and z runs across in x.
-  const Y = (v: number) => p.y + (p.flip ? CORNER_LEG - v : v);
-  const zFront = front(p);
-  const at = (u: number, v: number, z: number): Vec =>
-    p.depthwise
-      ? [p.x + HALF + z, Y(v), p.mirror ? zFront - CORNER_LEG + u : zFront - u]
-      : [p.mirror ? p.x + CORNER_LEG - u : p.x + u, Y(v), zFront - HALF + z];
-  const lo = CHORD_R;
-  const hi = PROFILE - CHORD_R;
-  const e = HALF - CHORD_R;
-
-  // Each leg: a point on it by its offset across the leg (`a`), distance along it and depth.
-  const legs = [(a: number, along: number, z: number) => at(along, a, z), (a: number, along: number, z: number) => at(a, along, z)];
-  // The four chords in cross-section (offset across, depth), in order round the profile. A chord at
-  // offset `a` starts on the seam, at distance `a` along the leg.
-  const chords: [number, number][] = [
-    [lo, -e],
-    [hi, -e],
-    [hi, e],
-    [lo, e],
-  ];
-  const n = Math.max(2, Math.round((CORNER_LEG - HALF) / PROFILE));
-  legs.forEach((pt, leg) => {
-    for (const [a, z] of chords) parts.tube("steel", pt(a, a, z), pt(a, CORNER_LEG, z), CHORD_R);
-    chords.forEach((c, face) => {
-      const d = chords[(face + 1) % 4];
-      const on = ([a, z]: [number, number], k: number) => pt(a, a + ((CORNER_LEG - a) * k) / n, z);
-      // Where the zigzag starts at the seam. On the front and back faces it runs on through the seam
-      // diagonal, the same on both: the horizontal leg's into its outer end, the vertical leg's out of its
-      // inner end. Started from the same end, they would fan out of one point with the diagonal.
-      let first = face % 2 === 0 ? c : d;
-      if (c[1] === d[1]) first = (leg === 0) === (c[0] === lo) ? c : d;
-      const second = first === c ? d : c;
-      for (let i = 0; i < n; i++) {
-        const [from, to] = i % 2 === 0 ? [first, second] : [second, first];
-        parts.tube("steel", on(from, i), on(to, i + 1), BRACE_R, 6);
-      }
-    });
-  });
-
-  // The seam: diagonals on the front and back faces, depth members at both ends, one cross brace.
-  for (const z of [-e, e]) parts.tube("steel", at(lo, lo, z), at(hi, hi, z), BRACE_R * 1.6, 8);
-  for (const k of [lo, hi]) parts.tube("steel", at(k, k, -e), at(k, k, e), BRACE_R * 1.6, 8);
-  parts.tube("steel", at(lo, lo, -e), at(hi, hi, e), BRACE_R, 6);
-};
-
-/** 3-way T junction: the run, plus a short stem pointing back, away from the viewer. */
-const tee: Model3D = (parts, p) => {
-  beam(parts, flat(p.x, p.x + p.w, p.y, p.y + p.h), 0);
-  const cx = p.x + p.w / 2;
-  beam(parts, flat(cx - HALF, cx + HALF, p.y, p.y + p.h, -HALF - TEE_STEM, -HALF), 2);
+/** Any truss part, straight section or junction: its tubes are laid out in @app/stage (truss.ts). */
+const trussModel: Model3D = (parts, p) => {
+  const t = truss(p);
+  for (const { from, to } of t.chords) parts.tube("steel", from, to, CHORD_R - BAND, 12);
+  for (const { from, to } of t.braces) parts.tube("steel", from, to, BRACE_R, 6);
+  for (const c of t.bends) {
+    const bend = new THREE.SphereGeometry(CHORD_R - BAND, 12, 8);
+    bend.translate(...c);
+    parts.add("steel", bend);
+  }
+  for (const end of t.ends) receiver(parts, end);
 };
 
 /** LED bar (euro light, Stairville): a dark body with its segments glowing on the front. */
@@ -167,18 +120,6 @@ const table: Model3D = (parts, p) => {
 };
 
 // ── Rigging and effects ──
-
-/** 4-way junction (Nixpro): a 290 mm truss cube in the middle with a 105 mm arm out to each side. */
-const cross: Model3D = (parts: Parts, p: StagePart) => {
-  const cx = p.x + p.w / 2;
-  const cy = p.y + p.h / 2;
-  const arm = (p.w - PROFILE) / 2;
-  beam(parts, flat(p.x, p.x + arm, cy - HALF, cy + HALF), 0);
-  beam(parts, flat(p.x + p.w - arm, p.x + p.w, cy - HALF, cy + HALF), 0);
-  beam(parts, flat(cx - HALF, cx + HALF, p.y, p.y + arm), 1);
-  beam(parts, flat(cx - HALF, cx + HALF, p.y + p.h - arm, p.y + p.h), 1);
-  node(parts, [cx, cy, 0]);
-};
 
 /** Slim round LED par hanging in a U-shaped yoke with a clamp on top, three coloured LEDs on the lens. */
 const ledPar: Model3D = (parts: Parts, p: StagePart, { onTruss }: BuildContext) => {
@@ -386,10 +327,10 @@ const subwoofer: Model3D = (parts: Parts, p: StagePart, { onTruss }: BuildContex
 
 /** Every part kind's 3D model. */
 export const models: Record<PartKind, Model3D> = {
-  straight,
-  corner,
-  tee,
-  cross,
+  straight: trussModel,
+  corner: trussModel,
+  tee: trussModel,
+  cross: trussModel,
   euro: lightBar,
   stairville: lightBar,
   moving: movingHead,

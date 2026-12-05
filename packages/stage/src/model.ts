@@ -2,9 +2,10 @@
 // Stages are designed as JSON files (see load.ts and stage.schema.json); the loader turns each
 // entry into a part with the builders below, so names, sizes and details are never typed by hand.
 //
-// Truss figures are typical F34-class square truss (290 x 290 mm profile, 50 x 2 mm
-// chords, 20 mm braces, 500 mm corner legs). They are generic published values,
-// not measured from our own pieces, so check them before relying on them.
+// Truss figures are F34-class square truss (290 x 290 mm profile, 50 x 2 mm
+// chords, 20 mm braces, 500 mm corner legs). They are Global Truss's published values,
+// not measured from our own pieces, so check them before relying on them. Where the
+// tubes run is in truss.ts.
 
 import { metres, num } from "./format";
 
