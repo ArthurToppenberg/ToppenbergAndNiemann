@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "tn app (app.tnevents.dk): the team's tools, starting with the truss editor and its saved designs.",
+  "description": "tn app (app.tnevents.dk): the team's tools, universes with their truss, built for bad wifi.",
   "scripts": {
     "dev": "next dev -p 5335",
     "build": "next build",

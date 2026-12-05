@@ -3,7 +3,7 @@
 //
 //   user add <username> <name>   makes an account and prints its password
 //   user password <username>     gives an account a new password and logs it out everywhere
-//   user remove <username>       deletes an account (its designs stay)
+//   user remove <username>       deletes an account (the universes stay)
 //   user list
 //
 // Run it from the repo: pnpm --filter app user ...   (it works on the production database, see CLAUDE.md)

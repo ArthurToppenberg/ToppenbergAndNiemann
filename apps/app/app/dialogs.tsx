@@ -9,9 +9,9 @@ import { Label } from "@app/ui/components/label";
 import { copy } from "../lib/copy.ts";
 import { NAME_MAX } from "../lib/input.ts";
 
-const t = copy.designs;
+const t = copy.universes;
 
-/** Asks for a design's name, to save it as new or to rename it. Mounted only while asking. */
+/** Asks for a universe's name, to make it or to rename it. Mounted only while asking. */
 export function NameDialog({
   title,
   submit,

@@ -30,6 +30,10 @@ model User {
   designsCreated  Design[]  @relation("createdBy")
   designsUpdated  Design[]  @relation("updatedBy")
 
+  universesCreated Universe[] @relation("universeCreatedBy")
+  universesUpdated Universe[] @relation("universeUpdatedBy")
+  trussesUpdated   Truss[]    @relation("trussUpdatedBy")
+
   @@map("user")
 }
 
@@ -89,7 +93,36 @@ model SchemaStep {
   @@map("schema_steps")
 }
 
-/// A truss design saved in tn app. The whole team shares them.
+/// A whole project in tn app: its truss, and later lighting and programming. The whole team shares them.
+model Universe {
+  id          Int      @id @default(autoincrement())
+  name        String
+  createdById String?  @map("created_by")
+  updatedById String?  @map("updated_by")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  createdBy   User?    @relation("universeCreatedBy", fields: [createdById], references: [id], onUpdate: NoAction)
+  updatedBy   User?    @relation("universeUpdatedBy", fields: [updatedById], references: [id], onUpdate: NoAction)
+  truss       Truss?
+
+  @@map("universes")
+}
+
+/// A universe's truss. A universe without a row here has nothing built yet.
+model Truss {
+  universeId  Int      @id @map("universe_id")
+  /// The truss editor's design code, "" when it is empty.
+  code        String
+  updatedById String?  @map("updated_by")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  universe    Universe @relation(fields: [universeId], references: [id], onDelete: Cascade)
+  updatedBy   User?    @relation("trussUpdatedBy", fields: [updatedById], references: [id], onUpdate: NoAction)
+
+  @@map("trusses")
+}
+
+/// Left from before universes. Remove the model (and so the table, with a migration) once no running
+/// image of tn app uses it any more.
 model Design {
   id          Int      @id @default(autoincrement())
   name        String

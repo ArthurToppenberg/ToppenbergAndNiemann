@@ -9,7 +9,7 @@ import { copy } from "../../lib/copy.ts";
 
 const t = copy.login;
 
-/** `back` is where to go once logged in: the design that was on screen. */
+/** `back` is where to go once logged in: the page that was asked for. */
 export function LoginForm({ back }: { back: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

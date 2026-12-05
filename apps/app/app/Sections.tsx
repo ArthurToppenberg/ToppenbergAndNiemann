@@ -1,34 +1,41 @@
 import { Fragment } from "react";
 import { ArrowRight, Box, Lightbulb, Play, SlidersVertical } from "lucide-react";
-import { buttonVariants } from "@app/ui/components/button";
+import { Button } from "@app/ui/components/button";
 import { copy } from "../lib/copy.ts";
+import { SECTION_SLUGS, sectionPath, type SectionSlug } from "../lib/sections.ts";
 
 const t = copy.sections;
 
-/** In the order they are worked through. */
-const SECTIONS = [
-  { href: "/", label: t.truss, Icon: Box },
-  { href: "/lys", label: t.light, Icon: Lightbulb },
-  { href: "/programmering", label: t.programming, Icon: SlidersVertical },
-  { href: "/performance", label: t.performance, Icon: Play },
-] as const;
+const SHOWN = {
+  "": { label: t.truss, Icon: Box },
+  lys: { label: t.light, Icon: Lightbulb },
+  programmering: { label: t.programming, Icon: SlidersVertical },
+  performance: { label: t.performance, Icon: Play },
+} satisfies Record<SectionSlug, object>;
 
-export type SectionHref = (typeof SECTIONS)[number]["href"];
-
-/** The parts of tn app, in a bar along the bottom of the window. */
-export function Sections({ current }: { current: SectionHref }) {
+/** The parts of a universe, in a bar along the bottom of the window. */
+export function Sections({ universeId, current }: { universeId: number; current: SectionSlug }) {
   return (
     <nav aria-label={t.label} className="flex h-12 shrink-0 items-center gap-1 border-t bg-card px-2">
-      {SECTIONS.map(({ href, label, Icon }, i) => (
-        <Fragment key={href}>
-          {i > 0 && <ArrowRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />}
-          {/* A full page load: the browser then asks before an unsaved design is thrown away. */}
-          <a href={href} title={label} aria-current={href === current ? "page" : undefined} className={buttonVariants({ size: "sm", variant: href === current ? "secondary" : "ghost" })}>
-            <Icon aria-hidden />
-            <span className="max-sm:sr-only">{label}</span>
-          </a>
-        </Fragment>
-      ))}
+      {SECTION_SLUGS.map((slug, i) => {
+        const { label, Icon } = SHOWN[slug];
+        return (
+          <Fragment key={slug}>
+            {i > 0 && <ArrowRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />}
+            <Button
+              size="sm"
+              variant={slug === current ? "secondary" : "ghost"}
+              title={label}
+              aria-current={slug === current ? "page" : undefined}
+              // Only the address changes, which Next picks up: nothing is fetched.
+              onClick={() => slug !== current && window.history.pushState(null, "", sectionPath(universeId, slug))}
+            >
+              <Icon aria-hidden />
+              <span className="max-sm:sr-only">{label}</span>
+            </Button>
+          </Fragment>
+        );
+      })}
     </nav>
   );
 }

@@ -64,6 +64,9 @@ function useEditor(): Editor {
   return editor;
 }
 
+/** Fetches what the editor loads after mount, ahead of time. */
+export const preloadEditor = () => import("./editor-engine");
+
 /**
  * One truss editor, shared by the `<StageToolbox>` and `<StageView>` inside it, wherever they are
  * laid out. It runs while the view is mounted, and a view mounted again gets the same design back.

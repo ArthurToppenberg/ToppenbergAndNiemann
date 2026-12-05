@@ -3,9 +3,11 @@
 pnpm + Turborepo monorepo with two Next.js apps and a database package:
 
 - `apps/web` — the website, tnevents.dk. `pnpm dev` serves it on port 3000.
-- `apps/app` — "tn app" (call it that, not "tn editor"), app.tnevents.dk: the truss editor and saved
-  designs, all behind login. Designs live only in the database, never in the address (`?id=` just names
-  the saved design that is open). `pnpm dev` serves it on port 5335.
+- `apps/app` — "tn app" (call it that, not "tn editor"), app.tnevents.dk, all behind login. A universe
+  is a whole project: its truss, and later lighting and programming. `/univers/<id>` only names which
+  one is open; the content lives in the database. No part is locked behind another. Built for very bad
+  wifi: a universe is fetched once when opened, and after that changes are kept in the browser and
+  autosaved in the background (`apps/app/lib/autosave.ts`). `pnpm dev` serves it on port 5335.
 
 - `packages/db` (`@app/db`) — everything that touches the database: the Prisma schema and
   migrations, the seed, the client and the queries. Apps import from it and write no database code of
@@ -19,7 +21,7 @@ Arthur is the only developer, so everything runs off the production database, `p
 - It is the `tn-app-db` container, run from `/root/apps/tn-app` on this server, reachable from the
   host only at `127.0.0.1:5433`. Locally its address is in the git-ignored `packages/db/.env.local`
   (tn app's login settings are in `apps/app/.env.local`).
-- So whatever you do in dev is real: saved or deleted designs, accounts, and schema changes.
+- So whatever you do in dev is real: saved or deleted universes, accounts, and schema changes.
 - Never test against it. For tests, start a throwaway Postgres container and remove it afterwards.
 
 ## Changing the database

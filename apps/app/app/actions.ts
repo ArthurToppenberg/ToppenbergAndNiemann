@@ -1,23 +1,24 @@
 "use server";
 
 // Every action is a public endpoint: each one checks who is calling and what they sent.
-import { deleteDesign, insertDesign, listDesigns, updateDesign, type Design } from "@app/db";
-import { cleanName, isCode, isId } from "../lib/input.ts";
+import { deleteUniverse, insertUniverse, listUniverses, renameUniverse as setUniverseName, type UniverseSummary } from "@app/db";
+import { changeUsername, findAccount, USERNAME } from "../lib/accounts.ts";
+import { cleanName, isId } from "../lib/input.ts";
 import { currentUser, type User } from "../lib/session.ts";
 
-export type DesignResult =
-  | { ok: true; designs: Design[]; id: number | null }
+export type UniverseResult =
+  | { ok: true; universes: UniverseSummary[]; id: number | null }
   | { ok: false; error: "login" | "invalid" | "missing" | "failed" };
 
-async function change(work: (user: User) => Promise<DesignResult | number | null>): Promise<DesignResult> {
+async function change(work: (user: User) => Promise<UniverseResult | number | null>): Promise<UniverseResult> {
   try {
     const user = await currentUser();
     if (!user) return { ok: false, error: "login" };
     const done = await work(user);
     if (done !== null && typeof done === "object") return done;
-    return { ok: true, designs: await listDesigns(), id: done };
+    return { ok: true, universes: await listUniverses(), id: done };
   } catch (error) {
-    console.error("Changing a design failed", error);
+    console.error("Changing a universe failed", error);
     return { ok: false, error: "failed" };
   }
 }
@@ -25,31 +26,44 @@ async function change(work: (user: User) => Promise<DesignResult | number | null
 const invalid = { ok: false, error: "invalid" } as const;
 const missing = { ok: false, error: "missing" } as const;
 
-/** Saves over the design `id`, or as a new one named `name` when `id` is null. */
-export async function saveDesign(id: number | null, name: string, code: string): Promise<DesignResult> {
+export async function createUniverse(name: string): Promise<UniverseResult> {
   return change(async (user) => {
-    if (!isCode(code)) return invalid;
-    if (id === null) {
-      const clean = cleanName(name);
-      return clean ? insertDesign(clean, code, user.id) : invalid;
-    }
-    if (!isId(id)) return invalid;
-    return (await updateDesign(id, { code }, user.id)) ? id : missing;
+    const clean = cleanName(name);
+    return clean ? insertUniverse(clean, user.id) : invalid;
   });
 }
 
-export async function renameDesign(id: number, name: string): Promise<DesignResult> {
+export async function renameUniverse(id: number, name: string): Promise<UniverseResult> {
   return change(async (user) => {
     const clean = cleanName(name);
     if (!clean || !isId(id)) return invalid;
-    return (await updateDesign(id, { name: clean }, user.id)) ? id : missing;
+    return (await setUniverseName(id, clean, user.id)) ? id : missing;
   });
 }
 
-export async function removeDesign(id: number): Promise<DesignResult> {
+export async function removeUniverse(id: number): Promise<UniverseResult> {
   return change(async () => {
     if (!isId(id)) return invalid;
-    await deleteDesign(id);
+    await deleteUniverse(id);
     return null;
   });
+}
+
+export type UsernameResult = { ok: true } | { ok: false; error: "login" | "invalid" | "same" | "taken" | "failed" };
+
+/** Changes the caller's own username. It logs them out everywhere. */
+export async function renameUser(wanted: string): Promise<UsernameResult> {
+  try {
+    const user = await currentUser();
+    if (!user) return { ok: false, error: "login" };
+    const username = typeof wanted === "string" ? wanted.trim().toLowerCase() : "";
+    if (!USERNAME.test(username)) return invalid;
+    const owner = await findAccount(username);
+    if (owner) return { ok: false, error: owner.id === user.id ? "same" : "taken" };
+    await changeUsername(user.id, username);
+    return { ok: true };
+  } catch (error) {
+    console.error("Changing a username failed", error);
+    return { ok: false, error: "failed" };
+  }
 }
