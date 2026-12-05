@@ -16,12 +16,12 @@ export async function findAccount(username: string) {
 }
 
 /** Does nothing for whatever part of the account already exists. */
-export async function createAccount(username: string, name: string, password: string) {
+export async function createAccount(username: string, password: string) {
   const context = await getAuth().$context;
   const user =
     (await findAccount(username)) ??
     (await context.internalAdapter.createUser(
-      { email: emailFor(username), emailVerified: true, name, username, displayUsername: username },
+      { email: emailFor(username), emailVerified: true, name: username, username }, // name: see auth.ts
       { method: "admin" },
     ));
   if (await context.internalAdapter.findCredentialAccount(user.id)) return;
@@ -32,6 +32,6 @@ export async function createAccount(username: string, name: string, password: st
 export async function changeUsername(userId: string, username: string) {
   const { internalAdapter } = await getAuth().$context;
   // The email follows, so the old username is free for a new account.
-  await internalAdapter.updateUser(userId, { username, displayUsername: username, email: emailFor(username) });
+  await internalAdapter.updateUser(userId, { username, email: emailFor(username) });
   await internalAdapter.deleteUserSessions(userId);
 }

@@ -8,7 +8,7 @@ import { withNext } from "./input.ts";
 
 export type User = {
   id: string;
-  name: string;
+  username: string;
   /** Still on the password the database was seeded with, which anyone can guess. */
   defaultPassword: boolean;
 };
@@ -24,8 +24,9 @@ export const currentUser = cache(async (): Promise<User | null> => {
   if (!(await cookies()).getAll().some((c) => c.name.endsWith("session_token"))) return null;
   const session = await getAuth().api.getSession({ headers: await headers() });
   if (!session) return null;
-  const { id, name, username } = session.user;
-  return { id, name, defaultPassword: username === ADMIN.username && (await onDefaultPassword(id)) };
+  const { id, username } = session.user;
+  // Every account has one: they are only made with it.
+  return { id, username: username!, defaultPassword: username === ADMIN.username && (await onDefaultPassword(id)) };
 });
 
 /**

@@ -21,7 +21,7 @@ export function AccountMenu({ user, onUsername, onPassword, onLogout }: { user: 
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button size="sm" variant="ghost" />}>
         <UserRound aria-hidden />
-        <span className="max-w-32 truncate max-sm:sr-only">{user.name}</span>
+        <span className="max-w-32 truncate max-sm:sr-only">{user.username}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuGroup>

@@ -19,8 +19,8 @@ export type UniverseData = {
 
 /** Newest change first. Plain values, so the list can be handed to the browser. */
 export async function listUniverses(): Promise<UniverseSummary[]> {
-  const rows = await db().universe.findMany({ orderBy: { updatedAt: "desc" }, include: { updatedBy: { select: { name: true } } } });
-  return rows.map((u) => ({ id: u.id, name: u.name, updatedAt: u.updatedAt.toISOString(), updatedBy: u.updatedBy?.name ?? null }));
+  const rows = await db().universe.findMany({ orderBy: { updatedAt: "desc" }, include: { updatedBy: { select: { username: true } } } });
+  return rows.map((u) => ({ id: u.id, name: u.name, updatedAt: u.updatedAt.toISOString(), updatedBy: u.updatedBy?.username ?? null }));
 }
 
 export async function getUniverse(id: number): Promise<UniverseData | null> {

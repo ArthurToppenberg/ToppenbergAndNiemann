@@ -1,7 +1,7 @@
 // Accounts for tn app. There is no sign-up page: apart from the admin account a new database starts
 // with, this is how they are made.
 //
-//   user add <username> <name>   makes an account and prints its password
+//   user add <username>          makes an account and prints its password
 //   user password <username>     gives an account a new password and logs it out everywhere
 //   user remove <username>       deletes an account (the universes stay)
 //   user list
@@ -16,20 +16,19 @@ import { getAuth } from "../lib/auth.ts";
 const newPassword = () => randomBytes(15).toString("base64url");
 
 /** Runs one command. Returns what to complain about, or nothing when it went well. */
-async function run([command, rawUsername, ...rest]: string[]): Promise<string | undefined> {
+async function run([command, rawUsername]: string[]): Promise<string | undefined> {
   const username = rawUsername?.trim().toLowerCase();
-  const name = rest.join(" ").trim();
   const context = await getAuth().$context;
 
   if (command === "list") {
-    for (const user of await db().user.findMany({ orderBy: { username: "asc" } })) console.log(`${user.username}\t${user.name}`);
+    for (const user of await db().user.findMany({ orderBy: { username: "asc" } })) console.log(user.username);
     return;
   }
-  if (command === "add" && username && name) {
+  if (command === "add" && username) {
     if (!USERNAME.test(username)) return "A username is 3-30 letters, digits, dots or underscores";
     if (await findAccount(username)) return `${username} already has an account`;
     const password = newPassword();
-    await createAccount(username, name, password);
+    await createAccount(username, password);
     console.log(`Account made for ${username}\nPassword: ${password}`);
     return;
   }
@@ -47,7 +46,7 @@ async function run([command, rawUsername, ...rest]: string[]): Promise<string | 
     console.log(`New password for ${username}: ${password}`);
     return;
   }
-  return "Usage: user add <username> <name> | password <username> | remove <username> | list";
+  return "Usage: user add <username> | password <username> | remove <username> | list";
 }
 
 loadDbEnv();

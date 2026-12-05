@@ -12,7 +12,9 @@ const build = () =>
     database: prismaAdapter(db(), { provider: "postgresql" }),
     emailAndPassword: { enabled: true, disableSignUp: true },
     session: { expiresIn: 60 * 60 * 24 * 30 },
-    plugins: [username()],
+    // The username is the only name an account has: the `name` Better Auth insists on is the same column.
+    user: { fields: { name: "username" } },
+    plugins: [username({ displayUsername: false })],
     // Endpoints tn app has no use for.
     disabledPaths: ["/sign-up/email", "/sign-in/email", "/update-user", "/is-username-available"],
     telemetry: { enabled: false },

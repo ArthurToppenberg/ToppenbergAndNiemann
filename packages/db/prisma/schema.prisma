@@ -17,14 +17,12 @@ datasource db {
 
 model User {
   id              String    @id
-  name            String
   email           String    @unique
   emailVerified   Boolean
   image           String?
   createdAt       DateTime  @default(now()) @db.Timestamptz(6)
   updatedAt       DateTime  @default(now()) @db.Timestamptz(6)
   username        String?   @unique
-  displayUsername String?
   accounts        Account[]
   sessions        Session[]
   designsCreated  Design[]  @relation("createdBy")

@@ -10,12 +10,10 @@ if (await db().user.count()) {
   await db().user.create({
     data: {
       id,
-      name: "Admin",
       // Better Auth wants an email on every user. Logging in is by username, and .invalid never delivers.
       email: "admin@tnapp.invalid",
       emailVerified: true,
       username: "admin",
-      displayUsername: "admin",
       accounts: { create: { id: randomUUID(), accountId: id, providerId: "credential", password: await hashPassword("admin"), updatedAt: new Date() } },
     },
   });
