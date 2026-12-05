@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { KeyRound, LogOut, UserRound } from "lucide-react";
 import { Button } from "@app/ui/components/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@app/ui/components/dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@app/ui/components/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from "@app/ui/components/dropdown-menu";
 import { Input } from "@app/ui/components/input";
 import { Label } from "@app/ui/components/label";
 import { authClient } from "../lib/auth-client.ts";
@@ -14,7 +14,7 @@ import type { User } from "../lib/session.ts";
 
 const t = copy.account;
 
-/** Who is logged in, with changing the password and logging out. */
+/** The user's menu: changing the password and logging out. */
 export function AccountMenu({ user, onPassword, onLogout }: { user: User; onPassword: () => void; onLogout: () => void }) {
   return (
     <DropdownMenu>
@@ -24,9 +24,6 @@ export function AccountMenu({ user, onPassword, onLogout }: { user: User; onPass
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuGroup>
-          <DropdownMenuLabel className="truncate">
-            {t.loggedInAs} {user.name}
-          </DropdownMenuLabel>
           <DropdownMenuItem onClick={onPassword}>
             <KeyRound aria-hidden />
             {t.password}

@@ -203,16 +203,15 @@ export function StageToolbox({ className }: { className?: string }) {
 
 /**
  * The 3D view, with the key hints laid over it. While mounted it takes the editor's keyboard
- * shortcuts, from `popout` too when the view has been moved into a window of its own.
+ * shortcuts.
  */
-export function StageView({ popout, className, children }: { popout?: Window | null; className?: string; children?: ReactNode }) {
+export function StageView({ className, children }: { className?: string; children?: ReactNode }) {
   const { labels, state, failed, ground, onKey, setHost, setTurnKey, setEndKey } = useEditor();
 
   useEffect(() => {
-    const windows = popout ? [window, popout] : [window];
-    windows.forEach((w) => w.addEventListener("keydown", onKey));
-    return () => windows.forEach((w) => w.removeEventListener("keydown", onKey));
-  }, [popout, onKey]);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onKey]);
 
   return (
     <div className={cn("relative min-h-0 min-w-0 overflow-hidden", className)}>

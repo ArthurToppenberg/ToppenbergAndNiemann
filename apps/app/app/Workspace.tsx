@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import type { DockviewApi } from "dockview-react";
 import { Save } from "lucide-react";
 import { TRUSS_STOCK } from "@app/stage";
 import { StageEditorProvider } from "@app/stage-3d/editor";
@@ -17,7 +16,7 @@ import { AccountMenu, PasswordDialog } from "./Account";
 import { removeDesign, renameDesign, saveDesign, type DesignResult } from "./actions";
 import { DesignListContext } from "./DesignsPanel";
 import { ConfirmDialog, NameDialog } from "./dialogs";
-import { Dock, LayoutMenu } from "./Dock";
+import { Dock } from "./Dock";
 
 const t = copy.designs;
 
@@ -26,12 +25,12 @@ type Asking =
   | { about: "saveAs" | "logout" | "password" }
   | { about: "overwrite" | "rename" | "remove"; design: Design };
 
-type Problem = keyof typeof t.errors | "popup";
+type Problem = keyof typeof t.errors;
 
 function ErrorText({ problem }: { problem: Problem }) {
   return (
     <p role="alert" className="text-signal">
-      {problem === "popup" ? copy.layout.blocked : t.errors[problem]}{" "}
+      {t.errors[problem]}{" "}
       {problem === "login" && (
         // A new tab: logging in there lets this one save, without losing what is on screen.
         <a href="/login" target="_blank" className="underline underline-offset-4">
@@ -49,7 +48,6 @@ export function Workspace({ user, saved, openId }: { user: User; saved: Design[]
   const [currentId, setCurrentId] = useState(openId);
   const [code, setCode] = useState(opened);
   const [complete, setComplete] = useState(true);
-  const [dock, setDock] = useState<DockviewApi | null>(null);
   const [asking, setAsking] = useState<Asking | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [defaultPassword, setDefaultPassword] = useState(user.defaultPassword);
@@ -167,9 +165,7 @@ export function Workspace({ user, saved, openId }: { user: User; saved: Design[]
       <DesignListContext.Provider value={list}>
         <main className="flex h-svh flex-col overflow-hidden">
           <header className="flex h-12 shrink-0 items-center gap-2 border-b bg-card px-2">
-            <a href="https://tnevents.dk" title={copy.site} className="max-md:hidden">
-              <Logo />
-            </a>
+            <Logo className="max-md:hidden" />
             <div className="flex min-w-0 flex-1 items-baseline gap-2 md:pl-2">
               <h1 className="truncate font-bold">{current?.name ?? t.untitled}</h1>
               {(current || unsaved) && <span className={cn("shrink-0 text-xs", unsaved ? "text-signal" : "text-muted-foreground")}>{unsaved ? t.unsaved : t.saved}</span>}
@@ -178,7 +174,6 @@ export function Workspace({ user, saved, openId }: { user: User; saved: Design[]
               <Save aria-hidden />
               {t.save}
             </Button>
-            {dock && <LayoutMenu api={dock} onBlocked={() => setProblem("popup")} />}
             <AccountMenu user={user} onPassword={() => ask({ about: "password" })} onLogout={() => (unsaved ? ask({ about: "logout" }) : logout())} />
           </header>
 
@@ -200,7 +195,7 @@ export function Workspace({ user, saved, openId }: { user: User; saved: Design[]
 
           {/* Isolated, so dockview's own stacking stays under dialogs and menus. */}
           <div className="isolate min-h-0 flex-1">
-            <Dock onReady={setDock} />
+            <Dock />
           </div>
         </main>
 

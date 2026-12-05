@@ -2,7 +2,6 @@
 export const copy = {
   name: "tn app",
   description: "Toppenberg & Niemanns værktøjer.",
-  site: "tnevents.dk",
   login: {
     title: "Log ind",
     username: "Brugernavn",
@@ -13,7 +12,6 @@ export const copy = {
     failed: "Der kunne ikke logges ind lige nu. Prøv igen om lidt.",
   },
   account: {
-    loggedInAs: "Logget ind som",
     logout: "Log ud",
     confirmLogout: "Designet er ikke gemt. Log ud alligevel?",
     password: "Skift adgangskode",
@@ -26,11 +24,7 @@ export const copy = {
     defaultWarning: "Du bruger standardkoden. Skift den nu.",
   },
   layout: {
-    menu: "Vis",
     view3d: "3D",
-    popout: "Flyt 3D til eget vindue",
-    reset: "Nulstil layout",
-    blocked: "Browseren blokerede vinduet. Tillad pop op-vinduer for tn app.",
   },
   designs: {
     heading: "Designs",
