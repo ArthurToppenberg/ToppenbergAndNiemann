@@ -17,6 +17,7 @@ import { removeDesign, renameDesign, saveDesign, type DesignResult } from "./act
 import { DesignListContext } from "./DesignsPanel";
 import { ConfirmDialog, NameDialog } from "./dialogs";
 import { Dock } from "./Dock";
+import { Sections } from "./Sections";
 
 const t = copy.designs;
 
@@ -197,6 +198,8 @@ export function Workspace({ user, saved, openId }: { user: User; saved: Design[]
           <div className="isolate min-h-0 flex-1">
             <Dock />
           </div>
+
+          <Sections current="/" />
         </main>
 
         {asking?.about === "saveAs" && <NameDialog title={t.saveAs} submit={t.save} busy={busy} error={problem && <ErrorText problem={problem} />} onSubmit={saveAsNew} onClose={close} />}

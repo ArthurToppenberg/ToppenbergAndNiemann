@@ -23,6 +23,14 @@ export const copy = {
     failed: "Det lykkedes ikke. Prøv igen.",
     defaultWarning: "Du bruger standardkoden. Skift den nu.",
   },
+  sections: {
+    label: "Sektioner",
+    truss: "Truss",
+    light: "Lys",
+    programming: "Programmering",
+    performance: "Performance",
+    wip: "Under udvikling",
+  },
   layout: {
     view3d: "3D",
   },
