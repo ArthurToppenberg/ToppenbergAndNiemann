@@ -45,6 +45,8 @@ The website doesn't use the database yet. When it does: depend on `@app/db`, giv
 ## Accounts
 
 Better Auth, username and password, no sign-up. `pnpm db:deploy` gives a database without accounts `admin` / `admin`.
+Anyone logged in can make an account from their menu: a random word as username and an easy password.
+A password that is handed out (seed, menu or script) has to be changed at login (`User.mustChangePassword`).
 Manage accounts with `pnpm --filter app user list|add|password|remove`.
 
 ## Deploying

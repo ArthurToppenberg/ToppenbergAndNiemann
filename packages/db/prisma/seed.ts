@@ -14,6 +14,7 @@ if (await db().user.count()) {
       email: "admin@tnapp.invalid",
       emailVerified: true,
       username: "admin",
+      mustChangePassword: true,
       accounts: { create: { id: randomUUID(), accountId: id, providerId: "credential", password: await hashPassword("admin"), updatedAt: new Date() } },
     },
   });

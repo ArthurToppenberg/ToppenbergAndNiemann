@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ElementType, type FormEvent } from "react";
-import { KeyRound, LogOut, UserPen, UserRound } from "lucide-react";
+import { KeyRound, LogOut, UserPen, UserPlus, UserRound } from "lucide-react";
 import { Button } from "@app/ui/components/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@app/ui/components/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from "@app/ui/components/dropdown-menu";
@@ -11,12 +11,12 @@ import { authClient } from "../lib/auth-client.ts";
 import { copy } from "../lib/copy.ts";
 import { PASSWORD_MIN } from "../lib/input.ts";
 import type { User } from "../lib/session.ts";
-import { renameUser, type UsernameResult } from "./actions";
+import { addAccount, renameUser, type NewAccountResult, type UsernameResult } from "./actions";
 
 const t = copy.account;
 
-/** The user's menu: changing the username or the password, and logging out. */
-export function AccountMenu({ user, onUsername, onPassword, onLogout }: { user: User; onUsername: () => void; onPassword: () => void; onLogout: () => void }) {
+/** The user's menu: changing the username or the password, making a new account, and logging out. */
+export function AccountMenu({ user, onUsername, onPassword, onCreate, onLogout }: { user: User; onUsername: () => void; onPassword: () => void; onCreate: () => void; onLogout: () => void }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button size="sm" variant="ghost" />}>
@@ -32,6 +32,10 @@ export function AccountMenu({ user, onUsername, onPassword, onLogout }: { user: 
           <DropdownMenuItem onClick={onPassword}>
             <KeyRound aria-hidden />
             {t.password}
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={onCreate}>
+            <UserPlus aria-hidden />
+            {t.create}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={onLogout}>
             <LogOut aria-hidden />
@@ -84,6 +88,50 @@ export function UsernameDialog({ onChanged, onClose }: { onChanged: () => void; 
             </Button>
           </DialogFooter>
         </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Makes a new account and shows what to log into it with. Mounted only while open. */
+export function NewAccountDialog({ onClose }: { onClose: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<NewAccountResult | null>(null);
+
+  const create = async () => {
+    setBusy(true);
+    setResult(null);
+    setResult(await addAccount().catch((): NewAccountResult => ({ ok: false, error: "failed" })));
+    setBusy(false);
+  };
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t.create}</DialogTitle>
+        </DialogHeader>
+        {result?.ok ? (
+          <dl role="status" className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+            <dt>{copy.login.username}</dt>
+            <dd className="font-mono select-all">{result.username}</dd>
+            <dt>{copy.login.password}</dt>
+            <dd className="font-mono select-all">{result.password}</dd>
+          </dl>
+        ) : (
+          <>
+            {result && (
+              <p role="alert" className="text-signal">
+                {t.createErrors[result.error]}
+              </p>
+            )}
+            <DialogFooter>
+              <Button size="sm" disabled={busy} onClick={create}>
+                {t.create}
+              </Button>
+            </DialogFooter>
+          </>
+        )}
       </DialogContent>
     </Dialog>
   );
@@ -156,7 +204,7 @@ export function PasswordDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** Replacing the default password, before anything else. Goes to `back` once done. */
+/** Replacing a password that was handed out, before anything else. Goes to `back` once done. */
 export function FirstPassword({ back }: { back: string }) {
   return <PasswordForm onChanged={() => window.location.assign(back)} />;
 }

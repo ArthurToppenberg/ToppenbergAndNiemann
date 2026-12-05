@@ -2,7 +2,7 @@
 
 // Every action is a public endpoint: each one checks who is calling and what they sent.
 import { deleteUniverse, insertUniverse, listUniverses, renameUniverse as setUniverseName, type UniverseSummary } from "@app/db";
-import { changeUsername, findAccount, USERNAME } from "../lib/accounts.ts";
+import { changeUsername, createStarterAccount, findAccount, USERNAME } from "../lib/accounts.ts";
 import { cleanName, isId } from "../lib/input.ts";
 import { currentUser, type User } from "../lib/session.ts";
 
@@ -64,6 +64,20 @@ export async function renameUser(wanted: string): Promise<UsernameResult> {
     return { ok: true };
   } catch (error) {
     console.error("Changing a username failed", error);
+    return { ok: false, error: "failed" };
+  }
+}
+
+export type NewAccountResult = { ok: true; username: string; password: string } | { ok: false; error: "login" | "failed" };
+
+/** Makes a new account. The caller gets its username and password, to hand on. */
+export async function addAccount(): Promise<NewAccountResult> {
+  try {
+    const user = await currentUser();
+    if (!user || user.mustChangePassword) return { ok: false, error: "login" };
+    return { ok: true, ...(await createStarterAccount()) };
+  } catch (error) {
+    console.error("Making an account failed", error);
     return { ok: false, error: "failed" };
   }
 }

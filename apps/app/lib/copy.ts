@@ -24,6 +24,11 @@ export const copy = {
       taken: "Brugernavnet er optaget.",
       failed: "Det lykkedes ikke. Prøv igen.",
     },
+    create: "Opret konto",
+    createErrors: {
+      login: "Du er logget ud. Log ind igen.",
+      failed: "Det lykkedes ikke. Prøv igen.",
+    },
     password: "Skift adgangskode",
     current: "Nuværende adgangskode",
     next: "Ny adgangskode (mindst 8 tegn)",

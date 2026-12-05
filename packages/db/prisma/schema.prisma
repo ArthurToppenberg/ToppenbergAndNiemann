@@ -16,17 +16,19 @@ datasource db {
 // An upgrade of it that needs new columns needs a migration here.
 
 model User {
-  id              String    @id
-  email           String    @unique
-  emailVerified   Boolean
-  image           String?
-  createdAt       DateTime  @default(now()) @db.Timestamptz(6)
-  updatedAt       DateTime  @default(now()) @db.Timestamptz(6)
-  username        String?   @unique
-  accounts        Account[]
-  sessions        Session[]
-  designsCreated  Design[]  @relation("createdBy")
-  designsUpdated  Design[]  @relation("updatedBy")
+  id                 String    @id
+  email              String    @unique
+  emailVerified      Boolean
+  image              String?
+  createdAt          DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt          DateTime  @default(now()) @db.Timestamptz(6)
+  username           String?   @unique
+  /// The account is on a password that was handed to it, and its owner has to choose their own.
+  mustChangePassword Boolean   @default(false)
+  accounts           Account[]
+  sessions           Session[]
+  designsCreated     Design[]  @relation("createdBy")
+  designsUpdated     Design[]  @relation("updatedBy")
 
   universesCreated Universe[] @relation("universeCreatedBy")
   universesUpdated Universe[] @relation("universeUpdatedBy")

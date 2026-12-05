@@ -4,6 +4,7 @@
 // Also used by scripts/user.ts, so nothing from Next in here.
 import { db } from "@app/db";
 import { betterAuth } from "better-auth";
+import { createAuthMiddleware, isAPIError } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { username } from "better-auth/plugins/username";
 
@@ -13,7 +14,17 @@ const build = () =>
     emailAndPassword: { enabled: true, disableSignUp: true },
     session: { expiresIn: 60 * 60 * 24 * 30 },
     // The username is the only name an account has: the `name` Better Auth insists on is the same column.
-    user: { fields: { name: "username" } },
+    user: {
+      fields: { name: "username" },
+      additionalFields: { mustChangePassword: { type: "boolean", required: true, defaultValue: false, input: false } },
+    },
+    hooks: {
+      // A password the user has changed themselves is their own.
+      after: createAuthMiddleware(async (ctx) => {
+        if (ctx.path !== "/change-password" || isAPIError(ctx.context.returned)) return;
+        await ctx.context.internalAdapter.updateUser(ctx.context.session!.user.id, { mustChangePassword: false });
+      }),
+    },
     plugins: [username({ displayUsername: false })],
     // Endpoints tn app has no use for.
     disabledPaths: ["/sign-up/email", "/sign-in/email", "/update-user", "/is-username-available"],

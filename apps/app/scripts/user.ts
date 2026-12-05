@@ -1,8 +1,9 @@
 // Accounts for tn app. There is no sign-up page: apart from the admin account a new database starts
-// with, this is how they are made.
+// with, they are made here or by someone logged in, from their menu in tn app.
 //
 //   user add <username>          makes an account and prints its password
 //   user password <username>     gives an account a new password and logs it out everywhere
+//                                (either password has to be changed at the next login)
 //   user remove <username>       deletes an account (the universes stay)
 //   user list
 //
@@ -42,6 +43,7 @@ async function run([command, rawUsername]: string[]): Promise<string | undefined
     }
     const password = newPassword();
     await context.internalAdapter.updatePassword(user.id, await context.password.hash(password));
+    await context.internalAdapter.updateUser(user.id, { mustChangePassword: true });
     await context.internalAdapter.deleteUserSessions(user.id);
     console.log(`New password for ${username}: ${password}`);
     return;
