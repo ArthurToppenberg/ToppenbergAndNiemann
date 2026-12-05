@@ -1,0 +1,31 @@
+{
+  "name": "@app/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The database: Prisma schema and migrations, the client, and the queries. Server only.",
+  "scripts": {
+    "build": "prisma generate",
+    "generate": "prisma generate",
+    "migrate": "node scripts/migrate.ts",
+    "deploy": "prisma generate && prisma migrate deploy && prisma db seed",
+    "status": "prisma migrate status",
+    "diff": "prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script",
+    "studio": "prisma studio --port 5555 --browser none",
+    "clean": "rimraf node_modules src/generated"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "better-auth": "^1.7.29"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "prisma": "7.10.1",
+    "typescript": "^5"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./env": "./src/env.ts"
+  }
+}

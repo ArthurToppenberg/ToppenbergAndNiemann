@@ -5,6 +5,7 @@
 .turbo
 **/.next
 **/out
+packages/db/src/generated
 **/dist
 *.log
 .DS_Store

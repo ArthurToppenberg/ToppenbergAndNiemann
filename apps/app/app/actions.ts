@@ -1,7 +1,7 @@
 "use server";
 
 // Every action is a public endpoint: each one checks who is calling and what they sent.
-import { deleteDesign, insertDesign, listDesigns, updateDesign, type Design } from "../lib/designs.ts";
+import { deleteDesign, insertDesign, listDesigns, updateDesign, type Design } from "@app/db";
 import { cleanName, isCode, isId } from "../lib/input.ts";
 import { currentUser, type User } from "../lib/session.ts";
 

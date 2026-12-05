@@ -12,6 +12,9 @@ out/
 # turbo
 .turbo
 
+# Prisma client, made by `prisma generate`
+packages/db/src/generated/
+
 # env
 .env
 .env.local

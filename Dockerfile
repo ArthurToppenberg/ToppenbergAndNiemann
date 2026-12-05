@@ -17,6 +17,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/
 COPY apps/app/package.json apps/app/
+COPY packages/db/package.json packages/db/
 COPY packages/ui/package.json packages/ui/
 COPY packages/stage/package.json packages/stage/
 COPY packages/stage-2d/package.json packages/stage-2d/

@@ -5,7 +5,7 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button, buttonVariants } from "@app/ui/components/button";
 import { cn } from "@app/ui/lib/utils";
 import { copy } from "../lib/copy.ts";
-import type { Design } from "../lib/designs.ts";
+import type { Design } from "@app/db";
 import { editorHref } from "../lib/input.ts";
 
 const t = copy.designs;

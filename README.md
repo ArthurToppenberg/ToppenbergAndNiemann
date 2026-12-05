@@ -7,6 +7,7 @@ structure of [personalWebsite](https://github.com/ArthurToppenberg/personalWebsi
 ## Structure
 
 - `apps/web` — the Next.js site (landing, `/catalog`, `/about`)
+- `packages/db` — the database (`@app/db`): Prisma schema, migrations and queries
 - `apps/app` — tn app (app.tnevents.dk): the truss editor and saved designs, behind login
 - `packages/ui` — shared UI primitives (`@app/ui`), styled with Tailwind CSS
   v4; its components are shadcn/ui on Base UI (add more with `pnpm dlx shadcn@latest add` in that folder)

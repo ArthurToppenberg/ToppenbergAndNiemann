@@ -2,13 +2,14 @@
 // database, and rate limiting on its endpoints in production. There is no sign-up. It reads
 // BETTER_AUTH_SECRET and BETTER_AUTH_URL from the environment.
 // Also used by scripts/user.ts, so nothing from Next in here.
+import { db } from "@app/db";
 import { betterAuth } from "better-auth";
+import { prismaAdapter } from "better-auth/adapters/prisma";
 import { username } from "better-auth/plugins/username";
-import { pool } from "./db.ts";
 
 const build = () =>
   betterAuth({
-    database: pool(),
+    database: prismaAdapter(db(), { provider: "postgresql" }),
     emailAndPassword: { enabled: true, disableSignUp: true },
     session: { expiresIn: 60 * 60 * 24 * 30 },
     plugins: [username()],

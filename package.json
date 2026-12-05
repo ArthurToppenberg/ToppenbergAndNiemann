@@ -11,7 +11,12 @@
     "dev": "pnpm exec turbo run dev",
     "build": "pnpm exec turbo run build",
     "start": "pnpm exec turbo run start",
-    "lint": "pnpm exec turbo run lint"
+    "lint": "pnpm exec turbo run lint",
+    "db:studio": "pnpm --filter @app/db studio",
+    "db:status": "pnpm --filter @app/db status",
+    "db:diff": "pnpm --filter @app/db diff",
+    "db:deploy": "pnpm --filter @app/db run deploy",
+    "db:migrate": "pnpm --filter @app/db run migrate"
   },
   "devDependencies": {
     "rimraf": "^6.0.1",
@@ -20,6 +25,10 @@
   "pnpm": {
     "overrides": {
       "source-map-js": ">=1.2.2"
-    }
+    },
+    "onlyBuiltDependencies": [
+      "@prisma/engines",
+      "prisma"
+    ]
   }
 }

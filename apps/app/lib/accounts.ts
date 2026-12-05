@@ -4,6 +4,9 @@ import { getAuth } from "./auth.ts";
 
 export const USERNAME = /^[a-z0-9_.]{3,30}$/;
 
+/** The account a new database starts with (made by a migration in @app/db). */
+export const ADMIN = { username: "admin", defaultPassword: "admin" };
+
 export async function findAccount(username: string) {
   const { adapter } = await getAuth().$context;
   return adapter.findOne<{ id: string; username: string }>({ model: "user", where: [{ field: "username", value: username }] });

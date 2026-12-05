@@ -11,7 +11,7 @@ import { Logo } from "@app/ui/components/logo";
 import { cn } from "@app/ui/lib/utils";
 import { authClient } from "../lib/auth-client.ts";
 import { copy } from "../lib/copy.ts";
-import type { Design } from "../lib/designs.ts";
+import type { Design } from "@app/db";
 import type { User } from "../lib/session.ts";
 import { AccountMenu, PasswordDialog } from "./Account";
 import { removeDesign, renameDesign, saveDesign, type DesignResult } from "./actions";

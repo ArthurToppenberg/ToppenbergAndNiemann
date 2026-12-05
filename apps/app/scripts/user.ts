@@ -8,10 +8,10 @@
 //
 // Run it from the repo: pnpm --filter app user ...   (it works on the production database, see CLAUDE.md)
 import { randomBytes } from "node:crypto";
+import { closeDb, db } from "@app/db";
+import { loadDbEnv } from "@app/db/env";
 import { createAccount, findAccount, USERNAME } from "../lib/accounts.ts";
 import { getAuth } from "../lib/auth.ts";
-import { closePool, pool } from "../lib/db.ts";
-import { ready } from "../lib/setup.ts";
 
 const newPassword = () => randomBytes(15).toString("base64url");
 
@@ -19,12 +19,10 @@ const newPassword = () => randomBytes(15).toString("base64url");
 async function run([command, rawUsername, ...rest]: string[]): Promise<string | undefined> {
   const username = rawUsername?.trim().toLowerCase();
   const name = rest.join(" ").trim();
-  await ready();
   const context = await getAuth().$context;
 
   if (command === "list") {
-    const { rows } = await pool().query('select username, name from "user" order by username');
-    for (const user of rows) console.log(`${user.username}\t${user.name}`);
+    for (const user of await db().user.findMany({ orderBy: { username: "asc" } })) console.log(`${user.username}\t${user.name}`);
     return;
   }
   if (command === "add" && username && name) {
@@ -52,6 +50,7 @@ async function run([command, rawUsername, ...rest]: string[]): Promise<string | 
   return "Usage: user add <username> <name> | password <username> | remove <username> | list";
 }
 
+loadDbEnv();
 try {
   const complaint = await run(process.argv.slice(2));
   if (complaint) {
@@ -59,5 +58,5 @@ try {
     process.exitCode = 1;
   }
 } finally {
-  await closePool();
+  await closeDb();
 }

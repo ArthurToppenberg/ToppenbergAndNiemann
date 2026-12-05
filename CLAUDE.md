@@ -1,11 +1,15 @@
 # CLAUDE.md — Toppenberg & Niemann
 
-pnpm + Turborepo monorepo with two Next.js apps:
+pnpm + Turborepo monorepo with two Next.js apps and a database package:
 
 - `apps/web` — the website, tnevents.dk. `pnpm dev` serves it on port 3000.
 - `apps/app` — "tn app" (call it that, not "tn editor"), app.tnevents.dk: the truss editor and saved
   designs, all behind login. Designs live only in the database, never in the address (`?id=` just names
   the saved design that is open). `pnpm dev` serves it on port 5335.
+
+- `packages/db` (`@app/db`) — everything that touches the database: the Prisma schema and
+  migrations, the seed, the client and the queries. Apps import from it and write no database code of
+  their own.
 
 ## There is only one database, and it is production
 
@@ -13,14 +17,32 @@ Arthur is the only developer, so everything runs off the production database, `p
 **Don't set up a dev database** (no dev compose file, no seed data for one).
 
 - It is the `tn-app-db` container, run from `/root/apps/tn-app` on this server, reachable from the
-  host only at `127.0.0.1:5433`. The dev server connects with the git-ignored `apps/app/.env.local`.
-- So whatever you do in dev is real: saved or deleted designs, accounts, and schema changes. A new
-  step in `apps/app/lib/setup.ts` runs on the production data the first time the dev server uses it.
+  host only at `127.0.0.1:5433`. Locally its address is in the git-ignored `packages/db/.env.local`
+  (tn app's login settings are in `apps/app/.env.local`).
+- So whatever you do in dev is real: saved or deleted designs, accounts, and schema changes.
 - Never test against it. For tests, start a throwaway Postgres container and remove it afterwards.
+
+## Changing the database
+
+Prisma writes the migrations, never you: see `.claude/rules/prisma-migrations.md`.
+
+```bash
+pnpm db:migrate <name>   # after editing schema.prisma: Prisma writes the migration
+pnpm db:deploy           # applies it to the real database, and seeds one that has no account
+pnpm db:status           # what is applied
+pnpm db:studio           # browse the data, http://localhost:5555
+```
+
+Nothing applies migrations when an image is deployed: run `pnpm db:deploy` before pushing code that
+needs one. The old image keeps running against the new schema until the push has deployed, so a
+migration must not break it.
+
+The website doesn't use the database yet. When it does: depend on `@app/db`, give the `tn` container a
+`DATABASE_URL` and the `tn-app-db` network, and keep in mind that CI builds it without a database.
 
 ## Accounts
 
-Better Auth, username and password, no sign-up. A new database is seeded with `admin` / `admin`.
+Better Auth, username and password, no sign-up. `pnpm db:deploy` gives a database without accounts `admin` / `admin`.
 Manage accounts with `pnpm --filter app user list|add|password|remove`.
 
 ## Deploying

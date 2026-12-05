@@ -1,8 +1,10 @@
 // Server only: who is logged in.
 import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { cache } from "react";
+import { ADMIN } from "./accounts.ts";
 import { getAuth } from "./auth.ts";
-import { ADMIN, ready } from "./setup.ts";
+import { editorHref } from "./input.ts";
 
 export type User = {
   id: string;
@@ -20,9 +22,19 @@ async function onDefaultPassword(userId: string) {
 /** The logged-in user, or null. A visitor without a session cookie never touches the database. */
 export const currentUser = cache(async (): Promise<User | null> => {
   if (!(await cookies()).getAll().some((c) => c.name.endsWith("session_token"))) return null;
-  await ready();
   const session = await getAuth().api.getSession({ headers: await headers() });
   if (!session) return null;
   const { id, name, username } = session.user;
   return { id, name, defaultPassword: username === ADMIN.username && (await onDefaultPassword(id)) };
 });
+
+/** The logged-in user. Anyone else is sent to the login page, which leads back to the design `id`. */
+export async function requireUser(id?: unknown): Promise<User> {
+  // With the database down nobody can be told apart, so that ends at the login page too.
+  const user = await currentUser().catch((error) => {
+    console.error("Reading the session failed", error);
+    return null;
+  });
+  if (!user) redirect(editorHref(id, "/login"));
+  return user;
+}
