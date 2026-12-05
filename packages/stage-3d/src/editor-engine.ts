@@ -5,6 +5,7 @@
 // three axes with I J K L U O, and a snapped one spun around its joint with R; curved arrows show
 // which way. A selected piece turns with the same keys and arrows, about its own middle, taking what is
 // joined to it along; one that stood on the floor stays standing on it, and nothing turns through the floor.
+// A selected piece that is joined to others can be detached: it alone moves a step sideways, clear of them.
 // Turns that would leave the piece looking the same (its `alike` axes) are left out. A snapped
 // piece with more than one kind of end numbers its free ends 1, 2, ...: pressing a number joins it by that
 // end instead. Ends the piece's symmetry makes alike (both ends of a straight, a corner's two legs, a tee's
@@ -31,10 +32,14 @@ const SNAP_PX = 30;
 /** A dragged piece moves in these steps (mm), and clicks onto an end it passes this close to. */
 const DRAG_STEP = 50;
 const DRAG_SNAP = 120;
+/** How far (mm) a detached piece moves aside. Beyond DRAG_SNAP, so a drag doesn't click it straight back. */
+const DETACH_STEP = 300;
 
 export type EditorState = {
   tool: string | null;
   selected: boolean;
+  /** The selected piece is joined to at least one other. */
+  joined: boolean;
   /** There are pieces, and none of them touches the floor. */
   floating: boolean;
   /** How many more of each piece the stock allows, by piece id. */
@@ -59,6 +64,8 @@ export type MountedEditor = {
   joinBy: (n: number) => void;
   /** Deletes the selected piece (the one with the arrows, not what is joined to it). */
   remove: () => void;
+  /** Moves the selected piece alone sideways until it is joined to nothing. It stays selected. */
+  detach: () => void;
   /** Moves all pieces straight down together until the lowest one stands on the floor. */
   ground: () => void;
   dispose: () => void;
@@ -528,6 +535,7 @@ export function mountEditor(
     onChange({
       tool: tool?.id ?? null,
       selected: selected !== null,
+      joined: assembly.size > 1,
       floating: pieces.length > 0 && heightOf(pieces) >= 5,
       left: Object.fromEntries(TRUSS_PIECES.map((p) => [p.id, leftOf(p)])),
       design: encodeDesign(pieces),
@@ -645,6 +653,31 @@ export function mountEditor(
     refresh();
   };
 
+  const detachSelected = () => {
+    const chosen = pieces.find((p) => p.uid === selected);
+    // Not mid-drag: the arrows are holding the piece.
+    if (drag || !chosen || assemblyOf(chosen).size === 1) return;
+    const others = pieces.filter((p) => p !== chosen);
+    const theirs = others.flatMap(endsOf);
+    const held = endsOf(chosen).filter((a) => theirs.some((b) => joins(a, b)));
+    // Sideways, so it stays at its height: away from the ends it is held by...
+    const away = held.reduce((sum, end) => sum.sub(end.dir), new THREE.Vector3()).setY(0).round();
+    if (Math.abs(away.x) > Math.abs(away.z)) away.set(Math.sign(away.x), 0, 0);
+    else away.set(0, 0, Math.sign(away.z));
+    // ...or, when those pull evenly or only up and down, across them.
+    if (away.lengthSq() === 0) away.copy(held.some((end) => Math.abs(end.dir.z) > 0.9) ? X : Z);
+    // The other way, or further, if that would only join it to something else.
+    for (let distance = DETACH_STEP; ; distance += DETACH_STEP) {
+      for (const sign of [1, -1]) {
+        const moved = { ...chosen, position: chosen.position.clone().addScaledVector(away, sign * distance) };
+        if (endsOf(moved).some((a) => theirs.some((b) => joins(a, b)))) continue;
+        pieces = pieces.map((p) => (p === chosen ? moved : p));
+        refresh();
+        return;
+      }
+    }
+  };
+
   const click = (at: { x: number; y: number }) => {
     const hit = pieceAt(at);
     // A click on a placed piece selects it; on an open end, an armed tool wins.
@@ -742,6 +775,7 @@ export function mountEditor(
       selected = null;
       refresh();
     },
+    detach: detachSelected,
     ground() {
       // Not mid-drag: the arrows are holding the piece.
       if (drag || !pieces.length) return;

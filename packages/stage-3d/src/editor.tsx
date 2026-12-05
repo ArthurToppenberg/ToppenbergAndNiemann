@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowDownToLine, Delete } from "lucide-react";
+import { ArrowDownToLine, Delete, Unlink } from "lucide-react";
 import { Button } from "@app/ui/components/button";
 import { cn } from "@app/ui/lib/utils";
 import type { EditorState, MountedEditor } from "./editor-engine";
@@ -35,6 +35,8 @@ export type EditorLabels = {
   left: string;
   /** The Backspace key's name, shown while a piece is selected: it deletes it. */
   backspace: string;
+  /** The button shown while the selected piece is joined to others: it moves it clear of them. */
+  detach: string;
   /** The button shown while no piece touches the floor: it moves them all down onto it. */
   ground: string;
   failed: string;
@@ -47,6 +49,7 @@ type Editor = {
   previews: Record<string, string>;
   failed: boolean;
   setTool: (id: string | null) => void;
+  detach: () => void;
   ground: () => void;
   onKey: (e: KeyboardEvent) => void;
   /** The element the 3D view is drawn in. */
@@ -98,7 +101,7 @@ export function StageEditorProvider({
   const turnKeys = useRef<TurnKeys>({});
   const endKeys = useRef<HTMLElement[]>([]);
   const [host, setHost] = useState<HTMLDivElement | null>(null);
-  const [state, setState] = useState<EditorState>({ tool: null, selected: false, floating: false, left: {}, design: "" });
+  const [state, setState] = useState<EditorState>({ tool: null, selected: false, joined: false, floating: false, left: {}, design: "" });
   const [previews, setPreviews] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
 
@@ -132,6 +135,7 @@ export function StageEditorProvider({
   }, [state.design, status, onDesign]);
 
   const setTool = useCallback((id: string | null) => editor.current?.setTool(id), []);
+  const detach = useCallback(() => editor.current?.detach(), []);
   const ground = useCallback(() => editor.current?.ground(), []);
   const setTurnKey = useCallback((way: Turn, el: HTMLElement) => {
     turnKeys.current[way] = el;
@@ -161,8 +165,8 @@ export function StageEditorProvider({
   }, []);
 
   const value = useMemo(
-    () => ({ labels, state, previews, failed: status === "failed", setTool, ground, onKey, setHost, setTurnKey, setEndKey }),
-    [labels, state, previews, status, setTool, ground, onKey, setTurnKey, setEndKey],
+    () => ({ labels, state, previews, failed: status === "failed", setTool, detach, ground, onKey, setHost, setTurnKey, setEndKey }),
+    [labels, state, previews, status, setTool, detach, ground, onKey, setTurnKey, setEndKey],
   );
 
   return <EditorContext.Provider value={value}>{children}</EditorContext.Provider>;
@@ -209,7 +213,7 @@ export function StageToolbox({ className }: { className?: string }) {
  * shortcuts.
  */
 export function StageView({ className, children }: { className?: string; children?: ReactNode }) {
-  const { labels, state, failed, ground, onKey, setHost, setTurnKey, setEndKey } = useEditor();
+  const { labels, state, failed, detach, ground, onKey, setHost, setTurnKey, setEndKey } = useEditor();
 
   useEffect(() => {
     window.addEventListener("keydown", onKey);
@@ -248,6 +252,12 @@ export function StageView({ className, children }: { className?: string; childre
           <Delete className="size-4" aria-hidden />
           {labels.backspace}
         </kbd>
+      )}
+      {state.joined && (
+        <Button size="sm" className="absolute bottom-3 left-1/2 -translate-x-1/2" onClick={detach}>
+          <Unlink className="size-4" aria-hidden />
+          {labels.detach}
+        </Button>
       )}
       {state.floating && (
         <Button size="sm" className="absolute left-1/2 top-3 -translate-x-1/2" onClick={ground}>

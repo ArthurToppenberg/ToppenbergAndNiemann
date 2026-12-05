@@ -7,6 +7,7 @@ export const editorCopy: EditorLabels & { title: string; description: string } =
   toolbox: "Truss",
   left: "tilbage",
   backspace: "Backspace",
+  detach: "Kobl fra",
   ground: "Sæt på gulvet",
   failed: "3D-visningen kunne ikke startes. Prøv en browser med WebGL.",
 };
