@@ -10,7 +10,7 @@
 // end instead. Ends the piece's symmetry makes alike (both ends of a straight, a corner's two legs, a tee's
 // two arms) count as one. The DJ booth always stands at the origin. The scene is in mm, y up.
 // There are only as many of each piece to build with as the stock holds; a code with more loses the extras.
-// The pieces are also kept as a short code (see `encodeDesign`), which the page puts in its URL to share.
+// The pieces are also given out as a short code (see `encodeDesign`), which tn app saves.
 // Browser only; editor.tsx loads it with import().
 
 import * as THREE from "three";
@@ -46,6 +46,8 @@ export type EditorState = {
 export type MountedEditor = {
   /** An isometric picture of each piece, as an image URL by piece id. */
   previews: Record<string, string>;
+  /** False if the starting design could not be built as written: unreadable, or more pieces than the stock holds. */
+  complete: boolean;
   /** The piece the next click places, or null to only select. Placing it, or clicking a placed piece, drops it. */
   setTool: (id: string | null) => void;
   /**
@@ -82,7 +84,7 @@ for (const x of [0, 1, 2, 3]) {
   }
 }
 
-/** The code's first byte, so a link made today can still be read if the format changes. */
+/** The code's first byte, so a design saved today can still be read if the format changes. */
 const DESIGN_VERSION = 2;
 
 /**
@@ -252,7 +254,7 @@ function drawPreviews(): Record<string, string> {
  * `stock` is how many of each piece there are, by piece name.
  * `keys` are the arrow-key icons: the editor moves them to the arrowheads and shows or hides them.
  * `numbers` are the icons for keys 1, 2, ..., which it puts by the free ends of a snapped piece the same way.
- * `design` is a code from `EditorState.design` to start with, e.g. from a shared link.
+ * `design` is a code from `EditorState.design` to start with, e.g. a saved one.
  */
 export function mountEditor(
   host: HTMLElement,
@@ -334,6 +336,7 @@ export function mountEditor(
   for (const p of decodeDesign(design)) {
     if (leftOf(p.piece) > 0) pieces.push({ ...p, uid: pieces.length + 1 });
   }
+  const complete = encodeDesign(pieces) === design;
   let nextUid = pieces.length + 1;
   let tool: TrussPiece | null = null;
   let selected: number | null = null;
@@ -712,6 +715,7 @@ export function mountEditor(
 
   return {
     previews: drawPreviews(),
+    complete,
     turn(way) {
       if (!tool) {
         if (way !== "spin") turnSelected(way);

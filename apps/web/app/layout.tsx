@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Hanken_Grotesk, Libre_Franklin, Source_Serif_4 } from "next/font/google";
+import { fontVariables } from "@app/ui/fonts";
 import { ScrollDepth } from "./components/ScrollDepth";
 import { SiteFooter } from "./components/SiteFooter";
 import { SiteHeader } from "./components/SiteHeader";
@@ -10,25 +10,6 @@ import { dictionary } from "./lib/dictionary";
 import { splitEvents } from "./lib/events";
 import { siteUrl } from "./lib/site";
 import "./globals.css";
-
-// Hanken Grotesk is only for the logo name-plate, which keeps its original lettering.
-const hanken = Hanken_Grotesk({
-  variable: "--font-hanken",
-  subsets: ["latin"],
-});
-
-const franklin = Libre_Franklin({
-  variable: "--font-franklin",
-  subsets: ["latin"],
-  weight: ["500", "700", "800"],
-});
-
-const sourceSerif = Source_Serif_4({
-  variable: "--font-source-serif",
-  subsets: ["latin"],
-  weight: ["400", "600"],
-  style: ["normal", "italic"],
-});
 
 const brand = "Toppenberg & Niemann";
 
@@ -90,7 +71,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body
-        className={`${hanken.variable} ${franklin.variable} ${sourceSerif.variable} antialiased`}
+        className={`${fontVariables} antialiased`}
       >
         <ScrollDepth />
         <div className="flex min-h-svh flex-col bg-background text-foreground">

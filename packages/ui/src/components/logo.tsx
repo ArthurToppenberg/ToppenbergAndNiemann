@@ -1,4 +1,4 @@
-import { cn } from "@app/ui/lib/utils";
+import { cn } from "../lib/utils";
 
 type LogoProps = {
   className?: string;

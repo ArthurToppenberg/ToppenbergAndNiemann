@@ -32,3 +32,24 @@ jobs:
 
       - name: Verify
         run: curl -sf -o /dev/null -w "%{http_code}\n" https://tnevents.dk
+
+  # tn app (app.tnevents.dk). Off until the repository variable DEPLOY_TN_APP is "true",
+  # so pushes don't fail before its DNS, Caddy block and deploy key are in place.
+  deploy-app:
+    if: vars.DEPLOY_TN_APP == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to VPS
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.VPS_APP_DEPLOY_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          cat >> ~/.ssh/known_hosts <<'EOF'
+          169.58.80.104 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOPkkGk87JKT7O5D2ecm3tpGH7ehNgKtRKoafPxFa1q6
+          EOF
+          ssh -T -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes root@169.58.80.104
+
+      - name: Verify
+        run: curl -sf -o /dev/null -w "%{http_code}\n" https://app.tnevents.dk

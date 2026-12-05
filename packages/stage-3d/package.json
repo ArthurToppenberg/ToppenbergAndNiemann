@@ -22,6 +22,7 @@
   "exports": {
     ".": "./src/index.tsx",
     "./editor": "./src/editor.tsx",
+    "./editor-copy": "./src/editor-copy.ts",
     "./saxen": "./src/saxen.tsx",
     "./engine": "./src/engine.ts"
   }

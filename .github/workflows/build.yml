@@ -18,10 +18,18 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: web
+            image: ghcr.io/arthurtoppenberg/toppenbergandniemann
+          - app: app
+            image: ghcr.io/arthurtoppenberg/toppenbergandniemann-app
     # Job-level (not workflow-level) so a newer push cancels a stale *build*
     # but can never cancel an in-flight deploy job from the same run.
     concurrency:
-      group: build-tn-${{ github.ref }}
+      group: build-tn-${{ matrix.app }}-${{ github.ref }}
       cancel-in-progress: true
     steps:
       - name: Checkout
@@ -50,8 +58,8 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: next-cache
-          key: next-cache-${{ github.sha }}
-          restore-keys: next-cache-
+          key: next-cache-${{ matrix.app }}-${{ github.sha }}
+          restore-keys: next-cache-${{ matrix.app }}-
 
       # Injects the restored dir into the builder before the build and
       # (in its post step) extracts it again afterwards, ahead of the
@@ -63,7 +71,7 @@ jobs:
           cache-dir: next-cache
           cache-map: |
             {
-              "next-cache": "/app/apps/web/.next/cache"
+              "next-cache": "/app/apps/${{ matrix.app }}/.next/cache"
             }
           skip-extraction: ${{ steps.next-cache.outputs.cache-hit }}
 
@@ -71,12 +79,13 @@ jobs:
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: .
+          build-args: APP=${{ matrix.app }}
           push: ${{ github.event_name != 'pull_request' }}
           tags: |
-            ghcr.io/arthurtoppenberg/toppenbergandniemann:latest
-            ghcr.io/arthurtoppenberg/toppenbergandniemann:${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+            ${{ matrix.image }}:latest
+            ${{ matrix.image }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.app }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.app }}
 
   # Runs in the same workflow run as the build, so there's no workflow_run
   # hop. Only pushes to main deploy: never pull_request, and never a manual

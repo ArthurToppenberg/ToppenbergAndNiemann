@@ -1,5 +1,5 @@
 import { metres } from "./routes.ts";
-import { PROFILE, straightName, type StageModel } from "@app/stage";
+import { PROFILE, TRUSS_STOCK, straightName, type StageModel } from "@app/stage";
 import { largeTripod, uStage, uStageRotated } from "./stages.ts";
 
 export type Spec = { label: string; value: string };
@@ -133,19 +133,19 @@ export const sections: GearSection[] = [
   {
     title: "Truss",
     items: [
-      item("truss", "truss-straight-section.jpg", straightName(2500), straight(2500, stocked("Lige sektion, 2,5 m", 12))),
-      item("truss", "truss-straight-section.jpg", straightName(800), straight(800, stocked("Lige sektion, 80 cm", 4))),
-      item("truss", "truss-straight-section.jpg", straightName(600), straight(600, stocked("Lige sektion, 60 cm", 4))),
+      item("truss", "truss-straight-section.jpg", straightName(2500), straight(2500, stocked("Lige sektion, 2,5 m", TRUSS_STOCK["Lige sektion, 2,5 m"]))),
+      item("truss", "truss-straight-section.jpg", straightName(800), straight(800, stocked("Lige sektion, 80 cm", TRUSS_STOCK["Lige sektion, 80 cm"]))),
+      item("truss", "truss-straight-section.jpg", straightName(600), straight(600, stocked("Lige sektion, 60 cm", TRUSS_STOCK["Lige sektion, 60 cm"]))),
       item("truss", "truss-corner-2way-90deg.jpg", "2-vejs 90°-hjørne", {
-        quantity: stocked("2-vejs 90°-hjørne", 4),
+        quantity: stocked("2-vejs 90°-hjørne", TRUSS_STOCK["2-vejs 90°-hjørne"]),
         specs: [{ label: label.legs, value: "500 × 500 mm" }, ...f34],
       }),
       item("truss", "truss-junction-3way-t.jpg", "3-vejs T-samling", {
-        quantity: stocked("3-vejs T-samling", 1),
+        quantity: stocked("3-vejs T-samling", TRUSS_STOCK["3-vejs T-samling"]),
         specs: f34,
       }),
       item("truss", "truss-junction-4way-nixpro.jpg", "4-vejs samling (Nixpro)", {
-        quantity: stocked("4-vejs samling (Nixpro)", 1),
+        quantity: stocked("4-vejs samling (Nixpro)", TRUSS_STOCK["4-vejs samling (Nixpro)"]),
         specs: [
           { label: label.size, value: "500 × 500 × 290 mm" },
           { label: label.weight, value: "ca. 8,8 kg" },
@@ -179,8 +179,3 @@ export const sections: GearSection[] = [
     ],
   },
 ];
-
-/** How many of each truss piece we have, by part name: the truss editor builds with no more. */
-export const trussStock: Record<string, number> = Object.fromEntries(
-  sections.find((s) => s.title === "Truss")!.items.map((i) => [i.name, i.quantity ?? 0]),
-);

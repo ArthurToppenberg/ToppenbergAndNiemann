@@ -2,7 +2,7 @@ import Link from "next/link";
 import { contact } from "../lib/contact";
 import { dictionary } from "../lib/dictionary";
 import { paths } from "../lib/routes";
-import { Logo } from "./Logo";
+import { Logo } from "@app/ui/components/logo";
 
 // A short, ordinary footer: who we are and how to reach us.
 export function SiteFooter() {

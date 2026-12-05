@@ -1,0 +1,85 @@
+/* The Toppenberg & Niemann look. The fonts it names are loaded by ../fonts.ts. */
+
+/*
+ * Type: Libre Franklin does every heading, label and control; Source Serif 4 is the reading
+ * text. `font-sans` stays Hanken Grotesk because the logo name-plate is set in it and must not change.
+ */
+@theme inline {
+  --font-sans: var(--font-hanken);
+  --font-serif: var(--font-source-serif);
+  --font-display: var(--font-franklin);
+  --color-signal: var(--signal);
+  --color-ink: var(--ink);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-bone: var(--bone);
+  /* Square corners everywhere, also on the sizes shadcn derives from --radius. */
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+}
+
+/*
+ * One look only: a dark stage, the yellow name-plate as the single accent. Chapters of the
+ * page change the whole field (a tone step, or the yellow) instead of drawing lines.
+ * Overrides the plain @app/ui tokens. Shared by the website and tn app: import it after globals.css.
+ * The <html> element always carries `dark`, so both selectors match.
+ */
+:root,
+.dark {
+  color-scheme: dark;
+  --radius: 0;
+  --signal: #f5c242;
+  --ink: #171717;
+  --bone: #f3f3ef;
+
+  --background: #0e0e0c;
+  --surface: #161614;
+  --surface-2: #1f1f1c;
+  --surface-3: #2b2b27;
+  --foreground: #f3f3ef;
+  --card: #161614;
+  --card-foreground: #f3f3ef;
+  --popover: #1f1f1c;
+  --popover-foreground: #f3f3ef;
+  --destructive: #ff6b6e;
+  --primary: var(--signal);
+  --primary-foreground: var(--ink);
+  --secondary: #1f1f1c;
+  --secondary-foreground: #f3f3ef;
+  --muted: #1f1f1c;
+  --muted-foreground: #b9b7ae;
+  --accent: #2b2b27;
+  --accent-foreground: #f3f3ef;
+  --border: #2b2b27;
+  --input: #2b2b27;
+  --ring: var(--signal);
+}
+
+html {
+  scrollbar-gutter: stable;
+  background: var(--background);
+}
+
+body {
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--signal);
+  color: var(--ink);
+}
+
+/* In the base layer, so a component with its own focus ring (the shadcn ones) can replace it. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--signal);
+    outline-offset: 3px;
+  }
+}

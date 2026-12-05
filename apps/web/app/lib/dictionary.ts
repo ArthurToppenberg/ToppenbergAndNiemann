@@ -1,3 +1,5 @@
+import { editorCopy } from "@app/stage-3d/editor-copy";
+
 export const dictionary = {
   nav: {
     packages: "Pakker",
@@ -41,7 +43,6 @@ export const dictionary = {
     behindTheScenes: {
       heading: "Bag scenen",
       lead: "Vi forbereder, bygger op, kører showet og pakker ned igen selv. Her er lidt af det, gæsterne normalt ikke ser.",
-      software: "Vi bygger custom software for at innovere.",
     },
     testimonials: { heading: "Det siger arrangørerne", more: "Læs hele udtalelsen", less: "Vis mindre" },
     faq: { heading: "Ofte stillede spørgsmål" },
@@ -127,15 +128,7 @@ export const dictionary = {
     title: "Venues",
     description: "De venues, Toppenberg & Niemann har bygget i 3D.",
   },
-  editor: {
-    title: "Truss-editor",
-    description: "Byg din egen truss-opstilling i 3D.",
-    toolbox: "Truss",
-    left: "tilbage",
-    backspace: "Backspace",
-    ground: "Sæt på gulvet",
-    failed: "3D-visningen kunne ikke startes. Prøv en browser med WebGL.",
-  },
+  editor: editorCopy,
   saxen: {
     title: "Saxen i 3D",
     description: "3D-model af Saxen på Kampsax Kollegiet.",

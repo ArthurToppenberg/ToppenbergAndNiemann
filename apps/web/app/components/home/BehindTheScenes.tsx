@@ -1,8 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
 import { dictionary } from "../../lib/dictionary";
 import { behindTheScenes } from "../../lib/proof";
-import { paths } from "../../lib/routes";
 import { PlaceholderMark } from "./PlaceholderMark";
 
 // Photos of how we work, between the events and what organisers say. Hidden while there are none
@@ -39,22 +37,6 @@ export function BehindTheScenes() {
           </li>
         ))}
       </ul>
-      <p className="step-lead max-w-2xl pb-6 pt-10 text-muted-foreground sm:pt-14">{t.behindTheScenes.software}</p>
-      <div className="flex flex-wrap gap-4">
-        {[
-          { href: paths.editor, label: dictionary.editor.title, event: "software-editor" },
-          { href: paths.venues, label: dictionary.venuesPage.title, event: "software-venues" },
-        ].map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            data-umami-event={link.event}
-            className="inline-flex h-14 items-center bg-surface-2 px-6 font-display font-bold transition-colors hover:bg-surface-3 hover:text-signal"
-          >
-            {link.label}
-          </Link>
-        ))}
-      </div>
     </section>
   );
 }

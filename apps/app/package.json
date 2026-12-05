@@ -1,0 +1,39 @@
+{
+  "name": "app",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "tn app (app.tnevents.dk): the team's tools, starting with the truss editor and its saved designs.",
+  "scripts": {
+    "dev": "next dev -p 5335",
+    "build": "next build",
+    "start": "next start -p 5335",
+    "lint": "eslint",
+    "user": "node --env-file-if-exists=.env.local scripts/user.ts",
+    "clean": "rimraf .next .turbo node_modules out"
+  },
+  "dependencies": {
+    "@app/stage": "workspace:*",
+    "@app/stage-3d": "workspace:*",
+    "@app/ui": "workspace:*",
+    "better-auth": "^1.7.29",
+    "dockview-react": "^8.11.1",
+    "lucide-react": "^0.574.0",
+    "next": "catalog:",
+    "pg": "^8.16.3",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^22",
+    "@types/pg": "^8.15.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "rimraf": "^6.0.1",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}

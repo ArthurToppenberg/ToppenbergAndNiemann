@@ -1,0 +1,38 @@
+@import "tailwindcss";
+@import "../../../packages/ui/src/styles/globals.css";
+@import "../../../packages/ui/src/styles/tn.css";
+
+@source "../../../packages/ui/src";
+@source "../../../packages/stage-3d/src";
+
+/* A tool, not a page to read: everything in the label face, at the size of a control. */
+body {
+  font-family: var(--font-franklin), system-ui, sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+/* The workspace fills the window and never scrolls, so no room is kept for a scrollbar. */
+html {
+  scrollbar-gutter: auto;
+}
+
+/* The panels (dockview) in the Toppenberg & Niemann colours, also in a window of their own. */
+.dark .dockview-theme-dark {
+  --dv-group-view-background-color: var(--background);
+  --dv-tabs-and-actions-container-background-color: var(--surface);
+  --dv-activegroup-visiblepanel-tab-background-color: var(--surface-3);
+  --dv-activegroup-hiddenpanel-tab-background-color: var(--surface);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--surface-2);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--surface);
+  --dv-activegroup-visiblepanel-tab-color: var(--signal);
+  --dv-activegroup-hiddenpanel-tab-color: var(--muted-foreground);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--foreground);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--muted-foreground);
+  --dv-tab-divider-color: var(--background);
+  --dv-separator-border: var(--border);
+  --dv-paneview-header-border-color: var(--border);
+  --dv-drag-over-background-color: color-mix(in srgb, var(--signal) 20%, transparent);
+  --dv-active-sash-color: var(--signal);
+  --dv-paneview-active-outline-color: var(--signal);
+}

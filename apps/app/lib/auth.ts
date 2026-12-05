@@ -1,0 +1,23 @@
+// Authentication is Better Auth (https://better-auth.com): username and password, sessions in the
+// database, and rate limiting on its endpoints in production. There is no sign-up. It reads
+// BETTER_AUTH_SECRET and BETTER_AUTH_URL from the environment.
+// Also used by scripts/user.ts, so nothing from Next in here.
+import { betterAuth } from "better-auth";
+import { username } from "better-auth/plugins/username";
+import { pool } from "./db.ts";
+
+const build = () =>
+  betterAuth({
+    database: pool(),
+    emailAndPassword: { enabled: true, disableSignUp: true },
+    session: { expiresIn: 60 * 60 * 24 * 30 },
+    plugins: [username()],
+    // Endpoints tn app has no use for.
+    disabledPaths: ["/sign-up/email", "/sign-in/email", "/update-user", "/is-username-available"],
+    telemetry: { enabled: false },
+  });
+
+let instance: ReturnType<typeof build> | undefined;
+
+/** Made on first use: building the app must not need a database or a secret. */
+export const getAuth = () => (instance ??= build());

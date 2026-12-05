@@ -7,8 +7,9 @@ structure of [personalWebsite](https://github.com/ArthurToppenberg/personalWebsi
 ## Structure
 
 - `apps/web` — the Next.js site (landing, `/catalog`, `/about`)
+- `apps/app` — tn app (app.tnevents.dk): the truss editor and saved designs, behind login
 - `packages/ui` — shared UI primitives (`@app/ui`), styled with Tailwind CSS
-  v4 and shadcn/ui conventions
+  v4; its components are shadcn/ui on Base UI (add more with `pnpm dlx shadcn@latest add` in that folder)
 
 All content and imagery is currently placeholder — this repo scopes out the
 site's layout, not final copy or assets.
@@ -20,7 +21,8 @@ pnpm install
 pnpm dev
 ```
 
-Runs `apps/web` on [http://localhost:3000](http://localhost:3000).
+Runs `apps/web` on [http://localhost:3000](http://localhost:3000) and `apps/app` on
+[http://localhost:5335](http://localhost:5335).
 
 ## Build
 

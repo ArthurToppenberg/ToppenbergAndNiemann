@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { NextConfig } from "next";
+import { securityHeaders } from "../../packages/ui/src/security-headers.ts";
 import { assertEventSlugs } from "./app/lib/routes.ts";
 
 // Read as plain JSON: the config is loaded before the app's own module setup exists.
@@ -16,18 +17,7 @@ const nextConfig: NextConfig = {
   // standalone server would fail to resolve its own workspace dependency.
   outputFileTracingRoot: path.join(__dirname, "../../"),
   async headers() {
-    return [
-      {
-        source: "/:path*",
-        headers: [
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "X-Frame-Options", value: "DENY" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-          { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
-        ],
-      },
-    ];
+    return [{ source: "/:path*", headers: securityHeaders }];
   },
   async redirects() {
     // The site used to have an English version under /en and a /da prefix, and Om os, Udstyr and the

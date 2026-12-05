@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { dictionary } from "../lib/dictionary";
 import { paths } from "../lib/routes";
-import { Logo } from "./Logo";
+import { Logo } from "@app/ui/components/logo";
 
 // An ordinary sticky bar: the logo, links to the main sections of the home page (from other pages
 // they go there), the DJ page and one action. On the dev server it also links every

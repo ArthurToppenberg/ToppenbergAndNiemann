@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowDownToLine, Delete } from "lucide-react";
 import { Button } from "@app/ui/components/button";
+import { cn } from "@app/ui/lib/utils";
 import type { EditorState, MountedEditor } from "./editor-engine";
 import { TRUSS_PIECES } from "./pieces";
 import type { Turn, TurnKeys } from "./turn-hints";
@@ -24,8 +25,8 @@ const TURN_KEYS: { way: Turn; key: string }[] = [
 /** As many number keys as a snapped piece has free ends at most: they pick the end it is joined by. */
 const END_KEYS = Array.from({ length: Math.max(...TRUSS_PIECES.map((p) => p.ports.length)) - 1 }, (_, i) => String(i + 1));
 
-/** The URL's query parameter that holds the design, so a link to the editor opens it. */
-const DESIGN_PARAM = "d";
+/** Where a key press is typing or working a control, not a command to the editor. */
+const NOT_FOR_THE_EDITOR = "input, textarea, select, [contenteditable], [role=dialog], [role=alertdialog], [role=menu]";
 
 /** All the editor's copy. Plain strings, so it can come from a server component. */
 export type EditorLabels = {
@@ -39,104 +40,153 @@ export type EditorLabels = {
   failed: string;
 };
 
+type Editor = {
+  labels: EditorLabels;
+  state: EditorState;
+  /** A picture of each piece, once the 3D view has started. */
+  previews: Record<string, string>;
+  failed: boolean;
+  setTool: (id: string | null) => void;
+  ground: () => void;
+  onKey: (e: KeyboardEvent) => void;
+  /** The element the 3D view is drawn in. */
+  setHost: (el: HTMLDivElement | null) => void;
+  /** The key icons the 3D view moves around. */
+  setTurnKey: (way: Turn, el: HTMLElement) => void;
+  setEndKey: (index: number, el: HTMLElement) => void;
+};
+
+const EditorContext = createContext<Editor | null>(null);
+
+function useEditor(): Editor {
+  const editor = useContext(EditorContext);
+  if (!editor) throw new Error("Only inside <StageEditorProvider>");
+  return editor;
+}
+
 /**
- * The truss editor, covering the whole window: the toolbox on the left, the 3D view on the right.
+ * One truss editor, shared by the `<StageToolbox>` and `<StageView>` inside it, wherever they are
+ * laid out. It runs while the view is mounted, and a view mounted again gets the same design back.
  * three.js is fetched after mount.
  */
-export function StageEditor({
+export function StageEditorProvider({
   labels,
   stock,
+  design: initialDesign = "",
+  onLoad,
+  onDesign,
+  children,
 }: {
   labels: EditorLabels;
   /** How many of each piece there are to build with, by piece name. */
   stock: Record<string, number>;
+  /** The design to start with, as a code `onDesign` gave. Read once. */
+  design?: string;
+  /** Called once the starting design is built; `complete` is false if some of it could not be. */
+  onLoad?: (complete: boolean) => void;
+  /** Called with the design on screen, once loaded and after every change. */
+  onDesign?: (design: string) => void;
+  children: ReactNode;
 }) {
-  const host = useRef<HTMLDivElement>(null);
+  /** What a view that mounts builds: the starting design, then whatever was last on screen. */
+  const latest = useRef(initialDesign);
+  const firstLoad = useRef(onLoad);
   const editor = useRef<MountedEditor>(null);
-  const keys = useRef<TurnKeys>({});
-  const numbers = useRef<HTMLElement[]>([]);
+  const turnKeys = useRef<TurnKeys>({});
+  const endKeys = useRef<HTMLElement[]>([]);
+  const [host, setHost] = useState<HTMLDivElement | null>(null);
   const [state, setState] = useState<EditorState>({ tool: null, selected: false, floating: false, left: {}, design: "" });
   const [previews, setPreviews] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
-  const { tool } = state;
 
   useEffect(() => {
-    const el = host.current;
-    if (!el) return;
+    if (!host) return;
     let cancelled = false;
     import("./editor-engine")
       .then(({ mountEditor }) => {
         if (cancelled) return;
-        const design = new URLSearchParams(window.location.search).get(DESIGN_PARAM) ?? "";
-        editor.current = mountEditor(el, stock, keys.current, numbers.current, setState, design);
+        const changed = (next: EditorState) => {
+          latest.current = next.design;
+          setState(next);
+        };
+        editor.current = mountEditor(host, stock, turnKeys.current, endKeys.current, changed, latest.current);
         setPreviews(editor.current.previews);
+        firstLoad.current?.(editor.current.complete);
+        firstLoad.current = undefined;
         setStatus("ready");
       })
       .catch(() => setStatus("failed"));
-    // The page underneath must not scroll.
-    const root = document.documentElement;
-    const overflow = root.style.overflow;
-    root.style.overflow = "hidden";
     return () => {
       cancelled = true;
       editor.current?.dispose();
       editor.current = null;
-      root.style.overflow = overflow;
+      setStatus("loading");
     };
-  }, [stock]);
-
-  // The address always holds the design, so copying it shares what is on screen. Replaced, not pushed:
-  // Back leaves the editor instead of undoing pieces one by one.
-  useEffect(() => {
-    if (status !== "ready") return;
-    const url = new URL(window.location.href);
-    if ((url.searchParams.get(DESIGN_PARAM) ?? "") === state.design) return;
-    if (state.design) url.searchParams.set(DESIGN_PARAM, state.design);
-    else url.searchParams.delete(DESIGN_PARAM);
-    window.history.replaceState(window.history.state, "", url);
-  }, [state.design, status]);
+  }, [host, stock]);
 
   useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") editor.current?.setTool(null);
-      if (e.key === "Backspace") {
-        e.preventDefault();
-        editor.current?.remove();
-      }
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      const turn = TURN_KEYS.find((k) => k.key === e.key.toLowerCase());
-      if (turn) {
-        e.preventDefault();
-        editor.current?.turn(turn.way);
-      }
-      if (END_KEYS.includes(e.key)) {
-        e.preventDefault();
-        editor.current?.joinBy(Number(e.key));
-      }
-    };
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
+    if (status === "ready") onDesign?.(state.design);
+  }, [state.design, status, onDesign]);
+
+  const setTool = useCallback((id: string | null) => editor.current?.setTool(id), []);
+  const ground = useCallback(() => editor.current?.ground(), []);
+  const setTurnKey = useCallback((way: Turn, el: HTMLElement) => {
+    turnKeys.current[way] = el;
+  }, []);
+  const setEndKey = useCallback((index: number, el: HTMLElement) => {
+    endKeys.current[index] = el;
   }, []);
 
+  const onKey = useCallback((e: KeyboardEvent) => {
+    // Not `instanceof Element`: an element in a popped-out window belongs to that window's classes.
+    if ((e.target as Partial<Element> | null)?.closest?.(NOT_FOR_THE_EDITOR)) return;
+    if (e.key === "Escape") editor.current?.setTool(null);
+    if (e.key === "Backspace") {
+      e.preventDefault();
+      editor.current?.remove();
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const turn = TURN_KEYS.find((k) => k.key === e.key.toLowerCase());
+    if (turn) {
+      e.preventDefault();
+      editor.current?.turn(turn.way);
+    }
+    if (END_KEYS.includes(e.key)) {
+      e.preventDefault();
+      editor.current?.joinBy(Number(e.key));
+    }
+  }, []);
+
+  const value = useMemo(
+    () => ({ labels, state, previews, failed: status === "failed", setTool, ground, onKey, setHost, setTurnKey, setEndKey }),
+    [labels, state, previews, status, setTool, ground, onKey, setTurnKey, setEndKey],
+  );
+
+  return <EditorContext.Provider value={value}>{children}</EditorContext.Provider>;
+}
+
+/** The pieces to build with, as buttons that pick one up: one column where narrow, more where there is room. */
+export function StageToolbox({ className }: { className?: string }) {
+  const { labels, state, previews, setTool } = useEditor();
   return (
-    <main className="fixed inset-0 z-[60] flex bg-background">
-      <aside className="flex w-36 shrink-0 flex-col gap-2 overflow-y-auto overscroll-contain bg-card p-2 sm:w-56 sm:p-3">
-        <h1 className="font-display text-xl font-bold">{labels.toolbox}</h1>
-        {TRUSS_PIECES.map((piece) => (
+    <div className={cn("grid auto-rows-max grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2", className)}>
+      {TRUSS_PIECES.map((piece) => {
+        const picked = state.tool === piece.id;
+        return (
           <Button
             key={piece.id}
-            variant={tool === piece.id ? "default" : "outline"}
-            aria-pressed={tool === piece.id}
+            variant={picked ? "default" : "outline"}
+            aria-pressed={picked}
             disabled={state.left[piece.id] === 0}
-            className="h-auto shrink-0 flex-col gap-1 whitespace-normal px-2 py-2 text-center leading-tight"
-            onClick={() => editor.current?.setTool(tool === piece.id ? null : piece.id)}
+            className="h-auto min-w-0 flex-col gap-1 whitespace-normal px-2 py-2 text-center leading-tight"
+            onClick={() => setTool(picked ? null : piece.id)}
           >
             {previews[piece.id] ? (
               // A data URL drawn in the browser: nothing for an image optimiser to do.
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={previews[piece.id]} alt="" width={96} height={64} className={tool === piece.id ? "brightness-0" : undefined} />
+              <img src={previews[piece.id]} alt="" width={96} height={64} className={picked ? "brightness-0" : undefined} />
             ) : (
-              <span className="block h-16 w-24" />
+              <span className="block h-16 w-24 max-w-full" />
             )}
             {piece.name}
             {piece.id in state.left && (
@@ -145,51 +195,91 @@ export function StageEditor({
               </span>
             )}
           </Button>
-        ))}
-      </aside>
+        );
+      })}
+    </div>
+  );
+}
 
-      <div className="relative min-w-0 flex-1">
-        <div ref={host} className="absolute inset-0" />
-        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-          {TURN_KEYS.map(({ way, key }) => (
-            <kbd
-              key={way}
-              ref={(el) => {
-                if (el) keys.current[way] = el;
-              }}
-              className={`absolute left-0 top-0 hidden size-7 font-display text-sm font-bold uppercase ${KEY}`}
-            >
-              {key}
-            </kbd>
-          ))}
-          {END_KEYS.map((key, i) => (
-            <kbd
-              key={key}
-              ref={(el) => {
-                if (el) numbers.current[i] = el;
-              }}
-              className={`absolute left-0 top-0 hidden size-7 font-display text-sm font-bold ${KEY}`}
-            >
-              {key}
-            </kbd>
-          ))}
-        </div>
-        {state.selected && (
-          <kbd className={`pointer-events-none absolute left-3 top-3 flex h-8 gap-1.5 px-2 font-display text-sm font-bold ${KEY}`}>
-            <Delete className="size-4" aria-hidden />
-            {labels.backspace}
+/**
+ * The 3D view, with the key hints laid over it. While mounted it takes the editor's keyboard
+ * shortcuts, from `popout` too when the view has been moved into a window of its own.
+ */
+export function StageView({ popout, className, children }: { popout?: Window | null; className?: string; children?: ReactNode }) {
+  const { labels, state, failed, ground, onKey, setHost, setTurnKey, setEndKey } = useEditor();
+
+  useEffect(() => {
+    const windows = popout ? [window, popout] : [window];
+    windows.forEach((w) => w.addEventListener("keydown", onKey));
+    return () => windows.forEach((w) => w.removeEventListener("keydown", onKey));
+  }, [popout, onKey]);
+
+  return (
+    <div className={cn("relative min-h-0 min-w-0 overflow-hidden", className)}>
+      <div ref={setHost} className="absolute inset-0" />
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+        {TURN_KEYS.map(({ way, key }) => (
+          <kbd
+            key={way}
+            ref={(el) => {
+              if (el) setTurnKey(way, el);
+            }}
+            className={`absolute left-0 top-0 hidden size-7 font-display text-sm font-bold uppercase ${KEY}`}
+          >
+            {key}
           </kbd>
-        )}
-        {state.floating && (
-          <Button size="sm" className="absolute left-1/2 top-3 -translate-x-1/2" onClick={() => editor.current?.ground()}>
-            <ArrowDownToLine className="size-4" aria-hidden />
-            {labels.ground}
-          </Button>
-        )}
-        {status === "failed" && (
-          <p className="absolute inset-0 flex items-center justify-center p-6 text-center">{labels.failed}</p>
-        )}
+        ))}
+        {END_KEYS.map((key, i) => (
+          <kbd
+            key={key}
+            ref={(el) => {
+              if (el) setEndKey(i, el);
+            }}
+            className={`absolute left-0 top-0 hidden size-7 font-display text-sm font-bold ${KEY}`}
+          >
+            {key}
+          </kbd>
+        ))}
       </div>
-    </main>
+      {state.selected && (
+        <kbd className={`pointer-events-none absolute left-3 top-3 flex h-8 gap-1.5 px-2 font-display text-sm font-bold ${KEY}`}>
+          <Delete className="size-4" aria-hidden />
+          {labels.backspace}
+        </kbd>
+      )}
+      {state.floating && (
+        <Button size="sm" className="absolute left-1/2 top-3 -translate-x-1/2" onClick={ground}>
+          <ArrowDownToLine className="size-4" aria-hidden />
+          {labels.ground}
+        </Button>
+      )}
+      {failed && <p className="absolute inset-0 flex items-center justify-center p-6 text-center">{labels.failed}</p>}
+      {children}
+    </div>
+  );
+}
+
+/** The truss editor covering the whole window: the toolbox on the left, the 3D view on the right. */
+export function StageEditor({ labels, stock }: { labels: EditorLabels; stock: Record<string, number> }) {
+  // The page underneath must not scroll.
+  useEffect(() => {
+    const root = document.documentElement;
+    const overflow = root.style.overflow;
+    root.style.overflow = "hidden";
+    return () => {
+      root.style.overflow = overflow;
+    };
+  }, []);
+
+  return (
+    <StageEditorProvider labels={labels} stock={stock}>
+      <main className="fixed inset-0 z-[60] flex bg-background">
+        <aside className="flex w-36 shrink-0 flex-col gap-2 overflow-y-auto overscroll-contain bg-card p-2 sm:w-56 sm:p-3">
+          <h1 className="font-display text-xl font-bold">{labels.toolbox}</h1>
+          <StageToolbox />
+        </aside>
+        <StageView className="flex-1" />
+      </main>
+    </StageEditorProvider>
   );
 }
