@@ -5,7 +5,9 @@
 # channel levels over a WebSocket on this computer. It talks to the dongle through FTDI's D2XX
 # driver, the way QLC+ does, so FTDI's driver must be installed.
 #
-# Run it with the command in README.md and keep the window open. Closing it stops the DMX output.
+# install.ps1 puts it on a PC so it starts hidden at login. Run by hand, it shows a window: close it or
+# press Ctrl+C to stop. However it ends (Ctrl+C, closing the window, logging off, shutting down), the
+# lights are blacked out first.
 # This file is ASCII only, so Windows PowerShell 5.1 reads it correctly however it was fetched.
 
 $ErrorActionPreference = 'Stop'
@@ -75,6 +77,12 @@ public static class DmxHelper
     static HttpListener listener;
     static Thread sender;
     static string[] allowed;
+    static bool stopped;
+
+    // Windows calls this on Ctrl+C, closing the window, logging off and shutting down.
+    delegate bool ConsoleHandler(uint type);
+    static ConsoleHandler handler; // Kept in a field so it isn't collected while Windows can still call it.
+    [DllImport("kernel32.dll")] static extern bool SetConsoleCtrlHandler(ConsoleHandler handler, bool add);
 
     [DllImport("winmm.dll")] static extern uint timeBeginPeriod(uint ms);
     [DllImport("winmm.dll")] static extern uint timeEndPeriod(uint ms);
@@ -83,6 +91,9 @@ public static class DmxHelper
     public static void Start(int port, string[] allowedOrigins)
     {
         allowed = allowedOrigins;
+        stopped = false; // The script may be run again in the same PowerShell.
+        handler = OnConsoleEvent;
+        try { SetConsoleCtrlHandler(handler, true); } catch (Exception) { } // No console: nothing to catch.
         try { timeBeginPeriod(1); } catch (Exception) { } // Sleeps of 1 ms really take 1 ms.
         listener = new HttpListener();
         listener.Prefixes.Add("http://127.0.0.1:" + port + "/");
@@ -97,10 +108,23 @@ public static class DmxHelper
         server.Start();
     }
 
-    // Blacks out the lights, and lets go of the dongle.
+    static bool OnConsoleEvent(uint type)
+    {
+        // 2 = window closed, 5 = log off, 6 = shut down. Black out now: Windows ends the process right after.
+        // Ctrl+C is left to the script, whose finally block calls Stop.
+        if (type == 2 || type == 5 || type == 6) Stop();
+        return false;
+    }
+
+    // Blacks out the lights, and lets go of the dongle. Safe to call more than once.
     public static void Stop()
     {
-        lock (gate) { Array.Clear(levels, 0, Channels); }
+        lock (gate)
+        {
+            if (stopped) return;
+            stopped = true;
+            Array.Clear(levels, 0, Channels);
+        }
         Thread.Sleep(150); // Long enough for a last frame of zeros to go out.
         running = false;
         try { listener.Close(); } catch (Exception) { }

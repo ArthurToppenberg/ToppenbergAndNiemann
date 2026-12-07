@@ -11,9 +11,14 @@ const HELPER_PORT = 5336;
 /** How often the page looks for the helper again while it isn't there. */
 const RETRY_MS = 3000;
 
-/** The helper's script, as it is run from PowerShell or downloaded. */
-export const HELPER_SCRIPT = "https://raw.githubusercontent.com/ArthurToppenberg/ToppenbergAndNiemann/main/apps/dmx-helper/dmx-helper.ps1";
-export const HELPER_COMMAND = `irm ${HELPER_SCRIPT} | iex`;
+/** The helper is pinned to a tag, so a later push can't change what runs on the PC. When the helper
+ * changes: tag it again (dmx-helper-v2 ...), and change the tag here and in install.ps1. */
+const HELPER_TAG = "dmx-helper-v1";
+const HELPER_RAW = `https://raw.githubusercontent.com/ArthurToppenberg/ToppenbergAndNiemann/${HELPER_TAG}/apps/dmx-helper`;
+/** The helper's script, to download. */
+export const HELPER_SCRIPT = `${HELPER_RAW}/dmx-helper.ps1`;
+/** Installs the helper so it starts at login. */
+export const HELPER_COMMAND = `irm ${HELPER_RAW}/install.ps1 | iex`;
 
 /** What each channel is set to, 0-255. Kept here, so it survives moving between pages. */
 const levels = new Uint8Array(CHANNELS);
