@@ -98,7 +98,8 @@ function connect() {
     try {
       const message = JSON.parse(String(event.data));
       change(message.dongle ? "ready" : "nodongle");
-      if (typeof message.version === "string") void checkForUpdate(message.version);
+      // A helper from before versions existed says none at all: older than v1. One started by hand says "".
+      void checkForUpdate(typeof message.version === "string" ? message.version : "dmx-helper-v0");
     } catch {
       // Not something the helper says.
     }
