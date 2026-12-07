@@ -8,7 +8,7 @@ import { person } from "@app/gear/person";
 import { Parts, createRenderer, disposeMeshes, studioLights } from "@app/render/3d";
 import { buildRig } from "@app/stage/engine";
 import { TRUSS_PIECES, type TrussPiece } from "@app/truss";
-import type { Placed } from "./design-code";
+import type { Placed } from "./design";
 import type { End } from "./joining";
 
 const BOOTH_PERSON = 560;
@@ -141,7 +141,7 @@ export function createModels(scene: THREE.Scene) {
       const group = copy(p.piece);
       group.position.copy(p.position);
       group.quaternion.copy(p.quaternion);
-      group.userData = { uid: p.uid, piece: p.piece.id };
+      group.userData = { id: p.id, piece: p.piece.id };
       rig.add(group);
       return group;
     },
@@ -169,19 +169,19 @@ export function createModels(scene: THREE.Scene) {
       }
     },
     meshesOf(among: Set<Placed>) {
-      const uids = new Set([...among].map((p) => p.uid));
-      return rig.children.filter((mesh) => uids.has(mesh.userData.uid));
+      const ids = new Set([...among].map((p) => p.id));
+      return rig.children.filter((mesh) => ids.has(mesh.userData.id));
     },
     /** The placed piece the ray hits first. Tested against each piece's box: the truss itself is mostly gaps. */
-    pieceOn(ray: THREE.Ray): number | null {
-      let found: number | null = null;
+    pieceOn(ray: THREE.Ray): string | null {
+      let found: string | null = null;
       let nearest = Infinity;
       for (const group of rig.children) {
         group.updateMatrixWorld();
         const local = ray.clone().applyMatrix4(group.matrixWorld.clone().invert());
         const hit = local.intersectBox(templates.get(group.userData.piece)!.box, new THREE.Vector3());
         const d = hit ? hit.distanceTo(local.origin) : Infinity;
-        if (d < nearest) [found, nearest] = [group.userData.uid, d];
+        if (d < nearest) [found, nearest] = [group.userData.id, d];
       }
       return found;
     },

@@ -8,6 +8,8 @@ pnpm + Turborepo monorepo with two Next.js apps, a database package and the stag
   one is open; the content lives in the database. No part is locked behind another. Built for very bad
   wifi: a universe is fetched once when opened, and after that changes are kept in the browser and
   autosaved in the background (`apps/app/lib/autosave.ts`). `pnpm dev` serves it on port 5335.
+  Each part of a universe is one row of JSON (`UniversePart`) holding only what was placed, and a new part
+  is added to `apps/app/lib/parts.ts` with the check its data must pass before it is saved.
 
 - `packages/db` (`@app/db`) — everything that touches the database: the Prisma schema and
   migrations, the seed, the client and the queries. Apps import from it and write no database code of

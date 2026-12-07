@@ -27,12 +27,10 @@ model User {
   mustChangePassword Boolean   @default(false)
   accounts           Account[]
   sessions           Session[]
-  designsCreated     Design[]  @relation("createdBy")
-  designsUpdated     Design[]  @relation("updatedBy")
 
-  universesCreated Universe[] @relation("universeCreatedBy")
-  universesUpdated Universe[] @relation("universeUpdatedBy")
-  trussesUpdated   Truss[]    @relation("trussUpdatedBy")
+  universesCreated Universe[]     @relation("universeCreatedBy")
+  universesUpdated Universe[]     @relation("universeUpdatedBy")
+  partsUpdated     UniversePart[] @relation("partUpdatedBy")
 
   @@map("user")
 }
@@ -84,56 +82,33 @@ model Verification {
   @@map("verification")
 }
 
-/// Left from before Prisma. Remove the model (and so the table, with a migration) once no running
-/// image of tn app uses it any more.
-model SchemaStep {
-  id        Int      @id
-  appliedAt DateTime @default(now()) @map("applied_at") @db.Timestamptz(6)
-
-  @@map("schema_steps")
-}
-
 /// A whole project in tn app: its truss, and later lighting and programming. The whole team shares them.
 model Universe {
-  id          Int      @id @default(autoincrement())
+  id          Int            @id @default(autoincrement())
   name        String
-  createdById String?  @map("created_by")
-  updatedById String?  @map("updated_by")
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-  createdBy   User?    @relation("universeCreatedBy", fields: [createdById], references: [id], onUpdate: NoAction)
-  updatedBy   User?    @relation("universeUpdatedBy", fields: [updatedById], references: [id], onUpdate: NoAction)
-  truss       Truss?
+  createdById String?        @map("created_by")
+  updatedById String?        @map("updated_by")
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  createdBy   User?          @relation("universeCreatedBy", fields: [createdById], references: [id], onUpdate: NoAction)
+  updatedBy   User?          @relation("universeUpdatedBy", fields: [updatedById], references: [id], onUpdate: NoAction)
+  parts       UniversePart[]
 
   @@map("universes")
 }
 
-/// A universe's truss. A universe without a row here has nothing built yet.
-model Truss {
-  universeId  Int      @id @map("universe_id")
-  /// The truss editor's design code, "" when it is empty.
-  code        String
+/// One part of a universe, such as its truss. A universe without a row for a part has nothing in it yet.
+model UniversePart {
+  universeId  Int      @map("universe_id")
+  /// Which part it is, such as "truss".
+  part        String
+  /// What has been placed, checked against that part's definition before it is saved.
+  data        Json
   updatedById String?  @map("updated_by")
   updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   universe    Universe @relation(fields: [universeId], references: [id], onDelete: Cascade)
-  updatedBy   User?    @relation("trussUpdatedBy", fields: [updatedById], references: [id], onUpdate: NoAction)
+  updatedBy   User?    @relation("partUpdatedBy", fields: [updatedById], references: [id], onUpdate: NoAction)
 
-  @@map("trusses")
-}
-
-/// Left from before universes. Remove the model (and so the table, with a migration) once no running
-/// image of tn app uses it any more.
-model Design {
-  id          Int      @id @default(autoincrement())
-  name        String
-  /// The truss editor's design code.
-  code        String
-  createdById String?  @map("created_by")
-  updatedById String?  @map("updated_by")
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-  createdBy   User?    @relation("createdBy", fields: [createdById], references: [id], onUpdate: NoAction, map: "designs_created_by_fkey")
-  updatedBy   User?    @relation("updatedBy", fields: [updatedById], references: [id], onUpdate: NoAction, map: "designs_updated_by_fkey")
-
-  @@map("designs")
+  @@id([universeId, part])
+  @@map("universe_parts")
 }

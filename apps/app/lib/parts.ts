@@ -1,0 +1,16 @@
+// The parts of a universe, and how each one's data is checked. Used by the server and the browser.
+import { parseTrussData } from "@app/truss";
+
+export const PARTS = {
+  truss: { empty: { pieces: [] }, parse: parseTrussData },
+};
+
+export type Part = keyof typeof PARTS;
+
+export const isPart = (value: string): value is Part => Object.hasOwn(PARTS, value);
+
+/**
+ * A part's data as the JSON autosave compares, from what the database has (undefined when it has none).
+ * Data that doesn't pass the check is kept as it is: the editor holds saving when it can't build it all.
+ */
+export const storedPart = (part: Part, data: unknown): string => JSON.stringify(data === undefined ? PARTS[part].empty : (PARTS[part].parse(data) ?? data));

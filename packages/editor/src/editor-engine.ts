@@ -10,16 +10,16 @@
 // piece with more than one kind of end numbers its free ends 1, 2, ...: pressing a number joins it by that
 // end instead. Ends the piece's symmetry makes alike (both ends of a straight, a corner's two legs, a tee's
 // two arms) count as one. The DJ booth always stands at the origin. The scene is in mm, y up.
-// There are only as many of each piece to build with as the stock holds; a code with more loses the extras.
-// The pieces are also given out as a short code (see `encodeDesign`), which tn app saves.
+// There are only as many of each piece to build with as the stock holds; a saved design with more loses the extras.
+// The pieces are also given out as `TrussData`, which tn app saves.
 // Browser only; editor.tsx loads it with import().
 //
 // This file holds what is on screen and what the pointer and keys do. How pieces fit together is in
-// joining.ts, the drag arrows in dragging.ts, the scene in drawing.ts and the code in design-code.ts.
+// joining.ts, the drag arrows in dragging.ts, the scene in drawing.ts and what is saved in design.ts.
 
 import * as THREE from "three";
-import { TRUSS_PIECES, type TrussPiece } from "@app/truss";
-import { Y, encodeDesign, restoreDesign, stockLeft, type Placed } from "./design-code";
+import { TRUSS_PIECES, type TrussData, type TrussPiece } from "@app/truss";
+import { Y, newId, restoreDesign, stockLeft, toData, type Placed } from "./design";
 import { createDragging } from "./dragging";
 import { createModels, createView, drawPreviews } from "./drawing";
 import { assemblyOf, detached, ontoEnd, openEnds, otherEnds, vec, type End } from "./joining";
@@ -39,14 +39,14 @@ export type EditorState = {
   floating: boolean;
   /** How many more of each piece the stock allows, by piece id. */
   left: Record<string, number>;
-  /** Every placed piece, as `encodeDesign` writes them: "" when there are none. */
-  design: string;
+  /** Every placed piece, as it is saved. */
+  design: TrussData;
 };
 
 export type MountedEditor = {
   /** An isometric picture of each piece, as an image URL by piece id. */
   previews: Record<string, string>;
-  /** False if the starting design could not be built as written: unreadable, or more pieces than the stock holds. */
+  /** False if the starting design could not be built as saved: unreadable, an unknown piece, or more pieces than the stock holds. */
   complete: boolean;
   /** The piece the next click places, or null to only select. Placing it, or clicking a placed piece, drops it. */
   setTool: (id: string | null) => void;
@@ -67,10 +67,10 @@ export type MountedEditor = {
 };
 
 /**
- * `stock` is how many of each piece there are, by piece name.
+ * `stock` is how many of each piece there are, by piece id.
  * `keys` are the arrow-key icons: the editor moves them to the arrowheads and shows or hides them.
  * `numbers` are the icons for keys 1, 2, ..., which it puts by the free ends of a snapped piece the same way.
- * `design` is a code from `EditorState.design` to start with, e.g. a saved one.
+ * `design` is what to start with, e.g. a saved `EditorState.design`.
  */
 export function mountEditor(
   host: HTMLElement,
@@ -78,7 +78,7 @@ export function mountEditor(
   keys: TurnKeys,
   numbers: HTMLElement[],
   onChange: (state: EditorState) => void,
-  design = "",
+  design: TrussData = { pieces: [] },
 ): MountedEditor {
   const view = createView(host);
   const { canvas, scene, camera, controls, toScreen } = view;
@@ -87,7 +87,7 @@ export function mountEditor(
   // landed on an arrow.
   const dragging = createDragging(view, {
     start() {
-      const chosen = pieces.find((p) => p.uid === selected);
+      const chosen = pieces.find((p) => p.id === selected);
       if (!chosen) return null;
       const moving = assemblyOf(chosen, pieces);
       return {
@@ -116,9 +116,8 @@ export function mountEditor(
   let pieces = restored.pieces;
   /** How many more of a piece there are to build with. */
   const leftOf = (piece: TrussPiece) => stockLeft(stock, pieces, piece);
-  let nextUid = pieces.length + 1;
   let tool: TrussPiece | null = null;
-  let selected: number | null = null;
+  let selected: string | null = null;
   let pointer: { x: number; y: number } | null = null;
   let ghost: THREE.Group | null = null;
   /** How the new piece is turned when it stands on the floor. */
@@ -201,7 +200,7 @@ export function mountEditor(
     dragging.detach();
     models.clear();
     turning = null;
-    const chosen = pieces.find((p) => p.uid === selected);
+    const chosen = pieces.find((p) => p.id === selected);
     const assembly = chosen ? assemblyOf(chosen, pieces) : new Set<Placed>();
     pieces.forEach((p, i) => {
       const group = models.add(p);
@@ -225,7 +224,7 @@ export function mountEditor(
       joined: assembly.size > 1,
       floating: pieces.length > 0 && models.heightOf(pieces) >= 5,
       left: Object.fromEntries(TRUSS_PIECES.map((p) => [p.id, leftOf(p)])),
-      design: encodeDesign(pieces),
+      design: toData(pieces),
     });
     updateGhost();
   };
@@ -247,7 +246,7 @@ export function mountEditor(
 
   /** Turns the selected piece and all joined to it a quarter turn about the piece's middle. */
   const turnSelected = (way: Exclude<Turn, "spin">) => {
-    const chosen = pieces.find((p) => p.uid === selected);
+    const chosen = pieces.find((p) => p.id === selected);
     const axis = turnAxis(way, null);
     // Not mid-drag: the arrows are holding the piece.
     if (dragging.active() || !chosen || !axis || changesNothing(axis, turning?.alike ?? [])) return;
@@ -264,12 +263,12 @@ export function mountEditor(
     const after = models.heightOf(turnedPieces);
     const lift = Math.abs(before) < 5 ? -after : Math.max(0, -after);
     for (const p of turnedPieces) p.position.y += lift;
-    pieces = pieces.map((p) => turnedPieces.find((t) => t.uid === p.uid) ?? p);
+    pieces = pieces.map((p) => turnedPieces.find((t) => t.id === p.id) ?? p);
     refresh();
   };
 
   const detachSelected = () => {
-    const chosen = pieces.find((p) => p.uid === selected);
+    const chosen = pieces.find((p) => p.id === selected);
     // Not mid-drag: the arrows are holding the piece.
     if (dragging.active() || !chosen || assemblyOf(chosen, pieces).size === 1) return;
     const moved = detached(chosen, pieces);
@@ -291,7 +290,7 @@ export function mountEditor(
       const { position, quaternion } = target;
       // A second click on the same spot would hide one piece inside another.
       if (pieces.some((p) => p.piece === tool && p.position.distanceTo(position) < 5)) return;
-      pieces = [...pieces, { uid: nextUid++, piece: tool, position, quaternion }];
+      pieces = [...pieces, { id: newId(), piece: tool, position, quaternion }];
       // One piece per pick: the tool is put down again, and nothing is selected.
       arm(null);
       selected = null;
@@ -368,7 +367,7 @@ export function mountEditor(
     },
     remove() {
       if (selected === null) return;
-      pieces = pieces.filter((p) => p.uid !== selected);
+      pieces = pieces.filter((p) => p.id !== selected);
       selected = null;
       refresh();
     },

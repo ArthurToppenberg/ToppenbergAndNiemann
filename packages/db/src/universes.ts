@@ -1,6 +1,7 @@
 // The universes: each is a whole project, with its truss (and later lighting and programming). The
 // whole team shares them. Callers check who is allowed.
 import { db } from "./client.ts";
+import type { Prisma } from "./generated/client.ts";
 
 export type UniverseSummary = {
   id: number;
@@ -13,8 +14,8 @@ export type UniverseSummary = {
 export type UniverseData = {
   id: number;
   name: string;
-  /** The truss editor's design code, "" when nothing is built. */
-  truss: string;
+  /** Each part's saved data, by part name. A part with nothing in it yet is missing. */
+  parts: Record<string, unknown>;
 };
 
 /** Newest change first. Plain values, so the list can be handed to the browser. */
@@ -24,8 +25,8 @@ export async function listUniverses(): Promise<UniverseSummary[]> {
 }
 
 export async function getUniverse(id: number): Promise<UniverseData | null> {
-  const row = await db().universe.findUnique({ where: { id }, include: { truss: { select: { code: true } } } });
-  return row && { id: row.id, name: row.name, truss: row.truss?.code ?? "" };
+  const row = await db().universe.findUnique({ where: { id }, include: { parts: { select: { part: true, data: true } } } });
+  return row && { id: row.id, name: row.name, parts: Object.fromEntries(row.parts.map((p) => [p.part, p.data])) };
 }
 
 export async function insertUniverse(name: string, userId: string): Promise<number> {
@@ -39,17 +40,21 @@ export async function renameUniverse(id: number, name: string, userId: string): 
   return count > 0;
 }
 
-/** Its truss goes with it. */
+/** Its parts go with it. */
 export async function deleteUniverse(id: number) {
   await db().universe.deleteMany({ where: { id } });
 }
 
-/** False if there is no such universe. The universe counts as changed too. */
-export async function saveTruss(universeId: number, code: string, userId: string): Promise<boolean> {
+/** The caller has checked `data`. False if there is no such universe. The universe counts as changed too. */
+export async function savePart(universeId: number, part: string, data: Prisma.InputJsonValue, userId: string): Promise<boolean> {
   return db().$transaction(async (tx) => {
     const { count } = await tx.universe.updateMany({ where: { id: universeId }, data: { updatedById: userId } });
     if (!count) return false;
-    await tx.truss.upsert({ where: { universeId }, create: { universeId, code, updatedById: userId }, update: { code, updatedById: userId } });
+    await tx.universePart.upsert({
+      where: { universeId_part: { universeId, part } },
+      create: { universeId, part, data, updatedById: userId },
+      update: { data, updatedById: userId },
+    });
     return true;
   });
 }

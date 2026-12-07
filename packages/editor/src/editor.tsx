@@ -5,8 +5,10 @@ import { ArrowDownToLine, Delete, Unlink } from "lucide-react";
 import { Button } from "@app/ui/components/button";
 import { cn } from "@app/ui/lib/utils";
 import type { EditorState, MountedEditor } from "./editor-engine";
-import { TRUSS_PIECES } from "@app/truss";
+import { TRUSS_PIECES, type TrussData } from "@app/truss";
 import type { Turn, TurnKeys } from "./turn-hints";
+
+const NOTHING: TrussData = { pieces: [] };
 
 /** The look of a keyboard key. */
 const KEY = "items-center justify-center border border-b-4 border-ink bg-bone text-ink";
@@ -78,20 +80,20 @@ export const preloadEditor = () => import("./editor-engine");
 export function StageEditorProvider({
   labels,
   stock,
-  design: initialDesign = "",
+  design: initialDesign = NOTHING,
   onLoad,
   onDesign,
   children,
 }: {
   labels: EditorLabels;
-  /** How many of each piece there are to build with, by piece name. */
+  /** How many of each piece there are to build with, by piece id. */
   stock: Record<string, number>;
-  /** The design to start with, as a code `onDesign` gave. Read once. */
-  design?: string;
+  /** The design to start with, as `onDesign` gave it. Read once. */
+  design?: TrussData;
   /** Called once the starting design is built; `complete` is false if some of it could not be. */
   onLoad?: (complete: boolean) => void;
   /** Called with the design on screen, once loaded and after every change. */
-  onDesign?: (design: string) => void;
+  onDesign?: (design: TrussData) => void;
   children: ReactNode;
 }) {
   /** What a view that mounts builds: the starting design, then whatever was last on screen. */
@@ -101,7 +103,7 @@ export function StageEditorProvider({
   const turnKeys = useRef<TurnKeys>({});
   const endKeys = useRef<HTMLElement[]>([]);
   const [host, setHost] = useState<HTMLDivElement | null>(null);
-  const [state, setState] = useState<EditorState>({ tool: null, selected: false, joined: false, floating: false, left: {}, design: "" });
+  const [state, setState] = useState<EditorState>({ tool: null, selected: false, joined: false, floating: false, left: {}, design: NOTHING });
   const [previews, setPreviews] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
 

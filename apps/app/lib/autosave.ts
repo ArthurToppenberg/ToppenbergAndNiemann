@@ -1,5 +1,8 @@
-// Saving a universe's truss on bad wifi. Every change is kept in this browser at once, and sent to the
-// server in the background, again and again until it arrives. Browser only.
+// Saving a part of a universe on bad wifi. Every change is kept in this browser at once, and sent to the
+// server in the background, again and again until it arrives. A part's data is handled as its JSON.
+// Browser only.
+
+import { PARTS, type Part } from "./parts.ts";
 
 export type SaveStatus =
   /** Everything is in the database. */
@@ -20,7 +23,7 @@ export type SaveState = {
   status: SaveStatus;
   /** There is something on this page that is not in the database. */
   dirty: boolean;
-  /** Nothing is saved until `release`: the truss could not be built as it was stored. */
+  /** Nothing is saved until `release`: the part could not be built as it was stored. */
   held: boolean;
 };
 
@@ -32,47 +35,54 @@ const TIMEOUT = 15_000;
 
 /** How many unanswered sends are remembered. */
 const TRIED_MAX = 20;
+/** Browsers refuse a `keepalive` request with a body over 64 KB: a bigger save goes without. */
+const KEEPALIVE_MAX = 60_000;
 
 /** What the browser keeps while a change has not reached the database, as far as it knows. */
 type Local = {
-  code: string;
+  data: string;
   /** What the database had when this was kept. */
   base: string;
   /** Sent since then without an answer: the database may have any of these. */
   tried: string[];
 };
-const key = (universeId: number) => `tn-app:universe:${universeId}:truss`;
+const key = (universeId: number, part: Part) => `tn-app:universe:${universeId}:${part}`;
 
-export function forgetLocal(universeId: number) {
+function forgetPart(universeId: number, part: Part) {
   try {
-    window.localStorage.removeItem(key(universeId));
+    window.localStorage.removeItem(key(universeId, part));
   } catch {
     // Storage blocked: nothing was kept.
   }
 }
 
-function readLocal(universeId: number): Local | null {
+/** Everything the browser keeps of a universe. */
+export function forgetLocal(universeId: number) {
+  for (const part of Object.keys(PARTS) as Part[]) forgetPart(universeId, part);
+}
+
+function readLocal(universeId: number, part: Part): Local | null {
   try {
-    const kept = JSON.parse(window.localStorage.getItem(key(universeId)) ?? "null") as Local | null;
-    return typeof kept?.code === "string" && Array.isArray(kept.tried) ? kept : null;
+    const kept = JSON.parse(window.localStorage.getItem(key(universeId, part)) ?? "null") as Local | null;
+    return typeof kept?.data === "string" && Array.isArray(kept.tried) ? kept : null;
   } catch {
     return null;
   }
 }
 
-export function createAutosave(universeId: number, serverCode: string) {
-  const local = readLocal(universeId);
+export function createAutosave(universeId: number, part: Part, server: string) {
+  const local = readLocal(universeId, part);
   // A change kept from earlier wins only if nobody else has saved since: it was made on what the
   // database has now, or on top of one of its own sends. Otherwise it is old, and the database's wins.
-  const newer = local && local.code !== serverCode && (local.base === serverCode || local.tried.includes(serverCode)) ? local : null;
-  if (local && !newer) forgetLocal(universeId);
+  const newer = local && local.data !== server && (local.base === server || local.tried.includes(server)) ? local : null;
+  if (local && !newer) forgetPart(universeId, part);
   /** What is on screen. */
-  let code = newer ? newer.code : serverCode;
+  let current = newer ? newer.data : server;
   /** What the database has. */
-  let saved = serverCode;
+  let saved = server;
   /** Sent without an answer since `saved`. */
   let tried: string[] = [];
-  /** `code` is also in the browser's storage, or doesn't need to be. */
+  /** `current` is also in the browser's storage, or doesn't need to be. */
   let kept = true;
   let held = false;
   let sending = false;
@@ -83,7 +93,7 @@ export function createAutosave(universeId: number, serverCode: string) {
   let leaving = false;
   const listeners = new Set<() => void>();
 
-  const dirty = () => code !== saved;
+  const dirty = () => current !== saved;
 
   const status = (): SaveStatus => {
     if (stopped) return stopped;
@@ -103,14 +113,14 @@ export function createAutosave(universeId: number, serverCode: string) {
   };
 
   const keep = () => {
-    // While a request is under way the database may be about to get something else than `code`.
+    // While a request is under way the database may be about to get something else than `current`.
     if (!dirty() && !sending) {
-      forgetLocal(universeId);
+      forgetPart(universeId, part);
       kept = true;
       return;
     }
     try {
-      window.localStorage.setItem(key(universeId), JSON.stringify({ code, base: saved, tried } satisfies Local));
+      window.localStorage.setItem(key(universeId, part), JSON.stringify({ data: current, base: saved, tried } satisfies Local));
       kept = true;
     } catch {
       kept = false;
@@ -125,20 +135,21 @@ export function createAutosave(universeId: number, serverCode: string) {
   async function send() {
     clearTimeout(timer);
     if (sending || held || stopped === "missing" || !dirty()) return;
-    const sent = code;
+    const sent = current;
     sending = true;
     tried = [...tried.filter((c) => c !== sent), sent].slice(-TRIED_MAX);
     // Written down first: the page may be gone before the answer is back.
     keep();
     publish();
+    const body = `{"data":${sent}}`;
     let response: number;
     try {
-      const result = await fetch(`/api/universes/${universeId}/truss`, {
+      const result = await fetch(`/api/universes/${universeId}/parts/${part}`, {
         method: "PUT",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ code: sent }),
+        body,
         // So a last save still goes out while the tab is closing.
-        keepalive: true,
+        keepalive: new Blob([body]).size < KEEPALIVE_MAX,
         signal: AbortSignal.timeout(TIMEOUT),
       });
       response = result.status;
@@ -189,7 +200,8 @@ export function createAutosave(universeId: number, serverCode: string) {
   publish();
 
   return {
-    code: () => code,
+    /** What is on screen, or what to start from. */
+    data: (): unknown => JSON.parse(current),
     state: () => state,
     subscribe(listener: () => void) {
       listeners.add(listener);
@@ -214,16 +226,17 @@ export function createAutosave(universeId: number, serverCode: string) {
         document.removeEventListener("visibilitychange", visibility);
       };
     },
-    change(next: string) {
-      if (next === code) return;
-      code = next;
+    change(data: unknown) {
+      const next = JSON.stringify(data);
+      if (next === current) return;
+      current = next;
       if (!held) {
         keep();
         schedule(DEBOUNCE);
       }
       publish();
     },
-    /** Keeps the stored truss untouched, here and in the database, until `release`. */
+    /** Keeps the stored data untouched, here and in the database, until `release`. */
     hold() {
       held = true;
       clearTimeout(timer);

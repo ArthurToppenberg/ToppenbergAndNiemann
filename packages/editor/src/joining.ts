@@ -3,7 +3,7 @@
 
 import * as THREE from "three";
 import type { TrussPiece } from "@app/truss";
-import { TURNS, X, Y, Z, quarter, type Placed } from "./design-code";
+import { TURNS, X, Y, Z, quarter, type Placed } from "./design";
 
 /** A dragged piece moves in these steps (mm), and clicks onto an end it passes this close to. */
 const DRAG_STEP = 50;

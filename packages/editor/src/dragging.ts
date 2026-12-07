@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import type { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { TransformControls } from "three/addons/controls/TransformControls.js";
-import type { Placed } from "./design-code";
+import type { Placed } from "./design";
 import { dragDistance, type End } from "./joining";
 
 /** What a drag takes along, noted when it starts. */

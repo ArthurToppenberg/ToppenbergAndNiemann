@@ -4,4 +4,5 @@
 export * from "./model";
 export * from "./truss";
 export * from "./pieces";
+export * from "./data";
 export { TRUSS_STOCK } from "./stock";

@@ -11,9 +11,6 @@ export const cleanName = (value: unknown): string | null => {
   return name && name.length <= NAME_MAX ? name : null;
 };
 
-/** A truss code is base64url, "" when empty, and even a rig using all the stock is a few hundred characters. */
-export const isCode = (value: unknown): value is string => typeof value === "string" && /^[A-Za-z0-9_-]{0,4000}$/.test(value);
-
 export const isId = (value: unknown): value is number => Number.isInteger(value) && (value as number) > 0 && (value as number) < 2 ** 31;
 
 const PAGE = new RegExp(`^/(univers/\\d{1,10}(/(${SECTION_SLUGS.filter(Boolean).join("|")}))?)?$`);

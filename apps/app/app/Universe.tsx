@@ -9,6 +9,7 @@ import { Button } from "@app/ui/components/button";
 import { Logo } from "@app/ui/components/logo";
 import { createAutosave, type Autosave } from "../lib/autosave.ts";
 import { copy } from "../lib/copy.ts";
+import { storedPart } from "../lib/parts.ts";
 import { isSectionSlug } from "../lib/sections.ts";
 import type { User } from "../lib/session.ts";
 import { HardwareButton } from "./Hardware";
@@ -28,7 +29,7 @@ export function Universe({ user, universe }: { user: User; universe: UniverseDat
   const [opened] = useState(universe);
   // Only in the browser: autosave starts from what this browser may have kept, which the server can't see.
   const inBrowser = useSyncExternalStore(never, () => true, () => false);
-  const autosave = useMemo(() => (inBrowser ? createAutosave(opened.id, opened.truss) : null), [inBrowser, opened]);
+  const autosave = useMemo(() => (inBrowser ? createAutosave(opened.id, "truss", storedPart("truss", opened.parts.truss)) : null), [inBrowser, opened]);
 
   useEffect(() => {
     if (!autosave) return;

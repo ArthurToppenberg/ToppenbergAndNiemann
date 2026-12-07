@@ -6,7 +6,7 @@ Agreed with Arthur on 2026-12-07. One step at a time, in this order.
 |---|---|---|
 | 1 | Tests and CI checks | Done 2026-12-07. The CI job has not run yet |
 | 2 | Split the packages by domain | Done 2026-12-07 |
-| 3 | New saving system | Next |
+| 3 | New saving system | Done 2026-12-07 |
 
 ## 1. Tests and CI checks
 
@@ -42,7 +42,7 @@ Must hold:
 
 - The tests move with their code and their fixtures stay unchanged. Today `stage-3d`'s tests import
   `../../stage/test/flatten`, and `stage`'s tests read the stage designs in `apps/web`.
-- The order of `TRUSS_PIECES` does not change: saved universes store a piece as its index.
+- The order of `TRUSS_PIECES` does not change: saved universes store a piece as its index. (Until step 3.)
 - three.js stays out of what the server renders and out of the toolbox, and is still loaded lazily.
 - Update the `COPY packages/*/package.json` lines in the `Dockerfile`, the `@source` paths in both apps'
   `globals.css`, the lockfile, the package list in `CLAUDE.md`, and both READMEs.
@@ -74,15 +74,12 @@ UniversePart   (one row per universe and part)
 - One autosave and one endpoint handle any part. A save from a tab that has been open for a while must
   keep working across deploys, and requests sent with `keepalive` are limited to about 64 KB.
 
-Moving the existing universes:
+The old trusses are not moved (decided 2026-12-07): every universe starts with an empty one. One
+migration adds `universe_parts` and drops `trusses`, and the unused `designs` and `schema_steps`. The old
+design code is gone with them.
 
-1. A migration adds `UniversePart`. `trusses` stays, so the running app keeps working.
-2. A script reads each old code with the old decoder and writes the new data.
-   It must stop and report any non-empty code that gives no pieces or doesn't encode back to itself: a
-   damaged code decodes to nothing without an error, whatever the comment on `decodeDesign` says.
-3. Deploy. Nobody should be editing from the script until the deploy is done, and every browser should
-   show "Gemt" first: unsent changes are kept in the old format.
-4. Later, a migration drops `trusses`, and the unused `designs` and `schema_steps`.
+The image that runs before this step can't open a universe once the migration is applied, so push right
+after `pnpm db:deploy`.
 
 When two people edit the same part, the last save wins, as today. No revision numbers or conflict checks
 for now.
