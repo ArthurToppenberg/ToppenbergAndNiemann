@@ -8,7 +8,6 @@ WORKDIR /app
 
 # ---- install + build (full monorepo context) ----
 FROM base AS builder
-ARG APP=web
 ENV NEXT_TELEMETRY_DISABLED=1
 
 # Install from the manifests alone, so this layer is only rebuilt when
@@ -29,6 +28,7 @@ RUN pnpm install --frozen-lockfile
 
 # .dockerignore excludes **/node_modules, so this can't overwrite the install.
 COPY . .
+ARG APP=web
 # Next's incremental build cache lives outside the image layers. In CI,
 # buildkit-cache-dance (see .github/workflows/build.yml) saves/restores it
 # between runs; keep the target path in sync with its cache-map.
