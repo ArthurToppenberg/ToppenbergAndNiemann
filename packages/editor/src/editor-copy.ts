@@ -7,6 +7,7 @@ export const editorCopy: EditorLabels & { title: string; description: string } =
   toolbox: "Komponenter",
   left: "tilbage",
   backspace: "Backspace",
+  shift: "Hold Shift for at dreje 15°",
   detach: "Kobl fra",
   ground: "Sæt på gulvet",
   failed: "3D-visningen kunne ikke startes. Prøv en browser med WebGL.",

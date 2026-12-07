@@ -7,7 +7,7 @@ import { TABLE_WIDTH, djTable } from "@app/gear";
 import { person } from "@app/gear/person";
 import { Parts, createRenderer, disposeMeshes, studioLights } from "@app/render/3d";
 import { buildRig } from "@app/stage/engine";
-import { PIECES, type Piece, type Placed } from "./design";
+import { PIECES, posed, type Piece, type Placed } from "./design";
 import type { End } from "./joining";
 
 const BOOTH_PERSON = 560;
@@ -111,6 +111,8 @@ export function createModels(scene: THREE.Scene) {
   };
   const outline = new THREE.Box3Helper(new THREE.Box3(), "#ffffff");
   Object.assign(outline.material, { depthTest: false, transparent: true });
+  /** Stands and turns as the piece in the box does, so the box turns with it. */
+  const framed = new THREE.Group().add(outline);
 
   const paint = (group: THREE.Group, look: keyof typeof looks) =>
     group.traverse((o) => {
@@ -118,7 +120,11 @@ export function createModels(scene: THREE.Scene) {
     });
 
   /** Fits the white box around a piece. */
-  const frame = (mesh: THREE.Object3D) => outline.box.setFromObject(mesh).expandByScalar(40);
+  const frame = (mesh: THREE.Object3D) => {
+    outline.box.copy(templates.get(mesh.userData.piece)!.box).expandByScalar(40);
+    framed.position.copy(mesh.position);
+    framed.quaternion.copy(mesh.quaternion);
+  };
 
   /** The box around a piece standing the way `quaternion` turns it, at the origin. */
   const boxOf = (piece: Piece, quaternion: THREE.Quaternion) =>
@@ -129,17 +135,24 @@ export function createModels(scene: THREE.Scene) {
     paint,
     boxOf,
     /** The lowest point of several pieces, in mm above the floor. */
-    heightOf: (among: Iterable<Placed>) => Math.min(...Array.from(among, (p) => p.position.y + boxOf(p.piece, p.quaternion).min.y)),
+    heightOf: (among: Iterable<Placed>) =>
+      Math.min(
+        ...Array.from(among, (p) => {
+          const { position, quaternion } = posed(p);
+          return position.y + boxOf(p.piece, quaternion).min.y;
+        }),
+      ),
     /** Takes all pieces and their marks out of the scene. */
     clear() {
       rig.clear();
-      outline.removeFromParent();
+      framed.removeFromParent();
       centre.removeFromParent();
     },
     add(p: Placed): THREE.Group {
       const group = copy(p.piece);
-      group.position.copy(p.position);
-      group.quaternion.copy(p.quaternion);
+      const { position, quaternion } = posed(p);
+      group.position.copy(position);
+      group.quaternion.copy(quaternion);
       group.userData = { id: p.id, piece: p.piece.id };
       rig.add(group);
       return group;
@@ -147,7 +160,7 @@ export function createModels(scene: THREE.Scene) {
     /** Puts the white box around a piece. */
     select(mesh: THREE.Object3D) {
       frame(mesh);
-      scene.add(outline);
+      scene.add(framed);
     },
     showCentre(at: THREE.Vector3) {
       centre.position.copy(at);

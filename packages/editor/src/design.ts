@@ -2,14 +2,15 @@
 // in @app/truss, `LightsData` in @app/lights).
 
 import * as THREE from "three";
-import { LIGHT_PIECES, type LightPiece, type LightsData } from "@app/lights";
-import { TRUSS_PIECES, type PlacedPiece, type TrussData, type TrussPiece } from "@app/truss";
+import { LIGHT_PIECES, STAIRVILLE, type LightPiece, type LightsData, type PlacedLight } from "@app/lights";
+import { CHORD_R, TRUSS_PIECES, type PlacedPiece, type TrussData, type TrussPiece } from "@app/truss";
 
 export type Piece = TrussPiece | LightPiece;
 export const PIECES: Piece[] = [...TRUSS_PIECES, ...LIGHT_PIECES];
 export const isLight = (piece: Piece): piece is LightPiece => "light" in piece;
 
-export type Placed = { id: string; piece: Piece; position: THREE.Vector3; quaternion: THREE.Quaternion };
+/** `tilt` is how far a light is swung round the tube it is clamped to, in degrees (see `posed`); 0 for truss. */
+export type Placed = { id: string; piece: Piece; position: THREE.Vector3; quaternion: THREE.Quaternion; tilt: number };
 
 export const quarter = (axis: THREE.Vector3, turns: number) => new THREE.Quaternion().setFromAxisAngle(axis, (turns * Math.PI) / 2);
 export const X = new THREE.Vector3(1, 0, 0);
@@ -30,17 +31,42 @@ for (const x of [0, 1, 2, 3]) {
 /** The place in `TURNS` of the turn nearest to `q`. */
 export const turnOf = (q: THREE.Quaternion) => TURNS.reduce((best, t, i) => (Math.abs(t.dot(q)) > Math.abs(TURNS[best].dot(q)) ? i : best), 0);
 
+/** A turn of `degrees` about the vertical. */
+export const yawBy = (degrees: number) => new THREE.Quaternion().setFromAxisAngle(Y, THREE.MathUtils.degToRad(degrees));
+
+/** How far `q` is turned on from a quarter turn about the vertical, in whole degrees from 0 to 89. */
+export function yawOf(q: THREE.Quaternion): number {
+  // Turned that way, at least two of its own axes still lie flat: how far one of them is off the room's.
+  const flat = [X, Y, Z].map((axis) => axis.clone().applyQuaternion(q)).find((v) => Math.abs(v.y) < 0.5)!;
+  return (Math.round(THREE.MathUtils.radToDeg(Math.atan2(-flat.z, flat.x))) + 360) % 90;
+}
+
+/** `q` without its yaw: the quarter turns it is built on. */
+export const squared = (q: THREE.Quaternion) => yawBy(-yawOf(q)).multiply(q);
+
+/** From a clamped light's middle straight back to the middle of its tube. */
+const TO_TUBE = STAIRVILLE.reach + CHORD_R;
+
+/** Where a piece really is: at `position` and `quaternion`, a light then swung `tilt` round the tube behind it. */
+export function posed({ position, quaternion, tilt }: Placed) {
+  const swung = quaternion.clone().multiply(new THREE.Quaternion().setFromAxisAngle(X, THREE.MathUtils.degToRad(tilt)));
+  const back = new THREE.Vector3(0, 0, -TO_TUBE);
+  const tube = back.clone().applyQuaternion(quaternion).add(position);
+  return { position: tube.sub(back.applyQuaternion(swung)), quaternion: swung };
+}
+
 /** For a piece being placed. */
 export const newId = () => Math.random().toString(36).slice(2, 10);
 
-const saved = (pieces: Placed[]): PlacedPiece[] =>
-  pieces.map((p) => {
-    const [x, y, z] = p.position.toArray().map(Math.round);
-    return { id: p.id, type: p.piece.id, position: [x, y, z], turn: turnOf(p.quaternion) };
-  });
+const saved = (p: Placed): PlacedPiece => {
+  const [x, y, z] = p.position.toArray().map(Math.round);
+  return { id: p.id, type: p.piece.id, position: [x, y, z], turn: turnOf(squared(p.quaternion)), yaw: yawOf(p.quaternion) };
+};
 
-export const toData = (pieces: Placed[]): TrussData => ({ pieces: saved(pieces.filter((p) => !isLight(p.piece))) });
-export const toLights = (pieces: Placed[]): LightsData => ({ fixtures: saved(pieces.filter((p) => isLight(p.piece))) });
+export const toData = (pieces: Placed[]): TrussData => ({ pieces: pieces.filter((p) => !isLight(p.piece)).map(saved) });
+export const toLights = (pieces: Placed[]): LightsData => ({
+  fixtures: pieces.filter((p) => isLight(p.piece)).map((p) => ({ ...saved(p), tilt: p.tilt })),
+});
 
 /** How many more of a piece there are to build with: `stock` is how many there are, by piece id. */
 export const stockLeft = (stock: Record<string, number>, pieces: Placed[], piece: Piece) =>
@@ -50,14 +76,15 @@ export const stockLeft = (stock: Record<string, number>, pieces: Placed[], piece
  * The saved pieces to start with, no more of any than the stock holds. `complete` is false if that is not
  * all that was saved: unreadable, an unknown piece, or more pieces than there are.
  */
-function restore(list: PlacedPiece[] | undefined, types: Piece[], stock: Record<string, number>) {
+function restore(list: (PlacedPiece & Partial<PlacedLight>)[] | undefined, types: Piece[], stock: Record<string, number>) {
   const saved = Array.isArray(list) ? list : null;
   const pieces: Placed[] = [];
   for (const p of saved ?? []) {
     const piece = types.find((t) => t.id === p.type);
     const turn = TURNS[p.turn];
-    if (!piece || !turn || stockLeft(stock, pieces, piece) <= 0) continue;
-    pieces.push({ id: p.id, piece, position: new THREE.Vector3(...p.position), quaternion: turn.clone() });
+    if (!piece || !turn || !Number.isInteger(p.yaw) || stockLeft(stock, pieces, piece) <= 0) continue;
+    const quaternion = yawBy(p.yaw).multiply(turn);
+    pieces.push({ id: p.id, piece, position: new THREE.Vector3(...p.position), quaternion, tilt: p.tilt ?? 0 });
   }
   return { pieces, complete: saved !== null && pieces.length === saved.length };
 }

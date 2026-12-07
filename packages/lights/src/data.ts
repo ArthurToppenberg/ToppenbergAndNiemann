@@ -4,11 +4,21 @@
 import { parsePlaced, type PlacedPiece } from "@app/truss";
 import { LIGHT_PIECES } from "./pieces";
 
-/** `position` is the middle of the fixture, `turn` as for a truss piece. */
-export type LightsData = { fixtures: PlacedPiece[] };
+/**
+ * `tilt` is how far, in whole degrees from 0 to 359, the fixture is swung round the tube it is clamped to.
+ * `position`, `turn` and `yaw` are as before the swing.
+ */
+export type PlacedLight = PlacedPiece & { tilt: number };
+
+/** `position` is the middle of the fixture, `turn` and `yaw` as for a truss piece. */
+export type LightsData = { fixtures: PlacedLight[] };
+
+const isTilt = (tilt: number) => Number.isInteger(tilt) && tilt >= 0 && tilt < 360;
 
 /** `value` as lights data, or null if it isn't. */
 export function parseLightsData(value: unknown): LightsData | null {
-  const fixtures = parsePlaced((value as Partial<LightsData> | null)?.fixtures, LIGHT_PIECES);
-  return fixtures && { fixtures };
+  const given = (value as Partial<LightsData> | null)?.fixtures;
+  const placed = parsePlaced(given, LIGHT_PIECES);
+  if (!placed || !given!.every((f) => isTilt(f.tilt))) return null;
+  return { fixtures: placed.map((f, i) => ({ ...f, tilt: given![i].tilt })) };
 }

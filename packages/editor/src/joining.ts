@@ -1,11 +1,12 @@
 // How the placed pieces fit together: their ends, which are joined, and where a piece goes to join,
-// to come loose or to click on while dragged, and where a light clamps onto one. Plain geometry on the
-// pieces; nothing is drawn here.
+// to come loose or to click on while dragged, where a light clamps onto one and which lights are on it.
+// Pieces joined to each other share a yaw, so the quarter-turn sums are done without it and it is put back
+// after. Plain geometry on the pieces; nothing is drawn here.
 
 import * as THREE from "three";
 import { STAIRVILLE } from "@app/lights";
 import { CHORD_R, HALF } from "@app/truss";
-import { TURNS, X, Y, Z, quarter, turnOf, type Piece, type Placed } from "./design";
+import { TURNS, X, Y, Z, isLight, quarter, squared, turnOf, yawBy, yawOf, type Piece, type Placed } from "./design";
 
 /** A dragged piece moves in these steps (mm), and clicks onto an end it passes this close to. */
 const DRAG_STEP = 50;
@@ -13,7 +14,7 @@ const DRAG_SNAP = 120;
 /** How far (mm) a detached piece moves aside. Beyond DRAG_SNAP, so a drag doesn't click it straight back. */
 const DETACH_STEP = 300;
 
-export type End = { position: THREE.Vector3; dir: THREE.Vector3 };
+export type End = { position: THREE.Vector3; dir: THREE.Vector3; yaw: number };
 
 export const vec = (v: readonly [number, number, number]) => new THREE.Vector3(...v);
 
@@ -49,10 +50,11 @@ const endsOf = (p: Placed): End[] =>
   p.piece.ports.map((port) => ({
     position: vec(port.at).applyQuaternion(p.quaternion).add(p.position),
     dir: vec(port.dir).applyQuaternion(p.quaternion),
+    yaw: yawOf(p.quaternion),
   }));
 
-/** Two ends are joined when they meet face to face. */
-const joins = (a: End, b: End) => a.position.distanceTo(b.position) < 5 && a.dir.dot(b.dir) < -0.9;
+/** Two ends are joined when they meet face to face, their square profiles lined up. */
+const joins = (a: End, b: End) => a.position.distanceTo(b.position) < 5 && a.dir.dot(b.dir) < -0.9 && a.yaw === b.yaw;
 
 export const openEnds = (among: Placed[]): End[] => {
   const all = among.flatMap(endsOf);
@@ -79,8 +81,10 @@ export const assemblyOf = (first: Placed, pieces: Placed[]): Set<Placed> => {
 /** Where `piece` goes when its end number `by` is joined onto the open end `to`, spun `spins` quarter turns. */
 export function ontoEnd(piece: Piece, by: number, spins: number, to: End) {
   const port = piece.ports[by];
-  const axis = to.dir.clone().negate().round();
-  const quaternion = quarter(axis, spins % 4).multiply(aim(vec(port.dir), axis));
+  const yaw = yawBy(to.yaw);
+  const square = to.dir.clone().negate().applyQuaternion(yaw.clone().invert()).round();
+  const quaternion = yaw.clone().multiply(quarter(square, spins % 4).multiply(aim(vec(port.dir), square)));
+  const axis = square.applyQuaternion(yaw);
   const position = to.position.clone().sub(vec(port.at).applyQuaternion(quaternion));
   return { position, quaternion, joint: { at: to.position, axis } };
 }
@@ -108,7 +112,10 @@ export function ontoTruss(ray: THREE.Ray, on: Placed, spins: number) {
   from[across] = (Math.sign(hit[across]) || 1) * (HALF - CHORD_R);
   const spin = quarter(X, spins % 4);
   const along = new THREE.Vector3(Math.round(hit.x / DRAG_STEP) * DRAG_STEP, 0, 0);
-  const world = (v: THREE.Vector3) => v.applyQuaternion(on.quaternion).round();
+  // The section's directions in the room, before its yaw.
+  const yaw = yawBy(yawOf(on.quaternion));
+  const upright = squared(on.quaternion);
+  const world = (v: THREE.Vector3) => v.applyQuaternion(upright).round();
 
   const facing = world(out.applyQuaternion(spin));
   const run = world(X.clone());
@@ -118,9 +125,35 @@ export function ontoTruss(ray: THREE.Ray, on: Placed, spins: number) {
   if (score(run.clone().negate()) > score(run)) run.negate();
   const quaternion = TURNS[turnOf(new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(run, facing.clone().cross(run), facing)))].clone();
 
-  const centre = world(along.clone()).add(on.position);
-  const position = centre.clone().add(world(from.applyQuaternion(spin)));
-  return { position, quaternion, joint: { at: centre, axis: run } };
+  const centre = world(along).applyQuaternion(yaw).add(on.position);
+  const position = world(from.applyQuaternion(spin)).applyQuaternion(yaw).add(centre);
+  return { position, quaternion: yaw.clone().multiply(quaternion), joint: { at: centre, axis: run.applyQuaternion(yaw) } };
+}
+
+/** Whether `light` hangs on the straight section `on`, as `ontoTruss` puts it there or slid along it. */
+export function clampedOn(light: Placed, on: Placed): boolean {
+  if (!isLight(light.piece) || on.piece.part.kind !== "straight") return false;
+  const turn = on.quaternion.clone().invert();
+  const at = light.position.clone().sub(on.position).applyQuaternion(turn);
+  const facing = Z.clone().applyQuaternion(light.quaternion).applyQuaternion(turn);
+  const along = X.clone().applyQuaternion(light.quaternion).applyQuaternion(turn);
+  const near = (a: number, b: number) => Math.abs(a - b) < 5;
+  return (
+    Math.abs(along.x) > 0.99 &&
+    Math.abs(at.x) < on.piece.part.w / 2 + 5 &&
+    (["y", "z"] as const).some(
+      (face) =>
+        facing[face] * Math.sign(at[face]) > 0.99 &&
+        near(Math.abs(at[face]), HALF + STAIRVILLE.reach) &&
+        near(Math.abs(at[face === "y" ? "z" : "y"]), HALF - CHORD_R),
+    )
+  );
+}
+
+/** What moves when `chosen` does: everything joined to it, and the lights on any of that. */
+export function movedWith(chosen: Placed, pieces: Placed[]): Set<Placed> {
+  const joined = [...assemblyOf(chosen, pieces)];
+  return new Set([...joined, ...pieces.filter((light) => joined.some((on) => clampedOn(light, on)))]);
 }
 
 /**
@@ -130,13 +163,19 @@ export function ontoTruss(ray: THREE.Ray, on: Placed, spins: number) {
 export function detached(chosen: Placed, pieces: Placed[]): Placed {
   const others = pieces.filter((p) => p !== chosen);
   const theirs = others.flatMap(endsOf);
-  const held = endsOf(chosen).filter((a) => theirs.some((b) => joins(a, b)));
+  // The ways the ends it is held by point, before its yaw.
+  const yaw = yawBy(yawOf(chosen.quaternion));
+  const unyaw = yaw.clone().invert();
+  const held = endsOf(chosen)
+    .filter((a) => theirs.some((b) => joins(a, b)))
+    .map((end) => end.dir.applyQuaternion(unyaw));
   // Sideways, so it stays at its height: away from the ends it is held by...
-  const away = held.reduce((sum, end) => sum.sub(end.dir), new THREE.Vector3()).setY(0).round();
+  const away = held.reduce((sum, dir) => sum.sub(dir), new THREE.Vector3()).setY(0).round();
   if (Math.abs(away.x) > Math.abs(away.z)) away.set(Math.sign(away.x), 0, 0);
   else away.set(0, 0, Math.sign(away.z));
   // ...or, when those pull evenly or only up and down, across them.
-  if (away.lengthSq() === 0) away.copy(held.some((end) => Math.abs(end.dir.z) > 0.9) ? X : Z);
+  if (away.lengthSq() === 0) away.copy(held.some((dir) => Math.abs(dir.z) > 0.9) ? X : Z);
+  away.applyQuaternion(yaw);
   // The other way, or further, if that would only join it to something else.
   for (let distance = DETACH_STEP; ; distance += DETACH_STEP) {
     for (const sign of [1, -1]) {
@@ -159,7 +198,7 @@ export function dragDistance(k: "x" | "y" | "z", raw: number, mine: End[], other
       gap[k] -= raw;
       const along = gap[k];
       gap[k] = 0;
-      if (own.dir.dot(other.dir) < -0.9 && gap.length() < 5 && Math.abs(along) < nearest) {
+      if (own.dir.dot(other.dir) < -0.9 && own.yaw === other.yaw && gap.length() < 5 && Math.abs(along) < nearest) {
         nearest = Math.abs(along);
         delta = raw + along;
       }

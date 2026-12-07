@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowDownToLine, Delete, Unlink } from "lucide-react";
+import { ArrowBigUp, ArrowDownToLine, Delete, Unlink } from "lucide-react";
 import { Button } from "@app/ui/components/button";
 import { cn } from "@app/ui/lib/utils";
 import type { EditorState, MountedEditor } from "./editor-engine";
@@ -43,6 +43,8 @@ export type EditorLabels = {
   left: string;
   /** The Backspace key's name, shown while a piece is selected: it deletes it. */
   backspace: string;
+  /** Shown while a piece is selected: Shift turns it in small steps. */
+  shift: string;
   /** The button shown while the selected piece is joined to others: it moves it clear of them. */
   detach: string;
   /** The button shown while no piece touches the floor: it moves them all down onto it. */
@@ -178,7 +180,7 @@ export function StageEditorProvider({
     const turn = TURN_KEYS.find((k) => k.key === e.key.toLowerCase());
     if (turn) {
       e.preventDefault();
-      editor.current?.turn(turn.way);
+      editor.current?.turn(turn.way, e.shiftKey);
     }
     if (END_KEYS.includes(e.key)) {
       e.preventDefault();
@@ -270,10 +272,16 @@ export function StageView({ className, children }: { className?: string; childre
         ))}
       </div>
       {state.selected && (
-        <kbd className={`pointer-events-none absolute left-3 top-3 flex h-8 gap-1.5 px-2 font-display text-sm font-bold ${KEY}`}>
-          <Delete className="size-4" aria-hidden />
-          {labels.backspace}
-        </kbd>
+        <div className="pointer-events-none absolute left-3 top-3 flex gap-2">
+          <kbd className={`flex h-8 gap-1.5 px-2 font-display text-sm font-bold ${KEY}`}>
+            <Delete className="size-4" aria-hidden />
+            {labels.backspace}
+          </kbd>
+          <kbd className={`flex h-8 gap-1.5 px-2 font-display text-sm font-bold ${KEY}`}>
+            <ArrowBigUp className="size-4" aria-hidden />
+            {labels.shift}
+          </kbd>
+        </div>
       )}
       {state.joined && (
         <Button size="sm" className="absolute bottom-3 left-1/2 -translate-x-1/2" onClick={detach}>
