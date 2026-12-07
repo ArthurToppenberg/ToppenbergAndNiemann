@@ -10,10 +10,12 @@ export const CHANNELS = 512;
 const HELPER_PORT = 5336;
 /** How often the page looks for the helper again while it isn't there. */
 const RETRY_MS = 3000;
+/** The helper reports its frame rate every second: with none for this long, it is not shown any more. */
+const STALE_MS = 3000;
 
 /** The helper is pinned to a tag, so a later push can't change what runs on the PC. When the helper
  * changes: tag it again (dmx-helper-v2 ...), and change the tag here and in install.ps1. */
-const HELPER_TAG = "dmx-helper-v1";
+const HELPER_TAG = "dmx-helper-v2";
 const REPO = "ArthurToppenberg/ToppenbergAndNiemann";
 const TAG = /^dmx-helper-v(\d+)$/;
 const raw = (tag: string) => `https://raw.githubusercontent.com/${REPO}/${tag}/apps/dmx-helper`;
@@ -44,6 +46,11 @@ export type HelperStatus = "missing" | "nodongle" | "ready";
 
 let status: HelperStatus = "missing";
 let update: string | null = null;
+/** Frames per second the helper really sends, as it last said. null when it says none. */
+let rate: number | null = null;
+/** Counts the reports, so the page can pulse on each. */
+let beat = 0;
+let stale: ReturnType<typeof setTimeout> | undefined;
 let checked = false;
 let socket: WebSocket | null = null;
 let started = false;
@@ -98,6 +105,17 @@ function connect() {
     try {
       const message = JSON.parse(String(event.data));
       change(message.dongle ? "ready" : "nodongle");
+      // A helper from before v2 says no rate; -1 is "not measured yet".
+      if (typeof message.rate === "number" && message.rate >= 0) {
+        rate = message.rate;
+        beat++;
+        clearTimeout(stale);
+        stale = setTimeout(() => {
+          rate = null;
+          notify();
+        }, STALE_MS);
+        notify();
+      }
       // A helper from before versions existed says none at all: older than v1. One started by hand says "".
       void checkForUpdate(typeof message.version === "string" ? message.version : "dmx-helper-v0");
     } catch {
@@ -107,6 +125,8 @@ function connect() {
   ws.onclose = () => {
     if (socket === ws) socket = null;
     checked = false; // The helper may come back as a newer one.
+    clearTimeout(stale);
+    rate = null;
     if (update) {
       update = null;
       notify();
@@ -124,6 +144,10 @@ export const dmxHelper = {
   get: () => status,
   /** The newest tag, when the running helper is older than it. */
   getUpdate: () => update,
+  /** The frames per second the helper really sends, or null while it says none. */
+  getRate: () => rate,
+  /** Goes up with every report of the rate. */
+  getBeat: () => beat,
   /** Starts looking for the helper, and keeps looking. Once per page load. */
   start() {
     if (started) return;

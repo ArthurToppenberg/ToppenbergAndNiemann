@@ -7,7 +7,7 @@
 $ErrorActionPreference = 'Stop'
 
 # The version of the helper that gets installed. Change it together with the command in tn app.
-$Tag = 'dmx-helper-v1'
+$Tag = 'dmx-helper-v2'
 $Source = "https://raw.githubusercontent.com/ArthurToppenberg/ToppenbergAndNiemann/$Tag/apps/dmx-helper/dmx-helper.ps1"
 $Port = 5336
 

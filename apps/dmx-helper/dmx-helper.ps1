@@ -66,8 +66,9 @@ public static class D2xx
 // Protocol, on ws://127.0.0.1:PORT/ :
 //   page -> helper: a binary message of 1 to 512 bytes. Byte n is the level (0-255) of channel n+1.
 //                   Channels past the end of the message are set to 0.
-//   helper -> page: a text message {"dongle":true,"version":"dmx-helper-v1"} (dongle false when it has none,
-//                   version "" when it has none), on connecting and whenever the dongle changes.
+//   helper -> page: a text message {"dongle":true,"version":"dmx-helper-v2","rate":33} (dongle false when it
+//                   has none, version "" when it has none; rate is the frames really sent per second, -1 until
+//                   the first second has gone by), on connecting, whenever the dongle changes, and every second.
 //   When the last page disconnects, every channel goes to 0.
 public static class DmxHelper
 {
@@ -78,6 +79,9 @@ public static class DmxHelper
     static readonly List<WebSocket> clients = new List<WebSocket>();
     static volatile bool running;
     static volatile bool dongle;
+    static long frames; // Frames sent so far: counted by the sender, read by the reporter.
+    static volatile int rate = -1; // Frames per second over the last second, -1 until it is known.
+    static readonly object say = new object(); // A socket takes one send at a time.
     static HttpListener listener;
     static Thread sender;
     static string[] allowed;
@@ -112,6 +116,9 @@ public static class DmxHelper
         Thread server = new Thread(AcceptLoop);
         server.IsBackground = true;
         server.Start();
+        Thread reporter = new Thread(ReportLoop);
+        reporter.IsBackground = true;
+        reporter.Start();
     }
 
     static bool OnConsoleEvent(uint type)
@@ -143,18 +150,47 @@ public static class DmxHelper
         if (dongle == value) return;
         dongle = value;
         Console.WriteLine(value ? "Dongle found: sending DMX." : "No dongle: plug in the OpenDMX dongle.");
+        SayToAll();
+    }
+
+    static void SayToAll()
+    {
         WebSocket[] all;
         lock (clients) { all = clients.ToArray(); }
         foreach (WebSocket ws in all)
         {
-            try { Say(ws).Wait(1000); } catch (Exception) { }
+            try { Say(ws); } catch (Exception) { }
         }
     }
 
-    static Task Say(WebSocket ws)
+    // Tells one page the state. Blocks for at most a second, and never while another send is going.
+    static void Say(WebSocket ws)
     {
-        byte[] message = Encoding.ASCII.GetBytes("{\"dongle\":" + (dongle ? "true" : "false") + ",\"version\":\"" + version + "\"}");
-        return ws.SendAsync(new ArraySegment<byte>(message), WebSocketMessageType.Text, true, CancellationToken.None);
+        // The rate is a whole number, so the text is the same on a PC set to any language.
+        byte[] message = Encoding.ASCII.GetBytes("{\"dongle\":" + (dongle ? "true" : "false") + ",\"version\":\"" + version + "\",\"rate\":" + (dongle ? rate : 0) + "}");
+        lock (say)
+        {
+            ws.SendAsync(new ArraySegment<byte>(message), WebSocketMessageType.Text, true, CancellationToken.None).Wait(1000);
+        }
+    }
+
+    // Once a second: how many frames really went out, told to every page. Apart from the sender, so a slow
+    // page can never hold up a frame.
+    static void ReportLoop()
+    {
+        Stopwatch clock = Stopwatch.StartNew();
+        long lastFrames = Interlocked.Read(ref frames);
+        long lastTime = 0;
+        while (running)
+        {
+            Thread.Sleep(1000);
+            long now = clock.ElapsedMilliseconds;
+            long count = Interlocked.Read(ref frames);
+            if (now > lastTime) rate = (int)Math.Round((count - lastFrames) * 1000.0 / (now - lastTime));
+            lastFrames = count;
+            lastTime = now;
+            SayToAll();
+        }
     }
 
     // The microseconds are waited out by looping: Sleep is far too coarse for the break.
@@ -217,6 +253,7 @@ public static class DmxHelper
                     SetDongle(false);
                     continue;
                 }
+                Interlocked.Increment(ref frames);
             }
             catch (Exception) { SetDongle(false); Thread.Sleep(1000); continue; }
             next += FrameMs;
@@ -259,7 +296,7 @@ public static class DmxHelper
             ws = context.WebSocket;
             lock (clients) { clients.Add(ws); }
             Console.WriteLine("Page connected.");
-            await Say(ws);
+            Say(ws);
             byte[] buffer = new byte[1024];
             bool tooLong = false; // true while the pieces of a message longer than the buffer go by
             while (ws.State == WebSocketState.Open)

@@ -12,6 +12,19 @@ body {
   line-height: 1.4;
 }
 
+/* One beat of the DMX rate readout, each time the helper reports. */
+@keyframes heartbeat {
+  0% {
+    transform: scale(1);
+  }
+  20% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 /* The workspace fills the window and never scrolls, so no room is kept for a scrollbar. */
 html {
   scrollbar-gutter: auto;

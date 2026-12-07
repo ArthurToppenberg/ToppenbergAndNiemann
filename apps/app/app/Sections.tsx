@@ -3,6 +3,7 @@ import { ArrowRight, Box, Lightbulb, Play, SlidersVertical } from "lucide-react"
 import { Button } from "@app/ui/components/button";
 import { copy } from "../lib/copy.ts";
 import { SECTION_SLUGS, sectionPath, type SectionSlug } from "../lib/sections.ts";
+import { Heartbeat } from "./Heartbeat";
 
 const t = copy.sections;
 
@@ -36,6 +37,7 @@ export function Sections({ universeId, current }: { universeId: number; current:
           </Fragment>
         );
       })}
+      <Heartbeat />
     </nav>
   );
 }
