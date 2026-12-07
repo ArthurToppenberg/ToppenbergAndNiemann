@@ -84,3 +84,9 @@ The table (1.5 × 0.7 m, 1 m high) and how the gear is spaced on it are assumed,
 and drops material 2, the hair cards, which need textures we don't ship. `src/person-mesh.ts` holds
 the result as base64 (16-bit positions and triangle numbers) under the licence text. `load.mjs`
 points at the three.js in this repository. `emit.py` writes the file from `person.json`.
+
+## Lighting
+
+| Folder | Source | Contents | Used for the models |
+|---|---|---|---|
+| `stairville-led-bar-240-8-rgb/` | https://images.static-thomann.de/pics/atg/atgdata/document/manual/c_294835_512674_v7_en_online.pdf (Thomann, V7, 30.01.2023) | User manual, English, for the Stairville LED Bar 240/8 RGB DMX 30° | No, not yet |

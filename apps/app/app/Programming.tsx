@@ -47,7 +47,9 @@ const Fader = memo(function Fader({ channel }: { channel: number }) {
   const [active, setAct] = useState(() => isActive(channel));
   return (
     <div className="flex w-12 shrink-0 flex-col items-center gap-2">
-      <span className="text-xs text-muted-foreground">{channel}</span>
+      <span className="flex h-6 w-11 items-center justify-center rounded-[2px] border border-black/70 bg-gradient-to-b from-zinc-200 to-zinc-300 text-xs leading-none font-bold tabular-nums text-zinc-900 shadow-[0_1px_2px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.7)]">
+        {channel}
+      </span>
       <Slider
         orientation="vertical"
         min={0}

@@ -71,12 +71,8 @@ export const copy = {
   },
   hardware: {
     title: "DMX",
-    ready: "Klar",
-    missingTitle: "DMX-hjælperen kører ikke",
     missing: "For at sende DMX skal et lille program køre på din Windows-computer, hvor OpenDMX-donglen sidder. Åbn PowerShell, og kør:",
     download: "Eller hent programmet",
-    nodongle: "DMX-hjælperen kører, men finder ikke OpenDMX-donglen. Sæt den i computeren.",
-    connected: "Forbundet til OpenDMX-donglen.",
   },
   programming: {
     title: "DMX",
