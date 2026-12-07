@@ -5,10 +5,16 @@ import { ArrowDownToLine, Delete, Unlink } from "lucide-react";
 import { Button } from "@app/ui/components/button";
 import { cn } from "@app/ui/lib/utils";
 import type { EditorState, MountedEditor } from "./editor-engine";
+import { LIGHT_PIECES, type LightsData } from "@app/lights";
 import { TRUSS_PIECES, type TrussData } from "@app/truss";
 import type { Turn, TurnKeys } from "./turn-hints";
 
 const NOTHING: TrussData = { pieces: [] };
+const NO_LIGHTS: LightsData = { fixtures: [] };
+const NONE: Record<string, number> = {};
+
+/** What the toolbox can show. */
+const TOOLBOXES = { truss: TRUSS_PIECES, lights: LIGHT_PIECES };
 
 /** The look of a keyboard key. */
 const KEY = "items-center justify-center border border-b-4 border-ink bg-bone text-ink";
@@ -81,8 +87,11 @@ export function StageEditorProvider({
   labels,
   stock,
   design: initialDesign = NOTHING,
+  lightStock = NONE,
+  lights: initialLights = NO_LIGHTS,
   onLoad,
   onDesign,
+  onLights,
   children,
 }: {
   labels: EditorLabels;
@@ -90,20 +99,26 @@ export function StageEditorProvider({
   stock: Record<string, number>;
   /** The design to start with, as `onDesign` gave it. Read once. */
   design?: TrussData;
-  /** Called once the starting design is built; `complete` is false if some of it could not be. */
-  onLoad?: (complete: boolean) => void;
+  /** The same for the lights; without it there are none to place. */
+  lightStock?: Record<string, number>;
+  /** The lights to start with, as `onLights` gave them. Read once. */
+  lights?: LightsData;
+  /** Called once the starting design is built; false for whatever of it could not be. */
+  onLoad?: (complete: { truss: boolean; lights: boolean }) => void;
   /** Called with the design on screen, once loaded and after every change. */
   onDesign?: (design: TrussData) => void;
+  /** The same for the lights. */
+  onLights?: (lights: LightsData) => void;
   children: ReactNode;
 }) {
   /** What a view that mounts builds: the starting design, then whatever was last on screen. */
-  const latest = useRef(initialDesign);
+  const latest = useRef({ design: initialDesign, lights: initialLights });
   const firstLoad = useRef(onLoad);
   const editor = useRef<MountedEditor>(null);
   const turnKeys = useRef<TurnKeys>({});
   const endKeys = useRef<HTMLElement[]>([]);
   const [host, setHost] = useState<HTMLDivElement | null>(null);
-  const [state, setState] = useState<EditorState>({ tool: null, selected: false, joined: false, floating: false, left: {}, design: NOTHING });
+  const [state, setState] = useState<EditorState>({ tool: null, selected: false, joined: false, floating: false, left: {}, design: NOTHING, lights: NO_LIGHTS });
   const [previews, setPreviews] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
 
@@ -114,12 +129,13 @@ export function StageEditorProvider({
       .then(({ mountEditor }) => {
         if (cancelled) return;
         const changed = (next: EditorState) => {
-          latest.current = next.design;
+          latest.current = { design: next.design, lights: next.lights };
           setState(next);
         };
-        editor.current = mountEditor(host, stock, turnKeys.current, endKeys.current, changed, latest.current);
+        const { design, lights } = latest.current;
+        editor.current = mountEditor(host, { ...stock, ...lightStock }, turnKeys.current, endKeys.current, changed, design, lights);
         setPreviews(editor.current.previews);
-        firstLoad.current?.(editor.current.complete);
+        firstLoad.current?.({ truss: editor.current.complete, lights: editor.current.lightsComplete });
         firstLoad.current = undefined;
         setStatus("ready");
       })
@@ -130,11 +146,15 @@ export function StageEditorProvider({
       editor.current = null;
       setStatus("loading");
     };
-  }, [host, stock]);
+  }, [host, stock, lightStock]);
 
   useEffect(() => {
     if (status === "ready") onDesign?.(state.design);
   }, [state.design, status, onDesign]);
+
+  useEffect(() => {
+    if (status === "ready") onLights?.(state.lights);
+  }, [state.lights, status, onLights]);
 
   const setTool = useCallback((id: string | null) => editor.current?.setTool(id), []);
   const detach = useCallback(() => editor.current?.detach(), []);
@@ -175,11 +195,11 @@ export function StageEditorProvider({
 }
 
 /** The pieces to build with, as buttons that pick one up: one column where narrow, more where there is room. */
-export function StageToolbox({ className }: { className?: string }) {
+export function StageToolbox({ kind = "truss", className }: { kind?: keyof typeof TOOLBOXES; className?: string }) {
   const { labels, state, previews, setTool } = useEditor();
   return (
     <div className={cn("grid auto-rows-max grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2", className)}>
-      {TRUSS_PIECES.map((piece) => {
+      {TOOLBOXES[kind].map((piece) => {
         const picked = state.tool === piece.id;
         return (
           <Button

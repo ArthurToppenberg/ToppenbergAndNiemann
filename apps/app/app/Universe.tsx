@@ -7,9 +7,9 @@ import type { UniverseData } from "@app/db";
 import { preloadEditor } from "@app/editor";
 import { Button } from "@app/ui/components/button";
 import { Logo } from "@app/ui/components/logo";
-import { createAutosave, type Autosave } from "../lib/autosave.ts";
+import { combined, createAutosave, type Autosave } from "../lib/autosave.ts";
 import { copy } from "../lib/copy.ts";
-import { storedPart } from "../lib/parts.ts";
+import { storedPart, type Part } from "../lib/parts.ts";
 import { isSectionSlug } from "../lib/sections.ts";
 import type { User } from "../lib/session.ts";
 import { HardwareButton } from "./Hardware";
@@ -29,26 +29,34 @@ export function Universe({ user, universe }: { user: User; universe: UniverseDat
   const [opened] = useState(universe);
   // Only in the browser: autosave starts from what this browser may have kept, which the server can't see.
   const inBrowser = useSyncExternalStore(never, () => true, () => false);
-  const autosave = useMemo(() => (inBrowser ? createAutosave(opened.id, "truss", storedPart("truss", opened.parts.truss)) : null), [inBrowser, opened]);
+  const autosaves = useMemo(() => {
+    if (!inBrowser) return null;
+    const of = (part: Part) => createAutosave(opened.id, part, storedPart(part, opened.parts[part]));
+    return { truss: of("truss"), lights: of("lights") };
+  }, [inBrowser, opened]);
 
   useEffect(() => {
-    if (!autosave) return;
+    if (!autosaves) return;
     // Fetched now, whichever section is open: the network may be gone by the time it is needed.
     preloadEditor().catch(() => {});
-    return autosave.start();
-  }, [autosave]);
+    const stops = Object.values(autosaves).map((autosave) => autosave.start());
+    return () => stops.forEach((stop) => stop());
+  }, [autosaves]);
 
-  return autosave && <Open user={user} name={universe.name} id={universe.id} autosave={autosave} />;
+  return autosaves && <Open user={user} name={universe.name} id={universe.id} autosaves={autosaves} />;
 }
 
-function Open({ user, id, name, autosave }: { user: User; id: number; name: string; autosave: Autosave }) {
-  const { status, dirty, held } = useSyncExternalStore(autosave.subscribe, autosave.state, autosave.state);
+function Open({ user, id, name, autosaves }: { user: User; id: number; name: string; autosaves: Record<Part, Autosave> }) {
+  const { truss, lights } = autosaves;
+  const trussState = useSyncExternalStore(truss.subscribe, truss.state, truss.state);
+  const lightsState = useSyncExternalStore(lights.subscribe, lights.state, lights.state);
+  const { status, dirty, held } = combined([trussState, lightsState]);
   const last = usePathname().split("/")[3] ?? "";
   const section = isSectionSlug(last) ? last : "";
 
   return (
     <main className="flex h-svh flex-col overflow-hidden">
-      <TopBar user={user} unsaved={dirty} onLeave={autosave.leave}>
+      <TopBar user={user} unsaved={dirty} onLeave={() => Object.values(autosaves).forEach((autosave) => autosave.leave())}>
         {/* A full page load: the browser then asks if something has not reached the database. */}
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <a href="/" title={copy.universes.heading} aria-label={copy.universes.heading} className="shrink-0">
@@ -63,13 +71,13 @@ function Open({ user, id, name, autosave }: { user: User; id: number; name: stri
       {held && (
         <div role="alert" className="flex shrink-0 flex-wrap items-center gap-2 border-b bg-card px-3 py-2">
           <p className="text-signal">{copy.save.incomplete}</p>
-          <Button size="sm" onClick={autosave.release}>
+          <Button size="sm" onClick={() => Object.values(autosaves).forEach((autosave) => autosave.release())}>
             {copy.save.anyway}
           </Button>
         </div>
       )}
 
-      {section === "" ? <Workspace autosave={autosave} /> : section === "programmering" ? <Programming /> : <WorkInProgress />}
+      {section === "" ? <Workspace truss={truss} lights={lights} /> : section === "programmering" ? <Programming /> : <WorkInProgress />}
 
       <Sections universeId={id} current={section} />
     </main>

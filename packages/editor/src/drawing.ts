@@ -7,8 +7,7 @@ import { TABLE_WIDTH, djTable } from "@app/gear";
 import { person } from "@app/gear/person";
 import { Parts, createRenderer, disposeMeshes, studioLights } from "@app/render/3d";
 import { buildRig } from "@app/stage/engine";
-import { TRUSS_PIECES, type TrussPiece } from "@app/truss";
-import type { Placed } from "./design";
+import { PIECES, type Piece, type Placed } from "./design";
 import type { End } from "./joining";
 
 const BOOTH_PERSON = 560;
@@ -90,11 +89,11 @@ export function createModels(scene: THREE.Scene) {
 
   // Each piece's meshes are built once; copies in the scene share their geometry and materials.
   const templates = new Map<string, { group: THREE.Group; box: THREE.Box3 }>();
-  for (const piece of TRUSS_PIECES) {
+  for (const piece of PIECES) {
     const group = buildRig([piece.part]);
     templates.set(piece.id, { group, box: new THREE.Box3().setFromObject(group) });
   }
-  const copy = (piece: TrussPiece) => templates.get(piece.id)!.group.clone();
+  const copy = (piece: Piece) => templates.get(piece.id)!.group.clone();
 
   const rig = new THREE.Group();
   const markers = new THREE.Group();
@@ -122,7 +121,7 @@ export function createModels(scene: THREE.Scene) {
   const frame = (mesh: THREE.Object3D) => outline.box.setFromObject(mesh).expandByScalar(40);
 
   /** The box around a piece standing the way `quaternion` turns it, at the origin. */
-  const boxOf = (piece: TrussPiece, quaternion: THREE.Quaternion) =>
+  const boxOf = (piece: Piece, quaternion: THREE.Quaternion) =>
     templates.get(piece.id)!.box.clone().applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(quaternion));
 
   return {
@@ -209,7 +208,7 @@ export function drawPreviews(): Record<string, string> {
   const aspect = PREVIEW.w / PREVIEW.h;
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 20000);
   const previews: Record<string, string> = {};
-  for (const piece of TRUSS_PIECES) {
+  for (const piece of PIECES) {
     const model = buildRig([piece.part]);
     scene.add(model);
     const box = new THREE.Box3().setFromObject(model);

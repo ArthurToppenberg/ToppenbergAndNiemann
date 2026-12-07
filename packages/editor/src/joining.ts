@@ -1,9 +1,11 @@
 // How the placed pieces fit together: their ends, which are joined, and where a piece goes to join,
-// to come loose or to click on while dragged. Plain geometry on the pieces; nothing is drawn here.
+// to come loose or to click on while dragged, and where a light clamps onto one. Plain geometry on the
+// pieces; nothing is drawn here.
 
 import * as THREE from "three";
-import type { TrussPiece } from "@app/truss";
-import { TURNS, X, Y, Z, quarter, type Placed } from "./design";
+import { STAIRVILLE } from "@app/lights";
+import { CHORD_R, HALF } from "@app/truss";
+import { TURNS, X, Y, Z, quarter, turnOf, type Piece, type Placed } from "./design";
 
 /** A dragged piece moves in these steps (mm), and clicks onto an end it passes this close to. */
 const DRAG_STEP = 50;
@@ -26,7 +28,7 @@ function aim(from: THREE.Vector3, to: THREE.Vector3): THREE.Quaternion {
  * For each of a piece's ends, the first end it is interchangeable with. The quarter turns that map the
  * piece's ends onto themselves leave it looking the same, so ends they carry onto each other are alike.
  */
-function sameEnds(piece: TrussPiece): number[] {
+function sameEnds(piece: Piece): number[] {
   const ports = piece.ports.map((p) => ({ at: vec(p.at), dir: vec(p.dir) }));
   const find = (at: THREE.Vector3, dir: THREE.Vector3) => ports.findIndex((p) => p.at.distanceTo(at) < 1 && p.dir.dot(dir) > 0.99);
   const same = ports.map((_, i) => i);
@@ -38,7 +40,7 @@ function sameEnds(piece: TrussPiece): number[] {
 }
 
 /** The ends a piece joined by end `by` could be joined by instead: one of each kind but the joined one's. */
-export function otherEnds(piece: TrussPiece, by: number): number[] {
+export function otherEnds(piece: Piece, by: number): number[] {
   const same = sameEnds(piece);
   return same.flatMap((s, i) => (s === i && s !== same[by] ? [i] : []));
 }
@@ -75,12 +77,50 @@ export const assemblyOf = (first: Placed, pieces: Placed[]): Set<Placed> => {
 };
 
 /** Where `piece` goes when its end number `by` is joined onto the open end `to`, spun `spins` quarter turns. */
-export function ontoEnd(piece: TrussPiece, by: number, spins: number, to: End) {
+export function ontoEnd(piece: Piece, by: number, spins: number, to: End) {
   const port = piece.ports[by];
   const axis = to.dir.clone().negate().round();
   const quaternion = quarter(axis, spins % 4).multiply(aim(vec(port.dir), axis));
   const position = to.position.clone().sub(vec(port.at).applyQuaternion(quaternion));
   return { position, quaternion, joint: { at: to.position, axis } };
+}
+
+/**
+ * Where a light goes when it clamps onto the straight section `on`, at the side the line of sight `ray`
+ * hits: along the section, onto the chord nearest there, its brackets reaching in and its LEDs facing out.
+ * `spins` quarter turns take it round the section to its other sides. Null for any other piece, and at the
+ * section's ends.
+ */
+export function ontoTruss(ray: THREE.Ray, on: Placed, spins: number) {
+  if (on.piece.part.kind !== "straight") return null;
+  // In the section's own frame it runs along x, its middle in the origin.
+  const turn = on.quaternion.clone().invert();
+  const local = new THREE.Ray(ray.origin.clone().sub(on.position).applyQuaternion(turn), ray.direction.clone().applyQuaternion(turn));
+  const half = on.piece.part.w / 2;
+  const hit = local.intersectBox(new THREE.Box3(new THREE.Vector3(-half, -HALF, -HALF), new THREE.Vector3(half, HALF, HALF)), new THREE.Vector3());
+  if (!hit) return null;
+  const face = (["y", "z"] as const).find((k) => Math.abs(Math.abs(hit[k]) - HALF) < 0.5);
+  if (!face) return null;
+  const across = face === "y" ? "z" : "y";
+  const out = new THREE.Vector3();
+  out[face] = Math.sign(hit[face]);
+  const from = out.clone().multiplyScalar(HALF + STAIRVILLE.reach);
+  from[across] = (Math.sign(hit[across]) || 1) * (HALF - CHORD_R);
+  const spin = quarter(X, spins % 4);
+  const along = new THREE.Vector3(Math.round(hit.x / DRAG_STEP) * DRAG_STEP, 0, 0);
+  const world = (v: THREE.Vector3) => v.applyQuaternion(on.quaternion).round();
+
+  const facing = world(out.applyQuaternion(spin));
+  const run = world(X.clone());
+  // Which way along the section it lies: upwards, or else to the right as seen from in front of it.
+  const right = Y.clone().cross(facing);
+  const score = (v: THREE.Vector3) => v.y * 100 + v.dot(right) * 10 + v.x + v.z / 10;
+  if (score(run.clone().negate()) > score(run)) run.negate();
+  const quaternion = TURNS[turnOf(new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(run, facing.clone().cross(run), facing)))].clone();
+
+  const centre = world(along.clone()).add(on.position);
+  const position = centre.clone().add(world(from.applyQuaternion(spin)));
+  return { position, quaternion, joint: { at: centre, axis: run } };
 }
 
 /**

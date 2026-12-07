@@ -2,7 +2,7 @@
 // truss, lights and gear each have a ./2d.
 
 import { SmokeMachine, Speaker, Subwoofer, Table } from "@app/gear/2d";
-import { LedPar, LightBar, MovingHead } from "@app/lights/2d";
+import { LedPar, LightBar, MovingHead, Stairville } from "@app/lights/2d";
 import type { Model2D } from "@app/render/2d";
 import { Truss } from "@app/truss/2d";
 import type { PartKind, StagePart } from "./model";
@@ -21,7 +21,7 @@ export const models: Record<PartKind, { draw: Model2D<StagePart>; layer: number 
   subwoofer: { draw: Subwoofer, layer: 2 },
   smoke: { draw: SmokeMachine, layer: 2 },
   euro: { draw: LightBar, layer: 3 },
-  stairville: { draw: LightBar, layer: 3 },
+  stairville: { draw: Stairville, layer: 3 },
   moving: { draw: MovingHead, layer: 3 },
   par: { draw: LedPar, layer: 3 },
 };

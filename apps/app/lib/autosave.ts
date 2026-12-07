@@ -27,6 +27,16 @@ export type SaveState = {
   held: boolean;
 };
 
+/** The statuses, the one most in need of attention first. */
+const WORST: SaveStatus[] = ["missing", "login", "unsaved", "unreachable", "offline", "saving", "local", "saved"];
+
+/** The state of several parts as one: what the page shows. */
+export const combined = (states: SaveState[]): SaveState => ({
+  status: WORST.find((status) => states.some((s) => s.status === status))!,
+  dirty: states.some((s) => s.dirty),
+  held: states.some((s) => s.held),
+});
+
 /** Quiet time after the last change before it is sent, ms. */
 const DEBOUNCE = 2000;
 const RETRY_MAX = 30_000;

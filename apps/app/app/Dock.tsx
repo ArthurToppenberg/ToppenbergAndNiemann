@@ -68,7 +68,7 @@ function Components() {
           </Button>
         ))}
       </div>
-      {kind === "truss" && <StageToolbox className="min-h-0 flex-1 content-start overflow-y-auto overscroll-contain p-2" />}
+      <StageToolbox kind={kind} className="min-h-0 flex-1 content-start overflow-y-auto overscroll-contain p-2" />
     </div>
   );
 }

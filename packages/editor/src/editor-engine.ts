@@ -11,18 +11,21 @@
 // end instead. Ends the piece's symmetry makes alike (both ends of a straight, a corner's two legs, a tee's
 // two arms) count as one. The DJ booth always stands at the origin. The scene is in mm, y up.
 // There are only as many of each piece to build with as the stock holds; a saved design with more loses the extras.
-// The pieces are also given out as `TrussData`, which tn app saves.
+// A light placed by pointing at the side of a straight section clamps onto it, R taking it round the section;
+// elsewhere it stands on the floor on its brackets. It stays where it is put when the truss is moved.
+// The truss is given out as `TrussData` and the lights as `LightsData`, which tn app saves.
 // Browser only; editor.tsx loads it with import().
 //
 // This file holds what is on screen and what the pointer and keys do. How pieces fit together is in
 // joining.ts, the drag arrows in dragging.ts, the scene in drawing.ts and what is saved in design.ts.
 
 import * as THREE from "three";
-import { TRUSS_PIECES, type TrussData, type TrussPiece } from "@app/truss";
-import { Y, newId, restoreDesign, stockLeft, toData, type Placed } from "./design";
+import type { LightsData } from "@app/lights";
+import type { TrussData } from "@app/truss";
+import { PIECES, X, Y, isLight, newId, quarter, restoreDesign, restoreLights, stockLeft, toData, toLights, type Piece, type Placed } from "./design";
 import { createDragging } from "./dragging";
 import { createModels, createView, drawPreviews } from "./drawing";
-import { assemblyOf, detached, ontoEnd, openEnds, otherEnds, vec, type End } from "./joining";
+import { assemblyOf, detached, ontoEnd, ontoTruss, openEnds, otherEnds, vec, type End } from "./joining";
 import { changesNothing, createTurnHints, turnAxis, type Joint, type Turn, type TurnKeys } from "./turn-hints";
 
 /** Free placement on the floor snaps to this grid, in mm. */
@@ -39,8 +42,10 @@ export type EditorState = {
   floating: boolean;
   /** How many more of each piece the stock allows, by piece id. */
   left: Record<string, number>;
-  /** Every placed piece, as it is saved. */
+  /** Every placed truss piece, as it is saved. */
   design: TrussData;
+  /** Every placed light, as it is saved. */
+  lights: LightsData;
 };
 
 export type MountedEditor = {
@@ -48,6 +53,8 @@ export type MountedEditor = {
   previews: Record<string, string>;
   /** False if the starting design could not be built as saved: unreadable, an unknown piece, or more pieces than the stock holds. */
   complete: boolean;
+  /** The same for the starting lights. */
+  lightsComplete: boolean;
   /** The piece the next click places, or null to only select. Placing it, or clicking a placed piece, drops it. */
   setTool: (id: string | null) => void;
   /**
@@ -70,7 +77,7 @@ export type MountedEditor = {
  * `stock` is how many of each piece there are, by piece id.
  * `keys` are the arrow-key icons: the editor moves them to the arrowheads and shows or hides them.
  * `numbers` are the icons for keys 1, 2, ..., which it puts by the free ends of a snapped piece the same way.
- * `design` is what to start with, e.g. a saved `EditorState.design`.
+ * `design` and `lights` are what to start with, e.g. a saved `EditorState.design` and `.lights`.
  */
 export function mountEditor(
   host: HTMLElement,
@@ -79,6 +86,7 @@ export function mountEditor(
   numbers: HTMLElement[],
   onChange: (state: EditorState) => void,
   design: TrussData = { pieces: [] },
+  lights: LightsData = { fixtures: [] },
 ): MountedEditor {
   const view = createView(host);
   const { canvas, scene, camera, controls, toScreen } = view;
@@ -111,12 +119,12 @@ export function mountEditor(
 
   const models = createModels(scene);
 
-  const restored = restoreDesign(design, stock);
-  const { complete } = restored;
-  let pieces = restored.pieces;
+  const truss = restoreDesign(design, stock);
+  const lit = restoreLights(lights, stock);
+  let pieces = [...truss.pieces, ...lit.pieces];
   /** How many more of a piece there are to build with. */
-  const leftOf = (piece: TrussPiece) => stockLeft(stock, pieces, piece);
-  let tool: TrussPiece | null = null;
+  const leftOf = (piece: Piece) => stockLeft(stock, pieces, piece);
+  let tool: Piece | null = null;
   let selected: string | null = null;
   let pointer: { x: number; y: number } | null = null;
   let ghost: THREE.Group | null = null;
@@ -170,10 +178,21 @@ export function mountEditor(
   /** The placed piece under the pointer. */
   const pieceAt = (at: { x: number; y: number }) => models.pieceOn(view.rayAt(at));
 
-  const placement = (piece: TrussPiece, at: { x: number; y: number }) => {
-    // Onto the open end under the pointer...
-    const near = endAt(at);
-    if (near) return ontoEnd(piece, by, spins, near);
+  /** Where `piece` joins what is under the pointer: truss onto an open end, a light onto the side of a section. */
+  const joinAt = (piece: Piece, at: { x: number; y: number }) => {
+    if (!isLight(piece)) {
+      const near = endAt(at);
+      return near ? ontoEnd(piece, by, spins, near) : null;
+    }
+    const under = pieceAt(at);
+    const on = pieces.find((p) => p.id === under);
+    return on ? ontoTruss(view.rayAt(at), on, spins) : null;
+  };
+
+  const placement = (piece: Piece, at: { x: number; y: number }) => {
+    // Onto what is under the pointer...
+    const joined = joinAt(piece, at);
+    if (joined) return joined;
     // ...otherwise standing on the floor.
     const hit = view.rayAt(at).intersectPlane(new THREE.Plane(Y, 0), new THREE.Vector3());
     if (!hit || hit.length() > 15000) return null;
@@ -183,8 +202,8 @@ export function mountEditor(
   };
 
   const updateGhost = () => {
-    // Over a placed piece (and no open end) a click selects it, so nothing is about to be placed.
-    target = tool && pointer && (endAt(pointer) || pieceAt(pointer) === null) ? placement(tool, pointer) : null;
+    // Over a placed piece it can't join, a click selects it, so nothing is about to be placed.
+    target = tool && pointer && (joinAt(tool, pointer) || pieceAt(pointer) === null) ? placement(tool, pointer) : null;
     if (ghost) {
       ghost.visible = target !== null;
       if (target) {
@@ -202,11 +221,13 @@ export function mountEditor(
     turning = null;
     const chosen = pieces.find((p) => p.id === selected);
     const assembly = chosen ? assemblyOf(chosen, pieces) : new Set<Placed>();
-    pieces.forEach((p, i) => {
+    // The first truss piece is never loose, and neither is a light.
+    const first = pieces.find((p) => !isLight(p.piece));
+    pieces.forEach((p) => {
       const group = models.add(p);
       if (p === chosen) models.paint(group, "selected");
       else if (assembly.has(p)) models.paint(group, "joined");
-      else if (i > 0 && assemblyOf(p, pieces).size === 1) models.paint(group, "loose");
+      else if (p !== first && !isLight(p.piece) && assemblyOf(p, pieces).size === 1) models.paint(group, "loose");
       // The box, the arrows and the centre point sit on the piece that was clicked.
       if (p === chosen) {
         models.select(group);
@@ -217,22 +238,25 @@ export function mountEditor(
         if (p.piece.part.kind === "straight") models.showCentre(p.position);
       }
     });
-    models.mark(tool ? openEnds(pieces) : []);
+    models.mark(tool && !isLight(tool) ? openEnds(pieces) : []);
     onChange({
       tool: tool?.id ?? null,
       selected: selected !== null,
       joined: assembly.size > 1,
       floating: pieces.length > 0 && models.heightOf(pieces) >= 5,
-      left: Object.fromEntries(TRUSS_PIECES.map((p) => [p.id, leftOf(p)])),
+      left: Object.fromEntries(PIECES.map((p) => [p.id, leftOf(p)])),
       design: toData(pieces),
+      lights: toLights(pieces),
     });
     updateGhost();
   };
 
-  const arm = (next: TrussPiece | null) => {
+  const arm = (next: Piece | null) => {
     // None left of it: nothing to place.
     tool = next && leftOf(next) > 0 ? next : null;
     turned.identity();
+    // A light on the floor stands on its brackets.
+    if (tool && isLight(tool)) turned.copy(quarter(X, -1));
     spins = 0;
     by = 0;
     ghost?.removeFromParent();
@@ -278,8 +302,8 @@ export function mountEditor(
 
   const click = (at: { x: number; y: number }) => {
     const hit = pieceAt(at);
-    // A click on a placed piece selects it; on an open end, an armed tool wins.
-    if (hit !== null && !(tool && endAt(at))) {
+    // A click on a placed piece selects it; where an armed tool can join, the tool wins.
+    if (hit !== null && !(tool && joinAt(tool, at))) {
       arm(null);
       selected = hit;
       refresh();
@@ -289,7 +313,7 @@ export function mountEditor(
       if (!target) return;
       const { position, quaternion } = target;
       // A second click on the same spot would hide one piece inside another.
-      if (pieces.some((p) => p.piece === tool && p.position.distanceTo(position) < 5)) return;
+      if (pieces.some((p) => p.piece.id === tool!.id && p.position.distanceTo(position) < 5)) return;
       pieces = [...pieces, { id: newId(), piece: tool, position, quaternion }];
       // One piece per pick: the tool is put down again, and nothing is selected.
       arm(null);
@@ -344,7 +368,8 @@ export function mountEditor(
 
   return {
     previews: drawPreviews(),
-    complete,
+    complete: truss.complete,
+    lightsComplete: lit.complete,
     turn(way) {
       if (!tool) {
         if (way !== "spin") turnSelected(way);
@@ -380,7 +405,7 @@ export function mountEditor(
       refresh();
     },
     setTool(id) {
-      arm(TRUSS_PIECES.find((p) => p.id === id) ?? null);
+      arm(PIECES.find((p) => p.id === id) ?? null);
       selected = null;
       refresh();
     },

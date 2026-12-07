@@ -89,4 +89,15 @@ points at the three.js in this repository. `emit.py` writes the file from `perso
 
 | Folder | Source | Contents | Used for the models |
 |---|---|---|---|
-| `stairville-led-bar-240-8-rgb/` | https://images.static-thomann.de/pics/atg/atgdata/document/manual/c_294835_512674_v7_en_online.pdf (Thomann, V7, 30.01.2023) | User manual, English, for the Stairville LED Bar 240/8 RGB DMX 30° | No, not yet |
+| `stairville-led-bar-240-8-rgb/` | https://images.static-thomann.de/pics/atg/atgdata/document/manual/c_294835_512674_v7_en_online.pdf (Thomann, V7, 30.01.2023) | `manual-en.pdf`, the user manual for the Stairville LED Bar 240/8 RGB DMX 30° | **Yes**: size (p. 41), the connectors and display, and the brackets (p. 21) |
+| `stairville-led-bar-240-8-rgb/` | https://www.thomann.co.uk/stairville_led_bar_2408_rgb_dmx_30.htm (item 294835) | `photos/`, the product photos | **Yes**: the LED grid, bracket shape, which end is which |
+
+Downloaded 2026-12-07 (the photos).
+
+The manual doesn't draw the face with the LEDs. From the photos: 3 rows of 80, so 10 columns per segment, which
+gives its 96 red, 72 green and 72 blue. DMX modes (2, 3, 5 and 24 channels) are on pp. 35 to 39.
+
+The manual's size is 1064 × 65 × 88 mm, without saying what each number spans (Thomann's product text calls it
+the housing). Scaled by the XLR and IEC connectors in the drawing on p. 21, 1064 is knob to knob: the housing is
+about 1000 mm long and 60 mm deep, and 88 mm is taken to be the brackets' feet. Those, the LED spacing and the
+brackets' reach (130 mm) are measured off the drawing and photos, so about ±15 mm.

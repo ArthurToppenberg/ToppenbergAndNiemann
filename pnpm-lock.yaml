@@ -38,6 +38,9 @@ importers:
       '@app/editor':
         specifier: workspace:*
         version: link:../../packages/editor
+      '@app/lights':
+        specifier: workspace:*
+        version: link:../../packages/lights
       '@app/truss':
         specifier: workspace:*
         version: link:../../packages/truss
@@ -96,6 +99,9 @@ importers:
       '@app/editor':
         specifier: workspace:*
         version: link:../../packages/editor
+      '@app/lights':
+        specifier: workspace:*
+        version: link:../../packages/lights
       '@app/render':
         specifier: workspace:*
         version: link:../../packages/render
@@ -188,6 +194,9 @@ importers:
       '@app/gear':
         specifier: workspace:*
         version: link:../gear
+      '@app/lights':
+        specifier: workspace:*
+        version: link:../lights
       '@app/render':
         specifier: workspace:*
         version: link:../render

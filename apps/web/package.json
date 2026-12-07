@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@app/editor": "workspace:*",
+    "@app/lights": "workspace:*",
     "@app/render": "workspace:*",
     "@app/stage": "workspace:*",
     "@app/truss": "workspace:*",

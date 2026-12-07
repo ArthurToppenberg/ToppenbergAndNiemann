@@ -17,12 +17,12 @@ export type PlacedPiece = {
 export type TrussData = { pieces: PlacedPiece[] };
 
 /** Far more than we own, and few enough that a save stays small. */
-const MAX_PIECES = 500;
+const MAX_PLACED = 500;
 
-const isPiece = (p: Partial<PlacedPiece> | null): p is PlacedPiece =>
+const isPlaced = (p: Partial<PlacedPiece> | null, types: { id: string }[]): p is PlacedPiece =>
   typeof p?.id === "string" &&
   /^[a-z0-9]{1,16}$/.test(p.id) &&
-  TRUSS_PIECES.some((t) => t.id === p.type) &&
+  types.some((t) => t.id === p.type) &&
   Array.isArray(p.position) &&
   p.position.length === 3 &&
   p.position.every(Number.isSafeInteger) &&
@@ -31,12 +31,19 @@ const isPiece = (p: Partial<PlacedPiece> | null): p is PlacedPiece =>
   p.turn! < 24;
 
 /**
- * `value` as truss data, or null if it isn't. The result has only the fields above, always in the same
- * order, so equal trusses give equal JSON: the database hands objects back with their keys reordered.
+ * `value` as a list of placed things, each one of `types`, or null if it isn't. The result has only the
+ * fields above, always in the same order, so equal lists give equal JSON: the database hands objects back
+ * with their keys reordered. Used for the truss, and for the lights (@app/lights).
  */
+export function parsePlaced(value: unknown, types: { id: string }[]): PlacedPiece[] | null {
+  if (!Array.isArray(value) || value.length > MAX_PLACED || !value.every((p) => isPlaced(p, types))) return null;
+  const placed = value as PlacedPiece[];
+  if (new Set(placed.map((p) => p.id)).size !== placed.length) return null;
+  return placed.map(({ id, type, position: [x, y, z], turn }) => ({ id, type, position: [x, y, z], turn }));
+}
+
+/** `value` as truss data, or null if it isn't. */
 export function parseTrussData(value: unknown): TrussData | null {
-  const pieces = (value as Partial<TrussData> | null)?.pieces;
-  if (!Array.isArray(pieces) || pieces.length > MAX_PIECES || !pieces.every(isPiece)) return null;
-  if (new Set(pieces.map((p) => p.id)).size !== pieces.length) return null;
-  return { pieces: pieces.map(({ id, type, position: [x, y, z], turn }) => ({ id, type, position: [x, y, z], turn })) };
+  const pieces = parsePlaced((value as Partial<TrussData> | null)?.pieces, TRUSS_PIECES);
+  return pieces && { pieces };
 }

@@ -52,8 +52,9 @@ The site's designs live in `apps/web/app/lib/stages/` and are loaded in `apps/we
 
 ## Adding a new kind of part
 
-1. `@app/lights` or `@app/gear`, `src/index.ts`: add the kind to `LightKind` or `GearKind` and a builder with
-   its name and size. A truss piece goes in `@app/truss`, `src/model.ts`.
+1. `@app/lights`, `src/model.ts`, or `@app/gear`, `src/index.ts`: add the kind to `LightKind` or `GearKind` and a
+   builder with its name and size. A light tn app can place also goes in `@app/lights`, `src/pieces.ts`. A truss
+   piece goes in `@app/truss`, `src/model.ts`.
 2. `src/load.ts` and `stage.schema.json` here: add its JSON type.
 3. Add how it looks in the same package (`2d` and `3d`), and list it in `src/2d-models.ts` and
    `src/3d-models.ts` here. Truss is different: add its tubes in `@app/truss`, `src/truss.ts`, and both

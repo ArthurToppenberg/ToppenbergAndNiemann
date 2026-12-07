@@ -3,15 +3,28 @@
 import { useState } from "react";
 import { StageEditorProvider } from "@app/editor";
 import { editorCopy } from "@app/editor/copy";
+import { LIGHT_STOCK, type LightsData } from "@app/lights";
 import { TRUSS_STOCK, type TrussData } from "@app/truss";
 import type { Autosave } from "../lib/autosave.ts";
 import { Dock } from "./Dock";
 
-/** A universe's truss: the editor, handing every change to `autosave`. */
-export function Workspace({ autosave }: { autosave: Autosave }) {
-  const [opened] = useState(() => autosave.data() as TrussData);
+/** A universe's truss and lights: the editor, handing every change to the autosave of its part. */
+export function Workspace({ truss, lights }: { truss: Autosave; lights: Autosave }) {
+  const [opened] = useState(() => ({ truss: truss.data() as TrussData, lights: lights.data() as LightsData }));
   return (
-    <StageEditorProvider labels={editorCopy} stock={TRUSS_STOCK} design={opened} onLoad={(complete) => !complete && autosave.hold()} onDesign={autosave.change}>
+    <StageEditorProvider
+      labels={editorCopy}
+      stock={TRUSS_STOCK}
+      design={opened.truss}
+      lightStock={LIGHT_STOCK}
+      lights={opened.lights}
+      onLoad={(complete) => {
+        if (!complete.truss) truss.hold();
+        if (!complete.lights) lights.hold();
+      }}
+      onDesign={truss.change}
+      onLights={lights.change}
+    >
       {/* Isolated, so dockview's own stacking stays under dialogs and menus. */}
       <div className="isolate min-h-0 flex-1">
         <Dock />
