@@ -1,0 +1,6 @@
+{
+  // tsconfig.json for `pnpm typecheck`: only the route types `next typegen` has just written, not
+  // whatever `next dev` left in .next/dev, which goes stale when pages are removed.
+  "extends": "./tsconfig.json",
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "**/*.mts", ".next/types/*.ts"]
+}

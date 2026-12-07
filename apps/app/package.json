@@ -9,6 +9,7 @@
     "build": "next build",
     "start": "next start -p 5335",
     "lint": "eslint",
+    "typecheck": "next typegen && tsc -p tsconfig.typecheck.json",
     "user": "pnpm --silent --filter @app/db generate >&2 && node --env-file-if-exists=.env.local scripts/user.ts",
     "clean": "rimraf .next .turbo node_modules out"
   },

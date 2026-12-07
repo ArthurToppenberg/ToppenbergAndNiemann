@@ -16,7 +16,44 @@ permissions:
   packages: write
 
 jobs:
+  # Lint, type checks and tests, without a database. The build needs this, so a failure pushes no
+  # image and deploys nothing.
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    # As for the build: a newer push cancels a stale check, so an older run can't pass late and
+    # cancel the newer run's build.
+    concurrency:
+      group: check-tn-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      # The Node version the Dockerfile builds with.
+      - name: Set up Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+
+      # pnpm in the version package.json names.
+      - name: Install
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Type check
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
+
   build:
+    needs: check
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -90,7 +127,7 @@ jobs:
   # Runs in the same workflow run as the build, so there's no workflow_run
   # hop. Only pushes to main deploy: never pull_request, and never a manual
   # "build only" workflow_dispatch of this workflow. needs: build also means
-  # a failed or cancelled build never deploys.
+  # a failed or cancelled check or build never deploys.
   deploy:
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

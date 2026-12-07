@@ -4,10 +4,17 @@
   "private": true,
   "description": "Stage designs: the JSON format, its loader and the part model both renderers draw from.",
   "scripts": {
-    "clean": "rimraf node_modules"
+    "clean": "rimraf node_modules",
+    "test": "node --import tsx --test --test-reporter=spec test/*.test.ts",
+    "typecheck": "tsc"
   },
   "exports": {
     ".": "./src/index.ts",
     "./stage.schema.json": "./stage.schema.json"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "tsx": "^4",
+    "typescript": "^5"
   }
 }

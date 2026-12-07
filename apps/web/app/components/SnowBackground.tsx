@@ -55,7 +55,7 @@ export function SnowBackground() {
 
     const sprite = makeSprite();
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let flakes: Flake[] = [];
+    const flakes: Flake[] = [];
     let width = 0;
     let height = 0;
     let dpr = 1;

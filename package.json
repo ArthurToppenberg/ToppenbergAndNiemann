@@ -12,6 +12,8 @@
     "build": "pnpm exec turbo run build",
     "start": "pnpm exec turbo run start",
     "lint": "pnpm exec turbo run lint",
+    "typecheck": "pnpm exec turbo run typecheck",
+    "test": "pnpm exec turbo run test",
     "db:studio": "pnpm --filter @app/db studio",
     "db:status": "pnpm --filter @app/db status",
     "db:diff": "pnpm --filter @app/db diff",

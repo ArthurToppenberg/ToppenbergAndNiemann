@@ -4,7 +4,9 @@
   "private": true,
   "description": "three.js for stages: the viewer of a stage model, the truss editor and the Saxen venue model, loaded lazily in the browser.",
   "scripts": {
-    "clean": "rimraf node_modules"
+    "clean": "rimraf node_modules",
+    "test": "node --import tsx --test --test-reporter=spec test/*.test.ts",
+    "typecheck": "tsc"
   },
   "dependencies": {
     "@app/stage": "workspace:*",
@@ -16,8 +18,11 @@
     "react": "catalog:"
   },
   "devDependencies": {
+    "@types/node": "^22",
     "@types/react": "^19",
-    "@types/three": "^0.187.0"
+    "@types/three": "^0.187.0",
+    "tsx": "^4",
+    "typescript": "^5"
   },
   "exports": {
     ".": "./src/index.tsx",
