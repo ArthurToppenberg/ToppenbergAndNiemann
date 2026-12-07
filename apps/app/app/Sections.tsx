@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { ArrowRight, Box, Lightbulb, Play, SlidersVertical } from "lucide-react";
+import { ArrowRight, Box, Settings, Play, SlidersVertical } from "lucide-react";
 import { Button } from "@app/ui/components/button";
 import { copy } from "../lib/copy.ts";
 import { SECTION_SLUGS, sectionPath, type SectionSlug } from "../lib/sections.ts";
@@ -8,8 +8,8 @@ import { Heartbeat } from "./Heartbeat";
 const t = copy.sections;
 
 const SHOWN = {
-  "": { label: t.truss, Icon: Box },
-  lys: { label: t.light, Icon: Lightbulb },
+  "": { label: t.stage, Icon: Box },
+  konfiguration: { label: t.configuration, Icon: Settings },
   programmering: { label: t.programming, Icon: SlidersVertical },
   performance: { label: t.performance, Icon: Play },
 } satisfies Record<SectionSlug, object>;

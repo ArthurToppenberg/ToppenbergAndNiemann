@@ -4,7 +4,7 @@ import type { EditorLabels } from "./editor";
 export const editorCopy: EditorLabels & { title: string; description: string } = {
   title: "Truss-editor",
   description: "Byg din egen truss-opstilling i 3D.",
-  toolbox: "Truss",
+  toolbox: "Komponenter",
   left: "tilbage",
   backspace: "Backspace",
   detach: "Kobl fra",

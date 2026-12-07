@@ -1,7 +1,7 @@
 // The parts of a universe and their addresses. Used by server and browser.
 
-/** The last part of each section's address; the truss is the universe's own. In the order they are worked through. */
-export const SECTION_SLUGS = ["", "lys", "programmering", "performance"] as const;
+/** The last part of each section's address; the stage is the universe's own. In the order they are worked through. */
+export const SECTION_SLUGS = ["", "konfiguration", "programmering", "performance"] as const;
 
 export type SectionSlug = (typeof SECTION_SLUGS)[number];
 

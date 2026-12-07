@@ -40,14 +40,16 @@ export const copy = {
   },
   sections: {
     label: "Sektioner",
-    truss: "Truss",
-    light: "Lys",
+    stage: "Stage",
+    configuration: "Konfiguration",
     programming: "Programmering",
     performance: "Performance",
     wip: "Under udvikling",
   },
   layout: {
     view3d: "3D",
+    truss: "Truss",
+    lights: "Lys",
   },
   universes: {
     heading: "Universer",

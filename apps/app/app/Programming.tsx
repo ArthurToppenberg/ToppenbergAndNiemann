@@ -7,6 +7,7 @@ import { Slider } from "@app/ui/components/slider";
 import { CHANNELS, getLevel, isActive, setActive, setLevel } from "../lib/dmx.ts";
 import { copy } from "../lib/copy.ts";
 import { Tab } from "./Dock";
+import { Panel } from "./Panel";
 
 const t = copy.programming;
 
@@ -30,13 +31,15 @@ export function Programming() {
 /** What the panel holds: a fader for every channel. Moving one changes what the DMX device sends. */
 function Faders() {
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="flex min-h-0 flex-1 gap-1 overflow-x-auto p-3">
-        {Array.from({ length: CHANNELS }, (_, i) => (
-          <Fader key={i} channel={i + 1} />
-        ))}
+    <Panel>
+      <div className="flex h-full min-h-0 flex-col">
+        <div className="flex min-h-0 flex-1 gap-1 overflow-x-auto p-3">
+          {Array.from({ length: CHANNELS }, (_, i) => (
+            <Fader key={i} channel={i + 1} />
+          ))}
+        </div>
       </div>
-    </div>
+    </Panel>
   );
 }
 

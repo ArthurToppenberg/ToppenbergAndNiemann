@@ -1,15 +1,18 @@
 "use client";
 
+import { useState } from "react";
 import { DockviewDefaultTab, DockviewReact, themeDark, type DockviewApi, type IDockviewPanelHeaderProps } from "dockview-react";
 import "dockview-react/dist/styles/dockview.css";
 import { StageToolbox, StageView } from "@app/stage-3d/editor";
 import { editorCopy } from "@app/stage-3d/editor-copy";
+import { Button } from "@app/ui/components/button";
 import { copy } from "../lib/copy.ts";
+import { Panel } from "./Panel";
 
 const t = copy.layout;
 
 /** Where this browser keeps the layout. Change the number if a saved one can no longer be read. */
-const STORAGE = "tn-app:layout:3";
+const STORAGE = "tn-app:layout:4";
 
 const TITLES = { view: t.view3d, toolbox: editorCopy.toolbox };
 type PanelId = keyof typeof TITLES;
@@ -51,9 +54,36 @@ function remember(api: DockviewApi) {
   }
 }
 
+const KINDS = ["truss", "lights"] as const;
+
+/** The toolbox panel: its truss and its lights, one at a time. */
+function Components() {
+  const [kind, setKind] = useState<(typeof KINDS)[number]>("truss");
+  return (
+    <div className="flex h-full flex-col bg-card">
+      <div className="flex shrink-0 gap-1 p-2 pb-0">
+        {KINDS.map((k) => (
+          <Button key={k} size="sm" variant={k === kind ? "secondary" : "ghost"} aria-pressed={k === kind} className="flex-1" onClick={() => setKind(k)}>
+            {t[k]}
+          </Button>
+        ))}
+      </div>
+      {kind === "truss" && <StageToolbox className="min-h-0 flex-1 content-start overflow-y-auto overscroll-contain p-2" />}
+    </div>
+  );
+}
+
 const components = {
-  view: () => <StageView className="size-full" />,
-  toolbox: () => <StageToolbox className="h-full content-start overflow-y-auto overscroll-contain bg-card p-2" />,
+  view: () => (
+    <Panel>
+      <StageView className="size-full" />
+    </Panel>
+  ),
+  toolbox: () => (
+    <Panel>
+      <Components />
+    </Panel>
+  ),
 };
 
 /** No panel can be closed. */
