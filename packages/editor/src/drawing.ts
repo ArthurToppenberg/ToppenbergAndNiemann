@@ -1,0 +1,243 @@
+// What the truss editor draws: the room with its camera and DJ booth, the pieces and how they are
+// painted, and the pictures in the toolbox. The scene is in mm, y up.
+
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { TABLE_WIDTH, djTable } from "@app/gear";
+import { person } from "@app/gear/person";
+import { Parts, createRenderer, disposeMeshes, studioLights } from "@app/render/3d";
+import { buildRig } from "@app/stage/engine";
+import { TRUSS_PIECES, type TrussPiece } from "@app/truss";
+import type { Placed } from "./design-code";
+import type { End } from "./joining";
+
+const BOOTH_PERSON = 560;
+
+const SIGNAL = "#f5c242";
+const LOOSE = "#e5383b";
+
+/** The canvas in `host`, the floor with the DJ booth, and the camera that can be turned around them. */
+export function createView(host: HTMLElement) {
+  const renderer = createRenderer();
+  const canvas = renderer.domElement;
+  canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;touch-action:none";
+  host.appendChild(canvas);
+
+  const scene = new THREE.Scene();
+  scene.add(...studioLights(), new THREE.GridHelper(20000, 40, "#5a4f33", "#2c2718"));
+
+  // The DJ booth is always there, in the middle of the grid. Its model stands behind a rig's front,
+  // so move it forward until its middle is on the origin. Not part of the pieces: it can't be selected.
+  const booth = buildRig([djTable("dj", -TABLE_WIDTH / 2)]);
+  const middle = new THREE.Box3().setFromObject(booth).getCenter(new THREE.Vector3());
+  booth.position.set(-middle.x, 0, -middle.z);
+  scene.add(booth);
+  // A person of 1.80 m stands in the booth behind the table, for scale. Added after the booth is
+  // centred, so the table stays on the origin.
+  const dj = new Parts();
+  person(dj);
+  const figure = new THREE.Group().add(...dj.meshes());
+  figure.position.set(middle.x, 0, middle.z - BOOTH_PERSON);
+  booth.add(figure);
+
+  const camera = new THREE.PerspectiveCamera(40, 1, 50, 200000);
+  camera.position.set(-3500, 3500, 6500);
+  const controls = new OrbitControls(camera, canvas);
+  controls.target.set(0, 800, 0);
+  controls.minDistance = 800;
+  controls.maxDistance = 30000;
+  controls.maxPolarAngle = Math.PI / 2 - 0.02;
+
+  const raycaster = new THREE.Raycaster();
+
+  return {
+    canvas,
+    scene,
+    camera,
+    controls,
+    render: () => renderer.render(scene, camera),
+    resize(w: number, h: number) {
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    },
+    /** Where a point of the scene is on the canvas, in px. */
+    toScreen(v: THREE.Vector3) {
+      const p = v.clone().project(camera);
+      return { x: ((p.x + 1) / 2) * canvas.clientWidth, y: ((1 - p.y) / 2) * canvas.clientHeight, behind: p.z > 1 };
+    },
+    /** The line of sight through a point of the canvas. */
+    rayAt({ x, y }: { x: number; y: number }): THREE.Ray {
+      raycaster.setFromCamera(new THREE.Vector2((x / canvas.clientWidth) * 2 - 1, 1 - (y / canvas.clientHeight) * 2), camera);
+      return raycaster.ray;
+    },
+    dispose() {
+      disposeMeshes(booth);
+      renderer.dispose();
+      canvas.remove();
+    },
+  };
+}
+
+/** The pieces in the scene, the marks on them and their open ends. */
+export function createModels(scene: THREE.Scene) {
+  // The middle of a selected straight section, shown through the truss.
+  const centre = new THREE.Mesh(
+    new THREE.SphereGeometry(55, 16, 12),
+    new THREE.MeshBasicMaterial({ color: "#ff2d6f", depthTest: false, transparent: true }),
+  );
+  centre.renderOrder = 1;
+
+  // Each piece's meshes are built once; copies in the scene share their geometry and materials.
+  const templates = new Map<string, { group: THREE.Group; box: THREE.Box3 }>();
+  for (const piece of TRUSS_PIECES) {
+    const group = buildRig([piece.part]);
+    templates.set(piece.id, { group, box: new THREE.Box3().setFromObject(group) });
+  }
+  const copy = (piece: TrussPiece) => templates.get(piece.id)!.group.clone();
+
+  const rig = new THREE.Group();
+  const markers = new THREE.Group();
+  scene.add(rig, markers);
+
+  const markerGeometry = new THREE.SphereGeometry(70, 16, 12);
+  const markerMaterial = new THREE.MeshBasicMaterial({ color: SIGNAL, depthTest: false, transparent: true, opacity: 0.85 });
+  // The selected piece turns bright yellow, in a white box that shows through whatever is in front. What is
+  // joined to it (and moves with it) turns a duller yellow.
+  const looks = {
+    ghost: new THREE.MeshBasicMaterial({ color: SIGNAL, transparent: true, opacity: 0.4, depthWrite: false }),
+    loose: new THREE.MeshStandardMaterial({ color: LOOSE, emissive: LOOSE, emissiveIntensity: 0.35 }),
+    selected: new THREE.MeshStandardMaterial({ color: SIGNAL, emissive: SIGNAL, emissiveIntensity: 0.6 }),
+    joined: new THREE.MeshStandardMaterial({ color: "#8a6d24", roughness: 0.6 }),
+  };
+  const outline = new THREE.Box3Helper(new THREE.Box3(), "#ffffff");
+  Object.assign(outline.material, { depthTest: false, transparent: true });
+
+  const paint = (group: THREE.Group, look: keyof typeof looks) =>
+    group.traverse((o) => {
+      if (o instanceof THREE.Mesh) o.material = looks[look];
+    });
+
+  /** Fits the white box around a piece. */
+  const frame = (mesh: THREE.Object3D) => outline.box.setFromObject(mesh).expandByScalar(40);
+
+  /** The box around a piece standing the way `quaternion` turns it, at the origin. */
+  const boxOf = (piece: TrussPiece, quaternion: THREE.Quaternion) =>
+    templates.get(piece.id)!.box.clone().applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(quaternion));
+
+  return {
+    copy,
+    paint,
+    boxOf,
+    /** The lowest point of several pieces, in mm above the floor. */
+    heightOf: (among: Iterable<Placed>) => Math.min(...Array.from(among, (p) => p.position.y + boxOf(p.piece, p.quaternion).min.y)),
+    /** Takes all pieces and their marks out of the scene. */
+    clear() {
+      rig.clear();
+      outline.removeFromParent();
+      centre.removeFromParent();
+    },
+    add(p: Placed): THREE.Group {
+      const group = copy(p.piece);
+      group.position.copy(p.position);
+      group.quaternion.copy(p.quaternion);
+      group.userData = { uid: p.uid, piece: p.piece.id };
+      rig.add(group);
+      return group;
+    },
+    /** Puts the white box around a piece. */
+    select(mesh: THREE.Object3D) {
+      frame(mesh);
+      scene.add(outline);
+    },
+    showCentre(at: THREE.Vector3) {
+      centre.position.copy(at);
+      scene.add(centre);
+    },
+    /** Keeps the box and the centre point on a piece being dragged. */
+    follow(mesh: THREE.Object3D) {
+      frame(mesh);
+      centre.position.copy(mesh.position);
+    },
+    /** A dot on each of `ends`, and nowhere else. */
+    mark(ends: End[]) {
+      markers.clear();
+      for (const end of ends) {
+        const marker = new THREE.Mesh(markerGeometry, markerMaterial);
+        marker.position.copy(end.position);
+        markers.add(marker);
+      }
+    },
+    meshesOf(among: Set<Placed>) {
+      const uids = new Set([...among].map((p) => p.uid));
+      return rig.children.filter((mesh) => uids.has(mesh.userData.uid));
+    },
+    /** The placed piece the ray hits first. Tested against each piece's box: the truss itself is mostly gaps. */
+    pieceOn(ray: THREE.Ray): number | null {
+      let found: number | null = null;
+      let nearest = Infinity;
+      for (const group of rig.children) {
+        group.updateMatrixWorld();
+        const local = ray.clone().applyMatrix4(group.matrixWorld.clone().invert());
+        const hit = local.intersectBox(templates.get(group.userData.piece)!.box, new THREE.Vector3());
+        const d = hit ? hit.distanceTo(local.origin) : Infinity;
+        if (d < nearest) [found, nearest] = [group.userData.uid, d];
+      }
+      return found;
+    },
+    dispose() {
+      disposeMeshes(centre);
+      for (const { group } of templates.values()) disposeMeshes(group);
+      markerGeometry.dispose();
+      markerMaterial.dispose();
+      for (const material of Object.values(looks)) material.dispose();
+      outline.dispose();
+    },
+  };
+}
+
+const PREVIEW = { w: 192, h: 128 };
+/** The smallest width a preview covers, in mm, so the short pieces keep their sizes relative to each other. */
+const PREVIEW_SPAN = 900;
+
+/** Draws each piece on its own, seen isometrically, on a transparent background. */
+export function drawPreviews(): Record<string, string> {
+  const renderer = createRenderer({ alpha: true, preserveDrawingBuffer: true });
+  renderer.setSize(PREVIEW.w, PREVIEW.h, false);
+  const scene = new THREE.Scene();
+  scene.add(...studioLights());
+  const aspect = PREVIEW.w / PREVIEW.h;
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 20000);
+  const previews: Record<string, string> = {};
+  for (const piece of TRUSS_PIECES) {
+    const model = buildRig([piece.part]);
+    scene.add(model);
+    const box = new THREE.Box3().setFromObject(model);
+    const centre = box.getCenter(new THREE.Vector3());
+    // Isometric: the same angle to all three axes.
+    camera.position.set(1, 1, 1).setLength(8000).add(centre);
+    camera.lookAt(centre);
+    camera.updateMatrixWorld();
+    // Fit the corners of the piece's box, as the camera sees them.
+    let halfW = PREVIEW_SPAN / 2;
+    let halfH = halfW / aspect;
+    for (const x of [box.min.x, box.max.x]) {
+      for (const y of [box.min.y, box.max.y]) {
+        for (const z of [box.min.z, box.max.z]) {
+          const v = new THREE.Vector3(x, y, z).applyMatrix4(camera.matrixWorldInverse);
+          halfW = Math.max(halfW, Math.abs(v.x), Math.abs(v.y) * aspect);
+          halfH = halfW / aspect;
+        }
+      }
+    }
+    Object.assign(camera, { left: -halfW, right: halfW, top: halfH, bottom: -halfH });
+    camera.updateProjectionMatrix();
+    renderer.render(scene, camera);
+    previews[piece.id] = renderer.domElement.toDataURL();
+    scene.remove(model);
+    disposeMeshes(model);
+  }
+  renderer.dispose();
+  renderer.forceContextLoss();
+  return previews;
+}

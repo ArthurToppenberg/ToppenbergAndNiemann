@@ -12,22 +12,25 @@
     "clean": "rimraf .next .turbo node_modules out"
   },
   "dependencies": {
+    "@app/editor": "workspace:*",
+    "@app/render": "workspace:*",
     "@app/stage": "workspace:*",
-    "@app/stage-2d": "workspace:*",
-    "@app/stage-3d": "workspace:*",
+    "@app/truss": "workspace:*",
     "@app/ui": "workspace:*",
     "framer-motion": "^12.34.3",
     "lucide-react": "^0.574.0",
     "next": "catalog:",
     "next-themes": "^0.4.6",
     "react": "catalog:",
-    "react-dom": "catalog:"
+    "react-dom": "catalog:",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "rimraf": "^6.0.1",

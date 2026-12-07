@@ -2,19 +2,34 @@
   "name": "@app/stage",
   "version": "0.0.0",
   "private": true,
-  "description": "Stage designs: the JSON format, its loader and the part model both renderers draw from.",
+  "description": "Stage designs: the JSON format and its loader, the front-view diagram and the 3D viewer with its light show.",
   "scripts": {
     "clean": "rimraf node_modules",
     "test": "node --import tsx --test --test-reporter=spec test/*.test.ts",
     "typecheck": "tsc"
   },
-  "exports": {
-    ".": "./src/index.ts",
-    "./stage.schema.json": "./stage.schema.json"
+  "dependencies": {
+    "@app/render": "workspace:*",
+    "@app/truss": "workspace:*",
+    "@app/lights": "workspace:*",
+    "@app/gear": "workspace:*",
+    "three": "^0.187.0"
+  },
+  "peerDependencies": {
+    "react": "catalog:"
   },
   "devDependencies": {
     "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/three": "^0.187.0",
     "tsx": "^4",
     "typescript": "^5"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./2d": "./src/2d.tsx",
+    "./3d": "./src/3d.tsx",
+    "./engine": "./src/engine.ts",
+    "./stage.schema.json": "./stage.schema.json"
   }
 }

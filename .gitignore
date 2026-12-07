@@ -34,8 +34,8 @@ next-env.d.ts
 apps/web/unused-media/
 
 # vendor truss CAD used as modelling reference (large, under the vendors' terms)
-packages/stage-3d/research/*
-!packages/stage-3d/research/README.md
+research/*
+!research/README.md
 
 # all of public/ (media, favicons) lives on the server (bind-mounted into the tn container), not in git
 /apps/web/public/

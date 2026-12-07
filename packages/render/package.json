@@ -1,0 +1,27 @@
+{
+  "name": "@app/render",
+  "version": "0.0.0",
+  "private": true,
+  "description": "What every part's drawing shares: the part type, number format and the three.js setup. Knows nothing about truss or lights.",
+  "scripts": {
+    "clean": "rimraf node_modules",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "peerDependencies": {
+    "react": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/three": "^0.187.0",
+    "typescript": "^5"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./2d": "./src/2d.ts",
+    "./3d": "./src/3d/index.ts"
+  }
+}

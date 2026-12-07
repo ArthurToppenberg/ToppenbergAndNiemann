@@ -1,4 +1,4 @@
-// All of tn app's own text, in Danish. The truss editor's text is in @app/stage-3d/editor-copy.
+// All of tn app's own text, in Danish. The truss editor's text is in @app/editor/copy.
 export const copy = {
   name: "tn app",
   description: "Toppenberg & Niemanns værktøjer.",

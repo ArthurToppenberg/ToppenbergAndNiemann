@@ -1,16 +1,16 @@
 // Where the truss tubes run: each kind of piece in each way it can stand, and every truss part of the
-// stages in fixtures/stages.json, against the tubes truss.ts gave them when the fixture was written.
+// stages in fixtures/stages.json, against the tubes @app/truss gave them when the fixture was written.
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { loadStage } from "../src/load";
-import { TRUSS_KINDS, corner, cross, djTable, speaker, straight, tee, type StagePart } from "../src/model";
-import { truss } from "../src/truss";
-import { flatten } from "./flatten";
+import { djTable, speaker } from "@app/gear";
+import { TRUSS_KINDS, corner, cross, straight, tee, truss, type TrussPart } from "@app/truss";
+import { flatten } from "@app/truss/test/flatten";
 import stages from "./fixtures/stages.json";
 import fixtures from "./fixtures/truss.json";
 
-const parts: Record<string, StagePart> = {};
+const parts: Record<string, TrussPart> = {};
 
 // Both sides of the diagonals' two layouts (under a metre and from a metre up), and too short for any.
 for (const length of [300, 500, 600, 750, 800, 1000, 2500]) {

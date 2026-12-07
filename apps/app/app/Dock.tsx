@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { DockviewDefaultTab, DockviewReact, themeDark, type DockviewApi, type IDockviewPanelHeaderProps } from "dockview-react";
 import "dockview-react/dist/styles/dockview.css";
-import { StageToolbox, StageView } from "@app/stage-3d/editor";
-import { editorCopy } from "@app/stage-3d/editor-copy";
+import { StageToolbox, StageView } from "@app/editor";
+import { editorCopy } from "@app/editor/copy";
 import { Button } from "@app/ui/components/button";
 import { copy } from "../lib/copy.ts";
 import { Panel } from "./Panel";

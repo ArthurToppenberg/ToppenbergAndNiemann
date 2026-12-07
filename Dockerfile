@@ -19,9 +19,12 @@ COPY apps/web/package.json apps/web/
 COPY apps/app/package.json apps/app/
 COPY packages/db/package.json packages/db/
 COPY packages/ui/package.json packages/ui/
+COPY packages/render/package.json packages/render/
+COPY packages/truss/package.json packages/truss/
+COPY packages/lights/package.json packages/lights/
+COPY packages/gear/package.json packages/gear/
 COPY packages/stage/package.json packages/stage/
-COPY packages/stage-2d/package.json packages/stage-2d/
-COPY packages/stage-3d/package.json packages/stage-3d/
+COPY packages/editor/package.json packages/editor/
 RUN pnpm install --frozen-lockfile
 
 # .dockerignore excludes **/node_modules, so this can't overwrite the install.

@@ -1,5 +1,5 @@
-import { StageDiagram } from "@app/stage-2d";
-import { Stage3D } from "@app/stage-3d";
+import { StageDiagram } from "@app/stage/2d";
+import { Stage3D } from "@app/stage/3d";
 import { Check, Rotate3d } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";

@@ -1,0 +1,21 @@
+// Every part kind's 3D model. The looks live with the parts: truss, lights and gear each have a ./3d.
+
+import { smokeMachine, speaker, subwoofer, table } from "@app/gear/3d";
+import { ledPar, lightBar, movingHead } from "@app/lights/3d";
+import { trussModel, type Model3D } from "@app/truss/3d";
+import type { PartKind, StagePart } from "./model";
+
+export const models: Record<PartKind, Model3D<StagePart>> = {
+  straight: trussModel,
+  corner: trussModel,
+  tee: trussModel,
+  cross: trussModel,
+  euro: lightBar,
+  stairville: lightBar,
+  moving: movingHead,
+  par: ledPar,
+  smoke: smokeMachine,
+  speaker,
+  subwoofer,
+  table,
+};

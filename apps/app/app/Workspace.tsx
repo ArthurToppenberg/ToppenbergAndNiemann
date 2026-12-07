@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { TRUSS_STOCK } from "@app/stage";
-import { StageEditorProvider } from "@app/stage-3d/editor";
-import { editorCopy } from "@app/stage-3d/editor-copy";
+import { StageEditorProvider } from "@app/editor";
+import { editorCopy } from "@app/editor/copy";
+import { TRUSS_STOCK } from "@app/truss";
 import type { Autosave } from "../lib/autosave.ts";
 import { Dock } from "./Dock";
 

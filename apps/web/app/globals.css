@@ -3,7 +3,7 @@
 @import "../../../packages/ui/src/styles/tn.css";
 
 @source "../../../packages/ui/src";
-@source "../../../packages/stage-3d/src";
+@source "../../../packages/editor/src";
 
 /* On the yellow field the focus ring has to be the dark ink. */
 .on-signal :focus-visible {

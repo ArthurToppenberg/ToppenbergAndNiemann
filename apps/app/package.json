@@ -15,8 +15,8 @@
   },
   "dependencies": {
     "@app/db": "workspace:*",
-    "@app/stage": "workspace:*",
-    "@app/stage-3d": "workspace:*",
+    "@app/editor": "workspace:*",
+    "@app/truss": "workspace:*",
     "@app/ui": "workspace:*",
     "better-auth": "^1.7.29",
     "dockview-react": "^8.11.1",

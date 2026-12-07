@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { TRUSS_STOCK } from "@app/stage";
-import { StageEditor } from "@app/stage-3d/editor";
+import { StageEditor } from "@app/editor";
+import { TRUSS_STOCK } from "@app/truss";
 import { dictionary } from "../lib/dictionary";
 
 // A tool, not a page for search results: left out of the sitemap and not indexed.

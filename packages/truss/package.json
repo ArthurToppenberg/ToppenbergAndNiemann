@@ -1,0 +1,31 @@
+{
+  "name": "@app/truss",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Our truss: sizes, tubes, pieces and their ends, stock, and how it looks in 2D and 3D.",
+  "scripts": {
+    "clean": "rimraf node_modules",
+    "test": "node --import tsx --test --test-reporter=spec test/*.test.ts",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@app/render": "workspace:*",
+    "three": "^0.187.0"
+  },
+  "peerDependencies": {
+    "react": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/three": "^0.187.0",
+    "tsx": "^4",
+    "typescript": "^5"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./2d": "./src/2d.tsx",
+    "./3d": "./src/3d.ts",
+    "./test/flatten": "./test/flatten.ts"
+  }
+}

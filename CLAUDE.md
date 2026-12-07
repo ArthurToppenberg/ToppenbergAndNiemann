@@ -1,6 +1,6 @@
 # CLAUDE.md — Toppenberg & Niemann
 
-pnpm + Turborepo monorepo with two Next.js apps and a database package:
+pnpm + Turborepo monorepo with two Next.js apps, a database package and the stage packages:
 
 - `apps/web` — the website, tnevents.dk. `pnpm dev` serves it on port 3000.
 - `apps/app` — "tn app" (call it that, not "tn editor"), app.tnevents.dk, all behind login. A universe
@@ -12,6 +12,11 @@ pnpm + Turborepo monorepo with two Next.js apps and a database package:
 - `packages/db` (`@app/db`) — everything that touches the database: the Prisma schema and
   migrations, the seed, the client and the queries. Apps import from it and write no database code of
   their own.
+- `packages/render`, `truss`, `lights`, `gear`, `stage`, `editor` (`@app/…`) — stages and the truss
+  editor, split by domain. Imports go one way: `render` → `truss` → `lights` and `gear` → `stage` →
+  `editor` → apps, and `lights` and `gear` don't import each other. `packages/stage/README.md` says
+  what is where.
+- `packages/ui` (`@app/ui`) — shared UI components.
 
 ## There is only one database, and it is production
 

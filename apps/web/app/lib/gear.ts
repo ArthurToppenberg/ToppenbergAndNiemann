@@ -1,5 +1,6 @@
 import { metres } from "./routes.ts";
-import { PROFILE, TRUSS_STOCK, straightName, type StageModel } from "@app/stage";
+import type { StageModel } from "@app/stage";
+import { PROFILE, TRUSS_STOCK, straightName } from "@app/truss";
 import { largeTripod, uStage, uStageRotated } from "./stages.ts";
 
 export type Spec = { label: string; value: string };

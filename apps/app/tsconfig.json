@@ -23,8 +23,6 @@
       "@app/ui/*": ["../../packages/ui/src/*"],
       "@app/db": ["../../packages/db/src/index.ts"],
       "@app/db/env": ["../../packages/db/src/env.ts"],
-      "@app/stage": ["../../packages/stage/src/index.ts"],
-      "@app/stage-3d": ["../../packages/stage-3d/src/index.tsx"],
       "@/*": ["./*"]
     }
   },

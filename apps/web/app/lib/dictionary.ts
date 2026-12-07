@@ -1,4 +1,4 @@
-import { editorCopy } from "@app/stage-3d/editor-copy";
+import { editorCopy } from "@app/editor/copy";
 
 export const dictionary = {
   nav: {

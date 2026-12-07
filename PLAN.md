@@ -5,8 +5,8 @@ Agreed with Arthur on 2026-12-07. One step at a time, in this order.
 | Step | What | Status |
 |---|---|---|
 | 1 | Tests and CI checks | Done 2026-12-07. The CI job has not run yet |
-| 2 | Split the packages by domain | Next |
-| 3 | New saving system | |
+| 2 | Split the packages by domain | Done 2026-12-07 |
+| 3 | New saving system | Next |
 
 ## 1. Tests and CI checks
 

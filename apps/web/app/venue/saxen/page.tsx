@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SaxenViewer } from "@app/stage-3d/saxen";
+import { SaxenViewer } from "../../components/saxen/saxen";
 import { dictionary } from "../../lib/dictionary";
 
 // A planning tool, not a page for search results: left out of the sitemap and not indexed.

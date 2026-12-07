@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import type { UniverseData } from "@app/db";
-import { preloadEditor } from "@app/stage-3d/editor";
+import { preloadEditor } from "@app/editor";
 import { Button } from "@app/ui/components/button";
 import { Logo } from "@app/ui/components/logo";
 import { createAutosave, type Autosave } from "../lib/autosave.ts";

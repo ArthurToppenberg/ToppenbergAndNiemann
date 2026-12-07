@@ -3,7 +3,7 @@
 @import "../../../packages/ui/src/styles/tn.css";
 
 @source "../../../packages/ui/src";
-@source "../../../packages/stage-3d/src";
+@source "../../../packages/editor/src";
 
 /* A tool, not a page to read: everything in the label face, at the size of a control. */
 body {

@@ -35,12 +35,12 @@ importers:
       '@app/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@app/stage':
+      '@app/editor':
         specifier: workspace:*
-        version: link:../../packages/stage
-      '@app/stage-3d':
+        version: link:../../packages/editor
+      '@app/truss':
         specifier: workspace:*
-        version: link:../../packages/stage-3d
+        version: link:../../packages/truss
       '@app/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -93,15 +93,18 @@ importers:
 
   apps/web:
     dependencies:
+      '@app/editor':
+        specifier: workspace:*
+        version: link:../../packages/editor
+      '@app/render':
+        specifier: workspace:*
+        version: link:../../packages/render
       '@app/stage':
         specifier: workspace:*
         version: link:../../packages/stage
-      '@app/stage-2d':
+      '@app/truss':
         specifier: workspace:*
-        version: link:../../packages/stage-2d
-      '@app/stage-3d':
-        specifier: workspace:*
-        version: link:../../packages/stage-3d
+        version: link:../../packages/truss
       '@app/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -123,6 +126,9 @@ importers:
       react-dom:
         specifier: 'catalog:'
         version: 19.2.8(react@19.2.8)
+      three:
+        specifier: ^0.187.0
+        version: 0.187.0
     devDependencies:
       '@tailwindcss/postcss':
         specifier: ^4
@@ -136,6 +142,9 @@ importers:
       '@types/react-dom':
         specifier: ^19
         version: 19.3.0(@types/react@19.3.0)
+      '@types/three':
+        specifier: ^0.187.0
+        version: 0.187.0
       eslint:
         specifier: ^9
         version: 9.39.5(jiti@2.7.0)
@@ -174,11 +183,42 @@ importers:
         specifier: ^5
         version: 5.9.3
 
-  packages/stage:
+  packages/editor:
+    dependencies:
+      '@app/gear':
+        specifier: workspace:*
+        version: link:../gear
+      '@app/render':
+        specifier: workspace:*
+        version: link:../render
+      '@app/stage':
+        specifier: workspace:*
+        version: link:../stage
+      '@app/truss':
+        specifier: workspace:*
+        version: link:../truss
+      '@app/ui':
+        specifier: workspace:*
+        version: link:../ui
+      lucide-react:
+        specifier: ^0.574.0
+        version: 0.574.0(react@19.2.8)
+      react:
+        specifier: 'catalog:'
+        version: 19.2.8
+      three:
+        specifier: ^0.187.0
+        version: 0.187.0
     devDependencies:
       '@types/node':
         specifier: ^22
         version: 22.20.7
+      '@types/react':
+        specifier: ^19
+        version: 19.3.0
+      '@types/three':
+        specifier: ^0.187.0
+        version: 0.187.0
       tsx:
         specifier: ^4
         version: 4.23.15
@@ -186,30 +226,126 @@ importers:
         specifier: ^5
         version: 5.9.3
 
-  packages/stage-2d:
+  packages/gear:
     dependencies:
-      '@app/stage':
+      '@app/render':
         specifier: workspace:*
-        version: link:../stage
+        version: link:../render
+      '@app/truss':
+        specifier: workspace:*
+        version: link:../truss
       react:
         specifier: 'catalog:'
         version: 19.2.8
+      three:
+        specifier: ^0.187.0
+        version: 0.187.0
     devDependencies:
+      '@types/node':
+        specifier: ^22
+        version: 22.20.7
       '@types/react':
         specifier: ^19
         version: 19.3.0
+      '@types/three':
+        specifier: ^0.187.0
+        version: 0.187.0
+      typescript:
+        specifier: ^5
+        version: 5.9.3
 
-  packages/stage-3d:
+  packages/lights:
     dependencies:
-      '@app/stage':
+      '@app/render':
         specifier: workspace:*
-        version: link:../stage
-      '@app/ui':
+        version: link:../render
+      '@app/truss':
         specifier: workspace:*
-        version: link:../ui
-      lucide-react:
-        specifier: ^0.574.0
-        version: 0.574.0(react@19.2.8)
+        version: link:../truss
+      react:
+        specifier: 'catalog:'
+        version: 19.2.8
+      three:
+        specifier: ^0.187.0
+        version: 0.187.0
+    devDependencies:
+      '@types/node':
+        specifier: ^22
+        version: 22.20.7
+      '@types/react':
+        specifier: ^19
+        version: 19.3.0
+      '@types/three':
+        specifier: ^0.187.0
+        version: 0.187.0
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+
+  packages/render:
+    dependencies:
+      react:
+        specifier: 'catalog:'
+        version: 19.2.8
+      three:
+        specifier: ^0.187.0
+        version: 0.187.0
+    devDependencies:
+      '@types/node':
+        specifier: ^22
+        version: 22.20.7
+      '@types/react':
+        specifier: ^19
+        version: 19.3.0
+      '@types/three':
+        specifier: ^0.187.0
+        version: 0.187.0
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+
+  packages/stage:
+    dependencies:
+      '@app/gear':
+        specifier: workspace:*
+        version: link:../gear
+      '@app/lights':
+        specifier: workspace:*
+        version: link:../lights
+      '@app/render':
+        specifier: workspace:*
+        version: link:../render
+      '@app/truss':
+        specifier: workspace:*
+        version: link:../truss
+      react:
+        specifier: 'catalog:'
+        version: 19.2.8
+      three:
+        specifier: ^0.187.0
+        version: 0.187.0
+    devDependencies:
+      '@types/node':
+        specifier: ^22
+        version: 22.20.7
+      '@types/react':
+        specifier: ^19
+        version: 19.3.0
+      '@types/three':
+        specifier: ^0.187.0
+        version: 0.187.0
+      tsx:
+        specifier: ^4
+        version: 4.23.15
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+
+  packages/truss:
+    dependencies:
+      '@app/render':
+        specifier: workspace:*
+        version: link:../render
       react:
         specifier: 'catalog:'
         version: 19.2.8

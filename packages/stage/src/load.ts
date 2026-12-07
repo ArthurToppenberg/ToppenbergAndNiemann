@@ -1,31 +1,14 @@
 // Turns a stage design (a JSON file, see stage.schema.json) into a StageModel.
 //
-// A design only says which piece goes where; the builders in model.ts supply the names, sizes and
+// A design only says which piece goes where; the builders of the truss, light and gear packages supply the names, sizes and
 // details. That keeps part names exact, which matters because the inventory counts pieces by name.
 // Anything malformed throws with the stage, the part and the field, so a typo fails the build
 // instead of drawing something wrong.
 
-import {
-  corner,
-  defineStage,
-  cross,
-  djTable,
-  euroLongLight,
-  euroShortLight,
-  ledPar,
-  movingHead,
-  smokeMachine,
-  speaker,
-  SPEAKERS,
-  stairville,
-  subwoofer,
-  straight,
-  tee,
-  type Direction,
-  type SpeakerModel,
-  type StageModel,
-  type StagePart,
-} from "./model";
+import { SPEAKERS, djTable, smokeMachine, speaker, subwoofer, type SpeakerModel } from "@app/gear";
+import { euroLongLight, euroShortLight, ledPar, movingHead, stairville } from "@app/lights";
+import { corner, cross, straight, tee, type Direction } from "@app/truss";
+import { defineStage, type StageModel, type StagePart } from "./model";
 
 type LightDirection = "horizontal" | "vertical";
 
