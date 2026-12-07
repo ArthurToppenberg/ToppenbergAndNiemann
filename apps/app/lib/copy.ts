@@ -73,6 +73,7 @@ export const copy = {
     title: "DMX",
     missing: "For at sende DMX skal et lille program køre på din Windows-computer, hvor OpenDMX-donglen sidder. Åbn PowerShell, og kør:",
     download: "Eller hent programmet",
+    update: "Der er en ny version af programmet. Åbn PowerShell, og kør:",
   },
   programming: {
     title: "DMX",

@@ -24,7 +24,7 @@ $dir = Join-Path $env:LOCALAPPDATA 'TN DMX helper'
 $script = Join-Path $dir 'dmx-helper.ps1'
 # Always Windows PowerShell 5.1: it is on every Windows, whatever ran this.
 $powershell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-$arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$script`""
+$arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$script`" -Version $Tag"
 
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 # Download first: if it fails, whatever is installed keeps working.

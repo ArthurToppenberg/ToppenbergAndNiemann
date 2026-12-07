@@ -14,11 +14,14 @@ const RETRY_MS = 3000;
 /** The helper is pinned to a tag, so a later push can't change what runs on the PC. When the helper
  * changes: tag it again (dmx-helper-v2 ...), and change the tag here and in install.ps1. */
 const HELPER_TAG = "dmx-helper-v1";
-const HELPER_RAW = `https://raw.githubusercontent.com/ArthurToppenberg/ToppenbergAndNiemann/${HELPER_TAG}/apps/dmx-helper`;
+const REPO = "ArthurToppenberg/ToppenbergAndNiemann";
+const TAG = /^dmx-helper-v(\d+)$/;
+const raw = (tag: string) => `https://raw.githubusercontent.com/${REPO}/${tag}/apps/dmx-helper`;
 /** The helper's script, to download. */
-export const HELPER_SCRIPT = `${HELPER_RAW}/dmx-helper.ps1`;
-/** Installs the helper so it starts at login. */
-export const HELPER_COMMAND = `irm ${HELPER_RAW}/install.ps1 | iex`;
+export const HELPER_SCRIPT = `${raw(HELPER_TAG)}/dmx-helper.ps1`;
+/** Installs the helper (the version of a tag) so it starts at login. Run again, it updates. */
+export const helperCommand = (tag: string) => `irm ${raw(tag)}/install.ps1 | iex`;
+export const HELPER_COMMAND = helperCommand(HELPER_TAG);
 
 /** What each channel is set to, 0-255. Kept here, so it survives moving between pages. */
 const levels = new Uint8Array(CHANNELS);
@@ -40,15 +43,37 @@ export const setActive = (channel: number, active: boolean) => {
 export type HelperStatus = "missing" | "nodongle" | "ready";
 
 let status: HelperStatus = "missing";
+let update: string | null = null;
+let checked = false;
 let socket: WebSocket | null = null;
 let started = false;
 const listeners = new Set<() => void>();
+const notify = () => listeners.forEach((listener) => listener());
 
 const change = (next: HelperStatus) => {
   if (next === status) return;
   status = next;
-  listeners.forEach((listener) => listener());
+  notify();
 };
+
+/** Looks up the newest dmx-helper-v<N> tag on GitHub, and keeps it as `update` if it is newer than the helper's. */
+async function checkForUpdate(installed: string) {
+  const have = TAG.exec(installed);
+  if (checked || !have) return; // A helper that was started by hand has no version.
+  try {
+    const response = await fetch(`https://api.github.com/repos/${REPO}/git/matching-refs/tags/dmx-helper-v`);
+    const refs: { ref: string }[] = await response.json();
+    const numbers = refs.map((r) => TAG.exec(r.ref.replace("refs/tags/", ""))?.[1]).filter((n) => n !== undefined).map(Number);
+    checked = true;
+    const latest = Math.max(0, ...numbers);
+    if (latest > Number(have[1])) {
+      update = `dmx-helper-v${latest}`;
+      notify();
+    }
+  } catch {
+    // Offline or rate limited: no suggestion, and it tries again at the next connection.
+  }
+}
 
 /** Hands the helper the levels, up to the last channel that isn't 0. */
 function send() {
@@ -71,13 +96,20 @@ function connect() {
   };
   ws.onmessage = (event) => {
     try {
-      change(JSON.parse(String(event.data)).dongle ? "ready" : "nodongle");
+      const message = JSON.parse(String(event.data));
+      change(message.dongle ? "ready" : "nodongle");
+      if (typeof message.version === "string") void checkForUpdate(message.version);
     } catch {
       // Not something the helper says.
     }
   };
   ws.onclose = () => {
     if (socket === ws) socket = null;
+    checked = false; // The helper may come back as a newer one.
+    if (update) {
+      update = null;
+      notify();
+    }
     change("missing");
     setTimeout(connect, RETRY_MS);
   };
@@ -89,6 +121,8 @@ export const dmxHelper = {
     return () => void listeners.delete(listener);
   },
   get: () => status,
+  /** The newest tag, when the running helper is older than it. */
+  getUpdate: () => update,
   /** Starts looking for the helper, and keeps looking. Once per page load. */
   start() {
     if (started) return;

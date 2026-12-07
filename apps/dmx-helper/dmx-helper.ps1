@@ -10,6 +10,9 @@
 # lights are blacked out first.
 # This file is ASCII only, so Windows PowerShell 5.1 reads it correctly however it was fetched.
 
+# Which version this is, as the git tag install.ps1 got it from (dmx-helper-v1 ...). Run by hand, it has none.
+param([string]$Version = '')
+
 $ErrorActionPreference = 'Stop'
 
 $Port = 5336
@@ -63,7 +66,8 @@ public static class D2xx
 // Protocol, on ws://127.0.0.1:PORT/ :
 //   page -> helper: a binary message of 1 to 512 bytes. Byte n is the level (0-255) of channel n+1.
 //                   Channels past the end of the message are set to 0.
-//   helper -> page: a text message {"dongle":true} or {"dongle":false}, on connecting and whenever it changes.
+//   helper -> page: a text message {"dongle":true,"version":"dmx-helper-v1"} (dongle false when it has none,
+//                   version "" when it has none), on connecting and whenever the dongle changes.
 //   When the last page disconnects, every channel goes to 0.
 public static class DmxHelper
 {
@@ -77,6 +81,7 @@ public static class DmxHelper
     static HttpListener listener;
     static Thread sender;
     static string[] allowed;
+    static string version = "";
     static bool stopped;
 
     // Windows calls this on Ctrl+C, closing the window, logging off and shutting down.
@@ -88,8 +93,9 @@ public static class DmxHelper
     [DllImport("winmm.dll")] static extern uint timeEndPeriod(uint ms);
 
     // Throws if the port is already taken.
-    public static void Start(int port, string[] allowedOrigins)
+    public static void Start(int port, string[] allowedOrigins, string helperVersion)
     {
+        version = helperVersion;
         allowed = allowedOrigins;
         stopped = false; // The script may be run again in the same PowerShell.
         handler = OnConsoleEvent;
@@ -147,7 +153,7 @@ public static class DmxHelper
 
     static Task Say(WebSocket ws)
     {
-        byte[] message = Encoding.ASCII.GetBytes(dongle ? "{\"dongle\":true}" : "{\"dongle\":false}");
+        byte[] message = Encoding.ASCII.GetBytes("{\"dongle\":" + (dongle ? "true" : "false") + ",\"version\":\"" + version + "\"}");
         return ws.SendAsync(new ArraySegment<byte>(message), WebSocketMessageType.Text, true, CancellationToken.None);
     }
 
@@ -297,7 +303,10 @@ if (-not ('DmxHelper' -as [type])) {
   Add-Type -TypeDefinition $source -ReferencedAssemblies $references
 }
 
-try { [DmxHelper]::Start($Port, $Origins) } catch {
+# The version ends up inside JSON: nothing but a tag name is let through.
+if ($Version -notmatch '^[A-Za-z0-9._-]{1,40}$') { $Version = '' }
+
+try { [DmxHelper]::Start($Port, $Origins, $Version) } catch {
   Write-Host "Could not start on port ${Port}: $($_.Exception.Message)"
   Write-Host 'Is the helper already running in another window?'
   return
