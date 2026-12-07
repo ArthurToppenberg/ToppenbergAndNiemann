@@ -69,6 +69,21 @@ export const copy = {
       failed: "Det lykkedes ikke. Prøv igen.",
     },
   },
+  hardware: {
+    title: "DMX",
+    ready: "Klar",
+    missingTitle: "DMX-hjælperen kører ikke",
+    missing: "For at sende DMX skal et lille program køre på din Windows-computer, hvor OpenDMX-donglen sidder. Åbn PowerShell, og kør:",
+    download: "Eller hent programmet",
+    nodongle: "DMX-hjælperen kører, men finder ikke OpenDMX-donglen. Sæt den i computeren.",
+    connected: "Forbundet til OpenDMX-donglen.",
+  },
+  programming: {
+    title: "DMX",
+    channel: (n: number) => `Kanal ${n}`,
+    on: "ON",
+    active: (n: number) => `Kanal ${n} til`,
+  },
   save: {
     saved: "Gemt",
     offline: "Ingen forbindelse",

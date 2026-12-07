@@ -11,7 +11,9 @@ import { createAutosave, type Autosave } from "../lib/autosave.ts";
 import { copy } from "../lib/copy.ts";
 import { isSectionSlug } from "../lib/sections.ts";
 import type { User } from "../lib/session.ts";
+import { HardwareButton } from "./Hardware";
 import { SaveIndicator } from "./SaveIndicator";
+import { Programming } from "./Programming";
 import { Sections } from "./Sections";
 import { TopBar } from "./TopBar";
 import { WorkInProgress } from "./WorkInProgress";
@@ -53,6 +55,7 @@ function Open({ user, id, name, autosave }: { user: User; id: number; name: stri
           <Logo className="max-md:hidden" />
         </a>
         <h1 className="min-w-0 flex-1 truncate font-bold md:pl-2">{name}</h1>
+        <HardwareButton />
         <SaveIndicator status={status} />
       </TopBar>
 
@@ -65,7 +68,7 @@ function Open({ user, id, name, autosave }: { user: User; id: number; name: stri
         </div>
       )}
 
-      {section === "" ? <Workspace autosave={autosave} /> : <WorkInProgress />}
+      {section === "" ? <Workspace autosave={autosave} /> : section === "programmering" ? <Programming /> : <WorkInProgress />}
 
       <Sections universeId={id} current={section} />
     </main>

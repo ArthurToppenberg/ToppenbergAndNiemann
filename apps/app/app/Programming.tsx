@@ -1,0 +1,87 @@
+"use client";
+
+import { memo, useState } from "react";
+import { DockviewReact, themeDark } from "dockview-react";
+import "dockview-react/dist/styles/dockview.css";
+import { Slider } from "@app/ui/components/slider";
+import { CHANNELS, getLevel, isActive, setActive, setLevel } from "../lib/dmx.ts";
+import { copy } from "../lib/copy.ts";
+import { Tab } from "./Dock";
+
+const t = copy.programming;
+
+/** The bottom half of the page: a panel, named like those of the truss section, with a fader for every channel. */
+export function Programming() {
+  return (
+    <div className="flex min-h-0 flex-1 flex-col justify-end">
+      {/* Isolated, so dockview's own stacking stays under dialogs and menus. */}
+      <section className="isolate h-1/2 min-h-0 border-t">
+        <DockviewReact
+          theme={themeDark}
+          components={components}
+          defaultTabComponent={Tab}
+          onReady={({ api }) => api.addPanel({ id: "faders", component: "faders", title: t.title })}
+        />
+      </section>
+    </div>
+  );
+}
+
+/** What the panel holds: a fader for every channel. Moving one changes what the DMX device sends. */
+function Faders() {
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex min-h-0 flex-1 gap-1 overflow-x-auto p-3">
+        {Array.from({ length: CHANNELS }, (_, i) => (
+          <Fader key={i} channel={i + 1} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const components = { faders: Faders };
+
+const Fader = memo(function Fader({ channel }: { channel: number }) {
+  const [value, setValue] = useState(() => getLevel(channel));
+  const [active, setAct] = useState(() => isActive(channel));
+  return (
+    <div className="flex w-12 shrink-0 flex-col items-center gap-2">
+      <span className="text-xs text-muted-foreground">{channel}</span>
+      <Slider
+        orientation="vertical"
+        min={0}
+        max={255}
+        value={[value]}
+        aria-label={t.channel(channel)}
+        className="min-h-0 flex-1 justify-center"
+        onValueChange={(next) => {
+          const level = typeof next === "number" ? next : next[0];
+          setLevel(channel, level);
+          setValue(level);
+          // Dragging a channel up switches it on; it stays on until the button switches it off.
+          if (level > 0 && !active) {
+            setActive(channel, true);
+            setAct(true);
+          }
+        }}
+      />
+      <span className="text-xs tabular-nums">{value}</span>
+      <button
+        type="button"
+        aria-pressed={active}
+        aria-label={t.active(channel)}
+        className="flex h-10 w-11 flex-col items-center justify-center gap-1.5 rounded-[3px] border border-black bg-gradient-to-b from-zinc-600 to-zinc-800 shadow-[0_2px_3px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.15)] outline-none focus-visible:ring-3 focus-visible:ring-ring/60 active:translate-y-px active:brightness-90"
+        onClick={() => {
+          setActive(channel, !active);
+          setAct(!active);
+        }}
+      >
+        <span aria-hidden className={`h-1.5 w-6 rounded-full ${active ? "bg-signal shadow-[0_0_6px_var(--signal)]" : "bg-black/70"}`} />
+        <span aria-hidden className="text-[10px] leading-none font-bold tracking-wider text-zinc-200">
+          {t.on}
+        </span>
+      </button>
+    </div>
+  );
+});

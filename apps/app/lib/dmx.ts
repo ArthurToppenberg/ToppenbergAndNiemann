@@ -1,0 +1,93 @@
+// The DMX output. The OpenDMX dongle has no DMX chip, so a browser can't drive it: a small program on
+// this computer (apps/dmx-helper, Windows) makes the signal. This talks to it over a WebSocket on
+// 127.0.0.1: the channel levels go in as one binary message (byte n is channel n+1, channels past the
+// end are 0), and it answers {"dongle":true|false}. Levels and switches belong to this browser, not to
+// a universe: not autosaved.
+
+/** A universe has 512 channels. */
+export const CHANNELS = 512;
+
+const HELPER_PORT = 5336;
+/** How often the page looks for the helper again while it isn't there. */
+const RETRY_MS = 3000;
+
+/** The helper's script, as it is run from PowerShell or downloaded. */
+export const HELPER_SCRIPT = "https://raw.githubusercontent.com/ArthurToppenberg/ToppenbergAndNiemann/main/apps/dmx-helper/dmx-helper.ps1";
+export const HELPER_COMMAND = `irm ${HELPER_SCRIPT} | iex`;
+
+/** What each channel is set to, 0-255. Kept here, so it survives moving between pages. */
+const levels = new Uint8Array(CHANNELS);
+export const getLevel = (channel: number) => levels[channel - 1];
+export const setLevel = (channel: number, value: number) => {
+  levels[channel - 1] = value;
+  send();
+};
+
+/** A channel that is switched off sends 0, and keeps its level for when it is switched on again. All start off. */
+const off = new Uint8Array(CHANNELS).fill(1);
+export const isActive = (channel: number) => !off[channel - 1];
+export const setActive = (channel: number, active: boolean) => {
+  off[channel - 1] = active ? 0 : 1;
+  send();
+};
+
+/** missing: no helper answers. nodongle: the helper runs but has no dongle. ready: it is sending. */
+export type HelperStatus = "missing" | "nodongle" | "ready";
+
+let status: HelperStatus = "missing";
+let socket: WebSocket | null = null;
+let started = false;
+const listeners = new Set<() => void>();
+
+const change = (next: HelperStatus) => {
+  if (next === status) return;
+  status = next;
+  listeners.forEach((listener) => listener());
+};
+
+/** Hands the helper the levels, up to the last channel that isn't 0. */
+function send() {
+  if (socket?.readyState !== WebSocket.OPEN) return;
+  const out = new Uint8Array(CHANNELS);
+  let length = 1;
+  for (let i = 0; i < CHANNELS; i++) {
+    out[i] = off[i] ? 0 : levels[i];
+    if (out[i]) length = i + 1;
+  }
+  socket.send(out.subarray(0, length));
+}
+
+function connect() {
+  const ws = new WebSocket(`ws://127.0.0.1:${HELPER_PORT}/`);
+  socket = ws;
+  ws.onopen = () => {
+    change("nodongle"); // The helper says right away whether it has the dongle.
+    send();
+  };
+  ws.onmessage = (event) => {
+    try {
+      change(JSON.parse(String(event.data)).dongle ? "ready" : "nodongle");
+    } catch {
+      // Not something the helper says.
+    }
+  };
+  ws.onclose = () => {
+    if (socket === ws) socket = null;
+    change("missing");
+    setTimeout(connect, RETRY_MS);
+  };
+}
+
+export const dmxHelper = {
+  subscribe(listener: () => void) {
+    listeners.add(listener);
+    return () => void listeners.delete(listener);
+  },
+  get: () => status,
+  /** Starts looking for the helper, and keeps looking. Once per page load. */
+  start() {
+    if (started) return;
+    started = true;
+    connect();
+  },
+};

@@ -57,7 +57,7 @@ const components = {
 };
 
 /** No panel can be closed. */
-const Tab = (props: IDockviewPanelHeaderProps) => <DockviewDefaultTab {...props} hideClose />;
+export const Tab = (props: IDockviewPanelHeaderProps) => <DockviewDefaultTab {...props} hideClose />;
 
 /** The panels of the workspace: split, tabbed and moved around by dragging their tabs. */
 export function Dock() {
