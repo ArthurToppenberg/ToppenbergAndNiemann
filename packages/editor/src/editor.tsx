@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowBigUp, ArrowDownToLine, Delete, Settings, Unlink } from "lucide-react";
 import { Button } from "@app/ui/components/button";
-import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from "@app/ui/components/dropdown-menu";
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@app/ui/components/dropdown-menu";
 import { cn } from "@app/ui/lib/utils";
 import type { EditorState, MountedEditor } from "./editor-engine";
 import { LIGHT_PIECES, type LightsData } from "@app/fixtures";
@@ -58,6 +58,14 @@ export type EditorLabels = {
   settings: string;
   /** The setting that shows a grey box where each light's emitters are. */
   emitters: string;
+  /** The setting that places, moves, turns and deletes pieces on both sides of the DJ at once. */
+  mirror: string;
+  /** The setting that gives everything already placed a mirror image, once. */
+  mirrorAll: string;
+  /** Follows the name of a piece that was not placed, because its mirror image needs another of it. */
+  mirrorStock: string;
+  /** Follows the name of a piece that was not placed, because its mirror image would stand in it. */
+  mirrorMiddle: string;
   failed: string;
 };
 
@@ -72,6 +80,9 @@ type Editor = {
   ground: () => void;
   emitters: boolean;
   setEmitters: (on: boolean) => void;
+  mirror: boolean;
+  setMirror: (on: boolean) => void;
+  mirrorAll: () => void;
   onKey: (e: KeyboardEvent) => void;
   /** The element the 3D view is drawn in. */
   setHost: (el: HTMLDivElement | null) => void;
@@ -134,10 +145,13 @@ export function StageEditorProvider({
   const turnKeys = useRef<TurnKeys>({});
   const endKeys = useRef<HTMLElement[]>([]);
   const [host, setHost] = useState<HTMLDivElement | null>(null);
-  const [state, setState] = useState<EditorState>({ tool: null, selected: false, joined: false, floating: false, left: {}, design: NOTHING, lights: NO_LIGHTS });
+  const [state, setState] = useState<EditorState>({ tool: null, selected: false, joined: false, floating: false, left: {}, design: NOTHING, lights: NO_LIGHTS, blocked: null });
   const [emitters, showEmitters] = useState(false);
   /** What a view that mounts starts with. */
   const emittersShown = useRef(false);
+  const [mirror, mirrorOn] = useState(false);
+  /** What a view that mounts starts with. */
+  const mirrored = useRef(false);
   const levelsNow = useRef(levels);
   levelsNow.current = levels;
   const [previews, setPreviews] = useState<Record<string, string>>({});
@@ -157,6 +171,7 @@ export function StageEditorProvider({
         editor.current = mountEditor(host, { ...stock, ...lightStock }, turnKeys.current, endKeys.current, changed, design, lights);
         editor.current.setLevels(levelsNow.current);
         editor.current.showEmitters(emittersShown.current);
+        editor.current.setMirror(mirrored.current);
         setPreviews(editor.current.previews);
         firstLoad.current?.({ truss: editor.current.complete, lights: editor.current.lightsComplete });
         firstLoad.current = undefined;
@@ -186,6 +201,12 @@ export function StageEditorProvider({
   const setTool = useCallback((id: string | null) => editor.current?.setTool(id), []);
   const detach = useCallback(() => editor.current?.detach(), []);
   const ground = useCallback(() => editor.current?.ground(), []);
+  const setMirror = useCallback((on: boolean) => {
+    mirrored.current = on;
+    mirrorOn(on);
+    editor.current?.setMirror(on);
+  }, []);
+  const mirrorAll = useCallback(() => editor.current?.mirrorAll(), []);
   const setEmitters = useCallback((on: boolean) => {
     emittersShown.current = on;
     showEmitters(on);
@@ -236,8 +257,8 @@ export function StageEditorProvider({
   }, []);
 
   const value = useMemo(
-    () => ({ labels, state, previews, failed: status === "failed", setTool, detach, ground, emitters, setEmitters, onKey, setHost, setTurnKey, setEndKey }),
-    [labels, state, previews, status, setTool, detach, ground, emitters, setEmitters, onKey, setTurnKey, setEndKey],
+    () => ({ labels, state, previews, failed: status === "failed", setTool, detach, ground, emitters, setEmitters, mirror, setMirror, mirrorAll, onKey, setHost, setTurnKey, setEndKey }),
+    [labels, state, previews, status, setTool, detach, ground, emitters, setEmitters, mirror, setMirror, mirrorAll, onKey, setTurnKey, setEndKey],
   );
 
   return <EditorContext.Provider value={value}>{children}</EditorContext.Provider>;
@@ -284,7 +305,7 @@ export function StageToolbox({ kind = "truss", className }: { kind?: keyof typeo
  * shortcuts.
  */
 export function StageView({ className, children }: { className?: string; children?: ReactNode }) {
-  const { labels, state, failed, detach, ground, emitters, setEmitters, onKey, setHost, setTurnKey, setEndKey } = useEditor();
+  const { labels, state, failed, detach, ground, emitters, setEmitters, mirror, setMirror, mirrorAll, onKey, setHost, setTurnKey, setEndKey } = useEditor();
 
   useEffect(() => {
     window.addEventListener("keydown", onKey);
@@ -350,8 +371,17 @@ export function StageView({ className, children }: { className?: string; childre
           <DropdownMenuCheckboxItem checked={emitters} onCheckedChange={setEmitters}>
             {labels.emitters}
           </DropdownMenuCheckboxItem>
+          <DropdownMenuCheckboxItem checked={mirror} onCheckedChange={setMirror}>
+            {labels.mirror}
+          </DropdownMenuCheckboxItem>
+          <DropdownMenuItem onClick={mirrorAll}>{labels.mirrorAll}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      {state.blocked && (
+        <p role="alert" className="absolute bottom-3 left-3 max-w-[60%] border border-ink bg-bone px-3 py-2 text-sm text-ink">
+          {state.blocked.piece} {state.blocked.why === "stock" ? labels.mirrorStock : labels.mirrorMiddle}
+        </p>
+      )}
       {failed && <p className="absolute inset-0 flex items-center justify-center p-6 text-center">{labels.failed}</p>}
       {children}
     </div>

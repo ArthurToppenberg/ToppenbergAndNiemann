@@ -30,6 +30,7 @@ import { createDragging } from "./dragging";
 import { rememberCamera } from "./camera-memory";
 import { createModels, createView, drawPreviews } from "./drawing";
 import { assemblyOf, clampedOn, detached, movedWith, ontoEnd, ontoTruss, openEnds, otherEnds, vec, type End } from "./joining";
+import { isItsOwnMirror, mirrorOf, samePose, twinOf, withTwins } from "./mirror";
 import { changesNothing, createTurnHints, turnAxis, type Joint, type Turn, type TurnKeys } from "./turn-hints";
 
 /** Free placement on the floor snaps to this grid, in mm. */
@@ -52,6 +53,8 @@ export type EditorState = {
   design: TrussData;
   /** Every placed light, as it is saved. */
   lights: LightsData;
+  /** Why the last piece could not be placed with the mirror on, and the name of that piece. */
+  blocked: { why: "stock" | "middle"; piece: string } | null;
 };
 
 export type MountedEditor = {
@@ -77,6 +80,16 @@ export type MountedEditor = {
   detach: () => void;
   /** Moves all pieces straight down together until the lowest one stands on the floor. */
   ground: () => void;
+  /**
+   * Turns the mirror on or off. While it is on, a piece placed on one side of the DJ is placed on the other too, and
+   * moving, turning or deleting a piece does the same to its mirror image. Pieces that stand without one are left alone.
+   */
+  setMirror: (on: boolean) => void;
+  /**
+   * Once: gives every piece that has no mirror image one, so the stage is the same on both sides of the DJ. Nothing is
+   * removed or moved. If the stock can't build all the copies, or one would stand in its piece, none are made.
+   */
+  mirrorAll: () => void;
   /** Shows or hides a grey box where each emitter of the placed lights is. Off to begin with. */
   showEmitters: (on: boolean) => void;
   /** What the emitters glow: the level (0-255) of each channel of each placed light, in its profile's order, by the light's id. A light that isn't in it is grey. */
@@ -123,8 +136,7 @@ export function mountEditor(
       render();
     },
     drop(moving, offset) {
-      pieces = pieces.map((p) => (moving.has(p) ? { ...p, position: p.position.clone().add(offset) } : p));
-      refresh();
+      update(pieces.map((p) => (moving.has(p) ? { ...p, position: p.position.clone().add(offset) } : p)));
     },
     changed: () => render(),
   });
@@ -137,6 +149,14 @@ export function mountEditor(
   /** How many more of a piece there are to build with. */
   const leftOf = (piece: Piece) => stockLeft(stock, pieces, piece);
   let tool: Piece | null = null;
+  let mirroring = false;
+  let blocked: EditorState["blocked"] = null;
+  /** Puts `next` in place of the pieces; with the mirror on, the mirror image of each piece that moved follows it. */
+  const update = (next: Placed[]) => {
+    blocked = null;
+    pieces = mirroring ? withTwins(pieces, next) : next;
+    refresh();
+  };
   let selected: string | null = null;
   let pointer: { x: number; y: number } | null = null;
   let ghost: THREE.Group | null = null;
@@ -268,11 +288,13 @@ export function mountEditor(
       left: Object.fromEntries(PIECES.map((p) => [p.id, leftOf(p)])),
       design: toData(pieces),
       lights: toLights(pieces),
+      blocked,
     });
     updateGhost();
   };
 
   const arm = (next: Piece | null) => {
+    blocked = null;
     // None left of it: nothing to place.
     tool = next && leftOf(next) > 0 ? next : null;
     turned.identity();
@@ -301,8 +323,7 @@ export function mountEditor(
     const after = models.heightOf(turnedPieces);
     const lift = Math.abs(before) < 5 ? -after : Math.max(0, -after);
     for (const p of turnedPieces) p.position.y += lift;
-    pieces = pieces.map((p) => turnedPieces.find((t) => t.id === p.id) ?? p);
-    refresh();
+    update(pieces.map((p) => turnedPieces.find((t) => t.id === p.id) ?? p));
   };
 
   /** Turns the selected piece and all that moves with it a quarter turn about the piece's middle. */
@@ -329,8 +350,7 @@ export function mountEditor(
     // Where it points now, turned about the world axis, as a swing of what it is clamped to.
     const now = posed(light).quaternion;
     const swung = { ...light, ...swingOf(light.quaternion.clone().invert().multiply(turnedBy).multiply(now)) };
-    pieces = pieces.map((p) => (p === light ? swung : p));
-    refresh();
+    update(pieces.map((p) => (p === light ? swung : p)));
   };
 
   const turnChosen = (way: Exclude<Turn, "spin">, fine: boolean) => {
@@ -351,7 +371,23 @@ export function mountEditor(
     const moved = detached(chosen, pieces);
     const offset = moved.position.clone().sub(chosen.position);
     // Its lights go with it.
-    pieces = pieces.map((p) => (p === chosen ? moved : clampedOn(p, chosen) ? { ...p, position: p.position.clone().add(offset) } : p));
+    update(pieces.map((p) => (p === chosen ? moved : clampedOn(p, chosen) ? { ...p, position: p.position.clone().add(offset) } : p)));
+  };
+
+  /** Whether the two would stand partly inside each other. */
+  const overlapsMirror = (a: Placed, b: Placed) => {
+    const box = (p: Placed) => models.boxOf(p.piece, p.quaternion).translate(p.position);
+    return box(a).expandByScalar(-20).intersectsBox(box(b));
+  };
+
+  const mirrorEverything = () => {
+    const images = pieces.filter((p) => !isItsOwnMirror(p) && !twinOf(p, pieces)).map((p) => ({ from: p, image: { ...mirrorOf(p), id: newId() } }));
+    if (!images.length) return;
+    const lacking = images.find(({ from }) => images.filter((i) => i.from.piece.id === from.piece.id).length > leftOf(from.piece));
+    const crossing = images.find(({ from, image }) => overlapsMirror(from, image));
+    const problem = lacking ? { why: "stock" as const, piece: lacking.from.piece.name } : crossing ? { why: "middle" as const, piece: crossing.from.piece.name } : null;
+    blocked = problem;
+    if (!problem) pieces = [...pieces, ...images.map((i) => i.image)];
     refresh();
   };
 
@@ -369,7 +405,21 @@ export function mountEditor(
       const { position, quaternion } = target;
       // A second click on the same spot would hide one piece inside another.
       if (pieces.some((p) => p.piece.id === tool!.id && p.position.distanceTo(position) < 5)) return;
-      pieces = [...pieces, { id: newId(), piece: tool, position, quaternion, tilt: 0, pan: 0, roll: 0 }];
+      const placed: Placed = { id: newId(), piece: tool, position, quaternion, tilt: 0, pan: 0, roll: 0 };
+      const added = [placed];
+      const image = { ...mirrorOf(placed), id: newId() };
+      // Its mirror image is a piece of its own, unless it looks the same mirrored or one already stands there.
+      if (mirroring && !isItsOwnMirror(placed) && !pieces.some((p) => samePose(p, image))) {
+        const why = leftOf(tool) < 2 ? "stock" : overlapsMirror(placed, image) ? "middle" : null;
+        if (why) {
+          blocked = { why, piece: tool.name };
+          refresh();
+          return;
+        }
+        added.push(image);
+      }
+      blocked = null;
+      pieces = [...pieces, ...added];
       // One piece per pick: the tool is put down again, and nothing is selected.
       arm(null);
       selected = null;
@@ -447,7 +497,11 @@ export function mountEditor(
     },
     remove() {
       if (selected === null) return;
-      pieces = pieces.filter((p) => p.id !== selected);
+      const chosen = pieces.find((p) => p.id === selected);
+      // Its mirror image goes with it.
+      const twin = mirroring && chosen ? twinOf(chosen, pieces) : undefined;
+      blocked = null;
+      pieces = pieces.filter((p) => p.id !== selected && p.id !== twin?.id);
       selected = null;
       refresh();
     },
@@ -456,7 +510,12 @@ export function mountEditor(
       // Not mid-drag: the arrows are holding the piece.
       if (dragging.active() || !pieces.length) return;
       const drop = new THREE.Vector3(0, models.heightOf(pieces), 0);
-      pieces = pieces.map((p) => ({ ...p, position: p.position.clone().sub(drop) }));
+      update(pieces.map((p) => ({ ...p, position: p.position.clone().sub(drop) })));
+    },
+    mirrorAll: mirrorEverything,
+    setMirror(on) {
+      mirroring = on;
+      blocked = null;
       refresh();
     },
     showEmitters(on) {

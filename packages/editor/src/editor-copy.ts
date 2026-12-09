@@ -12,5 +12,9 @@ export const editorCopy: EditorLabels & { title: string; description: string } =
   ground: "Sæt på gulvet",
   settings: "Indstillinger",
   emitters: "Vis emittere",
+  mirror: "Spejl",
+  mirrorAll: "Spejl alt der er placeret",
+  mirrorStock: "kan ikke spejles: der er ikke nok af den tilbage",
+  mirrorMiddle: "kan ikke spejles: den ville komme til at stå i sit eget spejlbillede",
   failed: "3D-visningen kunne ikke startes. Prøv en browser med WebGL.",
 };
