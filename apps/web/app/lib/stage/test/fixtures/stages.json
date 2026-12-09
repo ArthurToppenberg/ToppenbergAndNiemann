@@ -14,7 +14,7 @@
       {"type":"stairville","id":"stairville-right","x":3320,"y":800,"direction":"vertical","note":"monteret på højre arm"},
       {"type":"dj-table","id":"dj-table","x":1000,"note":"står inde i U'et"}
     ]},
-    "model": {"id":"u-stage","name":"U-formet scene","width":3500,"height":2100,"required":[["2-vejs 90°-hjørne",2],["Lige sektion, 2,5 m",1],["Lige sektion, 80 cm",4],["Euro-lys, lang",2],["Stairville",2],["DJ-bord",1]],"summary":["2× Euro-lys, lang","2× Stairville","1× DJ-bord"], "parts": [
+    "model": {"id":"u-stage","name":"U-formet scene","width":3500,"height":2100,"required":[["2-vejs 90°-hjørne",2],["Lige sektion, 2,5 m",1],["Lige sektion, 80 cm",4],["Euro-lys, lang",2],["Stairville LED Bar 240/8 RGB DMX 30°",2],["DJ-bord",1]],"summary":["2× Euro-lys, lang","2× Stairville LED Bar 240/8 RGB DMX 30°","1× DJ-bord"], "parts": [
       {"id":"corner-left","name":"2-vejs 90°-hjørne","detail":"500 × 500 mm ben · 290 × 290 mm profil","kind":"corner","x":0,"y":0,"w":500,"h":500,"d":290,"mirror":false,"flip":false,"depthwise":false},
       {"id":"corner-right","name":"2-vejs 90°-hjørne","detail":"500 × 500 mm ben · 290 × 290 mm profil","kind":"corner","x":3000,"y":0,"w":500,"h":500,"d":290,"mirror":true,"flip":false,"depthwise":false},
       {"id":"base","name":"Lige sektion, 2,5 m","detail":"2500 mm · 290 × 290 mm profil","kind":"straight","x":500,"y":0,"w":2500,"h":290},
@@ -24,8 +24,8 @@
       {"id":"arm-right-1","name":"Lige sektion, 80 cm","detail":"800 mm · 290 × 290 mm profil · højre arm, sektion 2","kind":"straight","x":3210,"y":1300,"w":290,"h":800},
       {"id":"euro-0","name":"Euro-lys, lang","detail":"LED-bjælke, 1 m, 4 segmenter · monteret på bundtrussen","kind":"euro","segments":4,"x":735,"y":110,"w":1000,"h":70},
       {"id":"euro-1","name":"Euro-lys, lang","detail":"LED-bjælke, 1 m, 4 segmenter · monteret på bundtrussen","kind":"euro","segments":4,"x":1765,"y":110,"w":1000,"h":70},
-      {"id":"stairville-left","name":"Stairville","detail":"LED-bjælke, 1 m, 8 segmenter · monteret på venstre arm","kind":"stairville","segments":8,"x":110,"y":800,"w":65,"h":1064},
-      {"id":"stairville-right","name":"Stairville","detail":"LED-bjælke, 1 m, 8 segmenter · monteret på højre arm","kind":"stairville","segments":8,"x":3320,"y":800,"w":65,"h":1064},
+      {"id":"stairville-left","name":"Stairville LED Bar 240/8 RGB DMX 30°","detail":"LED-bjælke, 1 m, 8 segmenter · monteret på venstre arm","kind":"stairville","segments":8,"x":110,"y":800,"w":65,"h":1064},
+      {"id":"stairville-right","name":"Stairville LED Bar 240/8 RGB DMX 30°","detail":"LED-bjælke, 1 m, 8 segmenter · monteret på højre arm","kind":"stairville","segments":8,"x":3320,"y":800,"w":65,"h":1064},
       {"id":"dj-table","name":"DJ-bord","detail":"Ca. 1,5 m bredt, 1 m højt · står inde i U'et","kind":"table","x":1000,"y":0,"w":1500,"h":1000}
     ]}
   },
@@ -44,7 +44,7 @@
       {"type":"stairville","id":"stairville-right","x":3320,"y":300,"direction":"vertical","note":"monteret på højre ben"},
       {"type":"dj-table","id":"dj-table","x":1000,"note":"står under buen"}
     ]},
-    "model": {"id":"u-stage-rotated","name":"U-formet scene, vendt 180°","width":3500,"height":2100,"required":[["2-vejs 90°-hjørne",2],["Lige sektion, 2,5 m",1],["Lige sektion, 80 cm",4],["Euro-lys, lang",2],["Stairville",2],["DJ-bord",1]],"summary":["2× Euro-lys, lang","2× Stairville","1× DJ-bord"], "parts": [
+    "model": {"id":"u-stage-rotated","name":"U-formet scene, vendt 180°","width":3500,"height":2100,"required":[["2-vejs 90°-hjørne",2],["Lige sektion, 2,5 m",1],["Lige sektion, 80 cm",4],["Euro-lys, lang",2],["Stairville LED Bar 240/8 RGB DMX 30°",2],["DJ-bord",1]],"summary":["2× Euro-lys, lang","2× Stairville LED Bar 240/8 RGB DMX 30°","1× DJ-bord"], "parts": [
       {"id":"corner-left","name":"2-vejs 90°-hjørne","detail":"500 × 500 mm ben · 290 × 290 mm profil","kind":"corner","x":0,"y":1600,"w":500,"h":500,"d":290,"mirror":false,"flip":true,"depthwise":false},
       {"id":"corner-right","name":"2-vejs 90°-hjørne","detail":"500 × 500 mm ben · 290 × 290 mm profil","kind":"corner","x":3000,"y":1600,"w":500,"h":500,"d":290,"mirror":true,"flip":true,"depthwise":false},
       {"id":"base","name":"Lige sektion, 2,5 m","detail":"2500 mm · 290 × 290 mm profil · øverste truss","kind":"straight","x":500,"y":1810,"w":2500,"h":290},
@@ -54,8 +54,8 @@
       {"id":"arm-right-1","name":"Lige sektion, 80 cm","detail":"800 mm · 290 × 290 mm profil · højre ben, sektion 2","kind":"straight","x":3210,"y":800,"w":290,"h":800},
       {"id":"euro-0","name":"Euro-lys, lang","detail":"LED-bjælke, 1 m, 4 segmenter · monteret på den øverste truss","kind":"euro","segments":4,"x":735,"y":1920,"w":1000,"h":70},
       {"id":"euro-1","name":"Euro-lys, lang","detail":"LED-bjælke, 1 m, 4 segmenter · monteret på den øverste truss","kind":"euro","segments":4,"x":1765,"y":1920,"w":1000,"h":70},
-      {"id":"stairville-left","name":"Stairville","detail":"LED-bjælke, 1 m, 8 segmenter · monteret på venstre ben","kind":"stairville","segments":8,"x":110,"y":300,"w":65,"h":1064},
-      {"id":"stairville-right","name":"Stairville","detail":"LED-bjælke, 1 m, 8 segmenter · monteret på højre ben","kind":"stairville","segments":8,"x":3320,"y":300,"w":65,"h":1064},
+      {"id":"stairville-left","name":"Stairville LED Bar 240/8 RGB DMX 30°","detail":"LED-bjælke, 1 m, 8 segmenter · monteret på venstre ben","kind":"stairville","segments":8,"x":110,"y":300,"w":65,"h":1064},
+      {"id":"stairville-right","name":"Stairville LED Bar 240/8 RGB DMX 30°","detail":"LED-bjælke, 1 m, 8 segmenter · monteret på højre ben","kind":"stairville","segments":8,"x":3320,"y":300,"w":65,"h":1064},
       {"id":"dj-table","name":"DJ-bord","detail":"Ca. 1,5 m bredt, 1 m højt · står under buen","kind":"table","x":1000,"y":0,"w":1500,"h":1000}
     ]}
   },
@@ -93,7 +93,7 @@
       {"type":"euro-long","id":"euro-right-1-0","x":5590,"y":1710,"direction":"vertical","note":"2 m bjælke, stykke 1 af 2"},
       {"type":"euro-long","id":"euro-right-1-1","x":5590,"y":710,"direction":"vertical","note":"2 m bjælke, stykke 2 af 2"}
     ]},
-    "model": {"id":"large-tripod","name":"Stor tripod","width":6500,"height":3070,"required":[["DJ-bord",1],["Lige sektion, 2,5 m",6],["2-vejs 90°-hjørne",3],["Prolights Fury 400S moving head",4],["Euro-lys, kort",6],["3-vejs T-samling",1],["Stairville",2],["Euro-lys, lang",8]],"summary":["1× DJ-bord","4× Prolights Fury 400S moving head","6× Euro-lys, kort","2× Stairville","8× Euro-lys, lang"], "parts": [
+    "model": {"id":"large-tripod","name":"Stor tripod","width":6500,"height":3070,"required":[["DJ-bord",1],["Lige sektion, 2,5 m",6],["2-vejs 90°-hjørne",3],["Prolights Fury 400S moving head",4],["Euro-lys, kort",6],["3-vejs T-samling",1],["Stairville LED Bar 240/8 RGB DMX 30°",2],["Euro-lys, lang",8]],"summary":["1× DJ-bord","4× Prolights Fury 400S moving head","6× Euro-lys, kort","2× Stairville LED Bar 240/8 RGB DMX 30°","8× Euro-lys, lang"], "parts": [
       {"id":"dj-table","name":"DJ-bord","detail":"Ca. 1,5 m bredt, 1 m højt · står i midten, under T-samlingen","kind":"table","x":2500,"y":0,"w":1500,"h":1000},
       {"id":"leg-left","name":"Lige sektion, 2,5 m","detail":"2500 mm · 290 × 290 mm profil · venstre ben","kind":"straight","x":0,"y":0,"w":290,"h":2500},
       {"id":"leg-right","name":"Lige sektion, 2,5 m","detail":"2500 mm · 290 × 290 mm profil · højre ben","kind":"straight","x":6210,"y":0,"w":290,"h":2500},
@@ -115,8 +115,8 @@
       {"id":"corner-back","name":"2-vejs 90°-hjørne","detail":"500 × 500 mm ben · 290 × 290 mm profil","kind":"corner","x":3105,"y":2500,"w":290,"h":500,"d":500,"mirror":true,"flip":true,"z":2995,"depthwise":true},
       {"id":"leg-back","name":"Lige sektion, 2,5 m","detail":"2500 mm · 290 × 290 mm profil · bagben","kind":"straight","x":3105,"y":0,"w":290,"h":2500,"z":3205},
       {"id":"beam-right","name":"Lige sektion, 2,5 m","detail":"2500 mm · 290 × 290 mm profil · topbjælke, højre","kind":"straight","x":3500,"y":2710,"w":2500,"h":290},
-      {"id":"stairville-left","name":"Stairville","detail":"LED-bjælke, 1 m, 8 segmenter · hængt under topbjælken","kind":"stairville","segments":8,"x":2590,"y":1710,"w":65,"h":1064},
-      {"id":"stairville-right","name":"Stairville","detail":"LED-bjælke, 1 m, 8 segmenter · hængt under topbjælken","kind":"stairville","segments":8,"x":3840,"y":1710,"w":65,"h":1064},
+      {"id":"stairville-left","name":"Stairville LED Bar 240/8 RGB DMX 30°","detail":"LED-bjælke, 1 m, 8 segmenter · hængt under topbjælken","kind":"stairville","segments":8,"x":2590,"y":1710,"w":65,"h":1064},
+      {"id":"stairville-right","name":"Stairville LED Bar 240/8 RGB DMX 30°","detail":"LED-bjælke, 1 m, 8 segmenter · hængt under topbjælken","kind":"stairville","segments":8,"x":3840,"y":1710,"w":65,"h":1064},
       {"id":"euro-left-0-0","name":"Euro-lys, lang","detail":"LED-bjælke, 1 m, 4 segmenter · 2 m bjælke, stykke 1 af 2","kind":"euro","segments":4,"x":840,"y":1710,"w":70,"h":1000},
       {"id":"euro-left-0-1","name":"Euro-lys, lang","detail":"LED-bjælke, 1 m, 4 segmenter · 2 m bjælke, stykke 2 af 2","kind":"euro","segments":4,"x":840,"y":710,"w":70,"h":1000},
       {"id":"euro-left-1-0","name":"Euro-lys, lang","detail":"LED-bjælke, 1 m, 4 segmenter · 2 m bjælke, stykke 1 af 2","kind":"euro","segments":4,"x":1715,"y":1710,"w":70,"h":1000},

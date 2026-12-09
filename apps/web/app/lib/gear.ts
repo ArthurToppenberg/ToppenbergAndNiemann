@@ -1,6 +1,6 @@
 import { metres } from "./routes.ts";
 import type { StageModel } from "./stage";
-import { LIGHT_STOCK } from "@app/fixtures";
+import { fixtureById, LIGHT_STOCK } from "@app/fixtures";
 import { PROFILE, TRUSS_STOCK, straightName } from "@app/truss";
 import { largeTripod, uStage, uStageRotated } from "./stages.ts";
 
@@ -63,6 +63,8 @@ const straight = (mm: number, quantity: number) => ({
   quantity,
   specs: [{ label: label.length, value: `${mm} mm` }, ...f34],
 });
+
+const STAIRVILLE_NAME = fixtureById("stairville")!.name;
 
 // Fail loudly if a stage diagram needs more pieces than the inventory lists.
 const stocked = (name: string, quantity: number) => {
@@ -127,7 +129,7 @@ export const sections: GearSection[] = [
       item("lights", "led-flat-par-rgb.jpg", "LED flat par RGB", { quantity: stocked("LED flat par RGB", 1) }),
       item("lights", "euro-light-long.jpg", "Euro-lys, lang", { quantity: stocked("Euro-lys, lang", 8), specs: lightBar("1 m", 4) }),
       item("lights", "euro-light-short.jpg", "Euro-lys, kort", { quantity: stocked("Euro-lys, kort", 6), specs: lightBar("50 cm", 1) }),
-      item("lights", "stariville.jpg", "Stairville", { quantity: stocked("Stairville", LIGHT_STOCK.stairville), specs: lightBar("1 m", 8) }),
+      item("lights", "stariville.jpg", STAIRVILLE_NAME, { quantity: stocked(STAIRVILLE_NAME, LIGHT_STOCK.stairville), specs: lightBar("1 m", 8) }),
       // TODO: swap in a real photo (e.g. /catalog/lights/smoke-machine.jpg), and add quantity and model.
       { name: "Røgmaskine", src: "/placeholder.svg" },
     ],

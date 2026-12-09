@@ -41,7 +41,7 @@ const emitters: Emitter[] = (() => {
 
 export const stairville: Fixture = {
   id: "stairville",
-  name: "Stairville",
+  name: "Stairville LED Bar 240/8 RGB DMX 30°",
   detail: "LED-bjælke, 1 m, 8 segmenter",
   width: STAIRVILLE.length,
   height: STAIRVILLE.height,

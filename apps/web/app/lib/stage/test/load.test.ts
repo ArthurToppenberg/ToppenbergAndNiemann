@@ -59,7 +59,7 @@ test("every type of part loads", () => {
       ["cross", "4-vejs samling (Nixpro)"],
       ["euro", "Euro-lys, lang"],
       ["euro", "Euro-lys, kort"],
-      ["stairville", "Stairville"],
+      ["stairville", "Stairville LED Bar 240/8 RGB DMX 30°"],
       ["moving", "Prolights Fury 400S moving head"],
       ["par", "LED flat par RGB"],
       ["smoke", "Røgmaskine"],
