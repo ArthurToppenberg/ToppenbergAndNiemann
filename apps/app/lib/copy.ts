@@ -85,6 +85,8 @@ export const copy = {
   },
   programming: {
     title: "DMX",
+    path: "Path",
+    effects: "Effekt",
     channel: (n: number) => `Kanal ${n}`,
     on: "ON",
     active: (n: number) => `Kanal ${n} til`,

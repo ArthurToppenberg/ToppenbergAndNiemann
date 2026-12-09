@@ -89,11 +89,12 @@ const components = {
 /** No panel can be closed. */
 export const Tab = (props: IDockviewPanelHeaderProps) => <DockviewDefaultTab {...props} hideClose />;
 
-/** The panels of the workspace: split, tabbed and moved around by dragging their tabs. */
+/** The panels of the workspace: split, and resized by dragging the edges between them. The panels themselves cannot be dragged around. */
 export function Dock() {
   return (
     <DockviewReact
       theme={themeDark}
+      disableDnd
       components={components}
       defaultTabComponent={Tab}
       onReady={({ api }) => {

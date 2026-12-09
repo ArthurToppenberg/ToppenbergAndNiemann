@@ -62,9 +62,14 @@ export function Programming({ lights, patch }: { lights: Autosave; patch: Autosa
           <GroupsContext.Provider value={groups}>
             <DockviewReact
               theme={themeDark}
+              disableDnd
               components={components}
               defaultTabComponent={Tab}
-              onReady={({ api }) => api.addPanel({ id: "faders", component: "faders", title: t.title })}
+              onReady={({ api }) => {
+                api.addPanel({ id: "faders", component: "faders", title: t.title });
+                api.addPanel({ id: "path", component: "path", title: t.path, position: { referencePanel: "faders", direction: "within" }, inactive: true });
+                api.addPanel({ id: "effects", component: "effects", title: t.effects, position: { referencePanel: "faders", direction: "right" } });
+              }}
             />
           </GroupsContext.Provider>
         </section>
@@ -106,7 +111,17 @@ function Faders() {
   );
 }
 
-const components = { faders: Faders };
+/** A tab next to DMX, still empty. */
+function Path() {
+  return <div className="size-full" />;
+}
+
+/** The right half of the page, still empty. */
+function Effects() {
+  return <div className="size-full" />;
+}
+
+const components = { faders: Faders, path: Path, effects: Effects };
 
 const Fader = memo(function Fader({ channel, function: fn }: { channel: number; function?: ChannelFunction }) {
   const [value, setValue] = useState(() => getLevel(channel));

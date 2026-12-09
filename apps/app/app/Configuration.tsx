@@ -156,6 +156,7 @@ export function Configuration({ truss, lights, patch }: { truss: Autosave; light
       <div className={cn("isolate min-h-0 flex-1 select-none", dragging && "cursor-grabbing")}>
         <DockviewReact
           theme={themeDark}
+          disableDnd
           components={components}
           defaultTabComponent={Tab}
           onReady={({ api }) => {

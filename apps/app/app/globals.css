@@ -30,15 +30,16 @@ html {
   scrollbar-gutter: auto;
 }
 
-/* The panels (dockview) in the Toppenberg & Niemann colours, also in a window of their own. */
+/* The panels (dockview) in the Toppenberg & Niemann colours, also in a window of their own.
+ * The group you last worked in looks like the others: working in a panel highlights nothing. */
 .dark .dockview-theme-dark {
   --dv-group-view-background-color: var(--background);
   --dv-tabs-and-actions-container-background-color: var(--surface);
-  --dv-activegroup-visiblepanel-tab-background-color: var(--surface-3);
+  --dv-activegroup-visiblepanel-tab-background-color: var(--surface-2);
   --dv-activegroup-hiddenpanel-tab-background-color: var(--surface);
   --dv-inactivegroup-visiblepanel-tab-background-color: var(--surface-2);
   --dv-inactivegroup-hiddenpanel-tab-background-color: var(--surface);
-  --dv-activegroup-visiblepanel-tab-color: var(--signal);
+  --dv-activegroup-visiblepanel-tab-color: var(--foreground);
   --dv-activegroup-hiddenpanel-tab-color: var(--muted-foreground);
   --dv-inactivegroup-visiblepanel-tab-color: var(--foreground);
   --dv-inactivegroup-hiddenpanel-tab-color: var(--muted-foreground);
