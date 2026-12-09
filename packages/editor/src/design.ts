@@ -91,3 +91,9 @@ function restore(list: (PlacedPiece & Partial<PlacedLight>)[] | undefined, types
 
 export const restoreDesign = (data: TrussData, stock: Record<string, number>) => restore(data?.pieces, TRUSS_PIECES, stock);
 export const restoreLights = (data: LightsData, stock: Record<string, number>) => restore(data?.fixtures, LIGHT_PIECES, stock);
+
+/** Every saved piece, truss and lights, as placed pieces. Nothing is left out for lack of stock. */
+export function restoreAll(truss: TrussData, lights: LightsData): Placed[] {
+  const stock = Object.fromEntries(PIECES.map((p) => [p.id, Number.POSITIVE_INFINITY]));
+  return [...restoreDesign(truss, stock).pieces, ...restoreLights(lights, stock).pieces];
+}

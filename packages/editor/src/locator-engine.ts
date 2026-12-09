@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import type { LightsData } from "@app/fixtures";
 import type { TrussData } from "@app/truss";
-import { PIECES, isLight, posed, restoreDesign, restoreLights, type Placed } from "./design";
+import { isLight, posed, restoreAll } from "./design";
 import { createModels, createView } from "./drawing";
 
 /** How far the camera stands from the light, in mm, measured along the floor and up. */
@@ -18,14 +18,13 @@ export type MountedLocator = { dispose: () => void };
 
 /**
  * Puts every piece in `scene`, the light `fixtureId` in the selected look, and says where the camera should
- * stand and look: null if there is no such light. Nothing is left out for lack of stock.
+ * stand and look: null if there is no such light.
  */
 export function buildStage(scene: THREE.Scene, truss: TrussData, lights: LightsData, fixtureId: string) {
   const models = createModels(scene);
-  const stock = Object.fromEntries(PIECES.map((p) => [p.id, Number.POSITIVE_INFINITY]));
-  const pieces: Placed[] = [...restoreDesign(truss, stock).pieces, ...restoreLights(lights, stock).pieces];
+  const pieces = restoreAll(truss, lights);
 
-  let chosen: Placed | undefined;
+  let chosen: (typeof pieces)[number] | undefined;
   for (const p of pieces) {
     const group = models.add(p);
     if (p.id === fixtureId && isLight(p.piece)) {

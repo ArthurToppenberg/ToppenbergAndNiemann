@@ -35,7 +35,9 @@ export function createView(host: HTMLElement) {
   host.appendChild(canvas);
 
   const scene = new THREE.Scene();
-  scene.add(...studioLights(), new THREE.GridHelper(20000, 40, "#5a4f33", "#2c2718"));
+  const lights = studioLights();
+  const grid = new THREE.GridHelper(20000, 40, "#5a4f33", "#2c2718");
+  scene.add(...lights, grid);
 
   // The DJ booth is always there, in the middle of the grid. Its model stands behind a rig's front,
   // so move it forward until its middle is on the origin. Not part of the pieces: it can't be selected.
@@ -63,9 +65,13 @@ export function createView(host: HTMLElement) {
 
   return {
     canvas,
+    renderer,
     scene,
     camera,
     controls,
+    /** The studio lights and the floor grid, for a view that wants them another way. */
+    lights,
+    grid,
     render: () => renderer.render(scene, camera),
     resize(w: number, h: number) {
       renderer.setSize(w, h, false);
@@ -90,8 +96,8 @@ export function createView(host: HTMLElement) {
   };
 }
 
-/** The pieces in the scene, the marks on them and their open ends. */
-export function createModels(scene: THREE.Scene) {
+/** The pieces in the scene, the marks on them and their open ends. `outlines` draws the white edges round the emitters' boxes, while they are shown. */
+export function createModels(scene: THREE.Scene, { outlines = true }: { outlines?: boolean } = {}) {
   // The middle of a selected straight section, shown through the truss.
   const centre = new THREE.Mesh(
     new THREE.SphereGeometry(55, 16, 12),
@@ -146,7 +152,7 @@ export function createModels(scene: THREE.Scene) {
     const boxes = emitterBoxes.find((e) => e.id === group.userData.piece);
     const made = [
       ...(boxes?.geometries ?? []).map((g, i) => new THREE.Mesh(g, emitterMaterial(group.userData.id, boxes!.fixture, i))),
-      ...(boxes?.edges ?? []).map((g) => new THREE.LineSegments(g, emitterEdges)),
+      ...(outlines ? (boxes?.edges ?? []) : []).map((g) => new THREE.LineSegments(g, emitterEdges)),
     ];
     for (const part of made) {
       part.userData.emitter = true;

@@ -5,7 +5,9 @@ import { DockviewReact, themeDark } from "dockview-react";
 import "dockview-react/dist/styles/dockview.css";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import type { ChannelFunction } from "@app/fixtures";
+import { StageShow } from "@app/editor/show";
 import { parseLightsData } from "@app/fixtures";
+import { parseTrussData } from "@app/truss";
 import { Button } from "@app/ui/components/button";
 import { Slider } from "@app/ui/components/slider";
 import type { Autosave } from "../lib/autosave.ts";
@@ -13,6 +15,7 @@ import { CHANNELS, getLevel, isActive, setActive, setLevel } from "../lib/dmx.ts
 import { copy } from "../lib/copy.ts";
 import { channelOwners, lightsOf, type Light } from "../lib/lights.ts";
 import { parsePatchData } from "../lib/patch.ts";
+import { useLevels } from "../lib/use-levels.ts";
 import { ChannelIcon } from "./ChannelIcon";
 import { Tab } from "./Dock";
 import { Panel } from "./Panel";
@@ -24,9 +27,17 @@ type Group = { light: Light | null; channels: { channel: number; function?: Chan
 
 const GroupsContext = createContext<Group[]>([]);
 
-/** The bottom half of the page: a panel, named like those of the truss section, with a fader for every channel.
+/** The stage in 3D behind the page, to see what the lights do. Read-only: what is on it can't be changed from here. */
+function Stage({ truss, lights, patch }: { truss: Autosave; lights: Autosave; patch: Autosave }) {
+  const stage = useMemo(() => ({ truss: parseTrussData(truss.data()) ?? { pieces: [] }, lights: parseLightsData(lights.data()) ?? { fixtures: [] } }), [truss, lights]);
+  const levels = useLevels(lights, patch);
+  // The drawer lies over the bottom half.
+  return <StageShow className="absolute inset-0" truss={stage.truss} lights={stage.lights} levels={levels} covered={0.5} />;
+}
+
+/** The stage in 3D, and over its bottom half a panel, named like those of the truss section, with a fader for every channel.
  * It slides in and out of the bottom of the page like a drawer; the bar on its top edge stays in view. */
-export function Programming({ lights, patch }: { lights: Autosave; patch: Autosave }) {
+export function Programming({ truss, lights, patch }: { truss: Autosave; lights: Autosave; patch: Autosave }) {
   const [open, setOpen] = useState(true);
   /** Which light each channel sends to, from the patch as it was when the section was opened. */
   const groups = useMemo(() => {
@@ -42,9 +53,10 @@ export function Programming({ lights, patch }: { lights: Autosave; patch: Autosa
   }, [lights, patch]);
   const Icon = open ? ChevronDown : ChevronUp;
   return (
-    <div className="flex min-h-0 flex-1 flex-col justify-end overflow-hidden">
+    <div className="relative flex min-h-0 flex-1 flex-col justify-end overflow-hidden">
+      <Stage truss={truss} lights={lights} patch={patch} />
       {/* Always the full height, so the faders are laid out once; it slides with a transform, which doesn't resize them. */}
-      <div className={`flex h-1/2 shrink-0 flex-col border-t transition-transform duration-300 ease-out motion-reduce:transition-none ${open ? "" : "translate-y-[calc(100%-2.25rem)]"}`}>
+      <div className={`relative flex h-1/2 shrink-0 flex-col border-t bg-background transition-transform duration-300 ease-out motion-reduce:transition-none ${open ? "" : "translate-y-[calc(100%-2.25rem)]"}`}>
         <div className="flex h-9 shrink-0 items-center justify-center px-2">
           <Button
             variant="ghost"

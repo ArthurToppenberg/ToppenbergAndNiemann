@@ -84,7 +84,7 @@ function Open({ user, id, name, autosaves }: { user: User; id: number; name: str
       ) : section === "konfiguration" ? (
         <Configuration truss={truss} lights={lights} patch={patch} />
       ) : section === "programmering" ? (
-        <Programming lights={lights} patch={patch} />
+        <Programming truss={truss} lights={lights} patch={patch} />
       ) : (
         <WorkInProgress />
       )}
