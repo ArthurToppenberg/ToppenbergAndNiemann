@@ -87,6 +87,8 @@ export const copy = {
     channel: (n: number) => `Kanal ${n}`,
     on: "ON",
     active: (n: number) => `Kanal ${n} til`,
+    expand: "Fold ud",
+    collapse: "Fold ind",
   },
   save: {
     saved: "Gemt",

@@ -3,6 +3,8 @@
 import { memo, useState } from "react";
 import { DockviewReact, themeDark } from "dockview-react";
 import "dockview-react/dist/styles/dockview.css";
+import { ChevronDown, ChevronUp } from "lucide-react";
+import { Button } from "@app/ui/components/button";
 import { Slider } from "@app/ui/components/slider";
 import { CHANNELS, getLevel, isActive, setActive, setLevel } from "../lib/dmx.ts";
 import { copy } from "../lib/copy.ts";
@@ -11,19 +13,36 @@ import { Panel } from "./Panel";
 
 const t = copy.programming;
 
-/** The bottom half of the page: a panel, named like those of the truss section, with a fader for every channel. */
+/** The bottom half of the page: a panel, named like those of the truss section, with a fader for every channel.
+ * It slides in and out of the bottom of the page like a drawer; the bar on its top edge stays in view. */
 export function Programming() {
+  const [open, setOpen] = useState(true);
+  const Icon = open ? ChevronDown : ChevronUp;
   return (
     <div className="flex min-h-0 flex-1 flex-col justify-end">
-      {/* Isolated, so dockview's own stacking stays under dialogs and menus. */}
-      <section className="isolate h-1/2 min-h-0 border-t">
-        <DockviewReact
-          theme={themeDark}
-          components={components}
-          defaultTabComponent={Tab}
-          onReady={({ api }) => api.addPanel({ id: "faders", component: "faders", title: t.title })}
-        />
-      </section>
+      <div className={`flex min-h-0 flex-col border-t transition-[height] duration-300 ease-out motion-reduce:transition-none ${open ? "h-1/2" : "h-9"}`}>
+        <div className="flex h-9 shrink-0 items-center justify-center px-2">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-expanded={open}
+            aria-label={open ? t.collapse : t.expand}
+            title={open ? t.collapse : t.expand}
+            onClick={() => setOpen(!open)}
+          >
+            <Icon aria-hidden />
+          </Button>
+        </div>
+        {/* Isolated, so dockview's own stacking stays under dialogs and menus. */}
+        <section className="isolate min-h-0 flex-1 overflow-hidden">
+          <DockviewReact
+            theme={themeDark}
+            components={components}
+            defaultTabComponent={Tab}
+            onReady={({ api }) => api.addPanel({ id: "faders", component: "faders", title: t.title })}
+          />
+        </section>
+      </div>
     </div>
   );
 }
