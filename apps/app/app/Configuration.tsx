@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { DockviewReact, themeDark } from "dockview-react";
 import "dockview-react/dist/styles/dockview.css";
+import { Trash2 } from "lucide-react";
 import { FixtureLocator } from "@app/editor/locator";
 import { parseLightsData, type Channel, type LightsData } from "@app/fixtures";
 import { parseTrussData, type TrussData } from "@app/truss";
@@ -23,8 +24,8 @@ const COLUMNS = 32;
 
 type Fixture = Light;
 
-/** What is being dragged, and where the pointer is. `grab` is how many channels into the fixture it was picked up. */
-type Drag = { id: string; grab: number; x: number; y: number; over: number | null };
+/** What is being dragged, and where the pointer is. `grab` is how many channels into the fixture it was picked up. `bin` is whether the pointer is over the garbage can, where a drop takes the light off its addresses. */
+type Drag = { id: string; grab: number; x: number; y: number; over: number | null; bin: boolean };
 
 /** The light the pointer rests on in the list, and where its window goes. */
 type Hover = { id: string; left: number; top: number };
@@ -58,6 +59,8 @@ const addressAt = (x: number, y: number) => {
   return cell ? Number(cell.dataset.address) : null;
 };
 
+const overBin = (x: number, y: number) => document.elementFromPoint(x, y)?.closest("[data-bin]") != null;
+
 /** The window with the 3D view of a light, to the right of its entry in the list. */
 const LOCATOR = { width: 320, height: 224 };
 
@@ -66,7 +69,8 @@ const CHANNEL_MAP = { width: 280, gap: 8 };
 const HOVER_WIDTH = LOCATOR.width + CHANNEL_MAP.gap + CHANNEL_MAP.width;
 
 /** The configuration of a universe: the DMX lights that are placed on the stage, every DMX address, and the
- * DIP switches next to the addresses of the lights that have one. A light dragged onto an address takes its channels from there. */
+ * DIP switches next to the addresses of the lights that have one. A light dragged onto an address takes its channels from there,
+ * and a patched light dropped on the garbage can that covers the list of lights goes back to having no address. */
 export function Configuration({ truss, lights, patch }: { truss: Autosave; lights: Autosave; patch: Autosave }) {
   const stage = useMemo(() => ({ truss: parseTrussData(truss.data()) ?? { pieces: [] }, lights: parseLightsData(lights.data()) ?? { fixtures: [] } }), [truss, lights]);
 
@@ -101,20 +105,31 @@ export function Configuration({ truss, lights, patch }: { truss: Autosave; light
     [byId, owners],
   );
 
-  const commit = useCallback(
-    (id: string, address: number) => {
-      const next = new Map(addresses).set(id, address);
+  const save = useCallback(
+    (next: Map<string, number>) => {
       setAddresses(next);
       const data: PatchData = { fixtures: [...next].map(([id, address]) => ({ id, address })) };
       patch.change(data);
     },
-    [addresses, patch],
+    [patch],
+  );
+
+  const commit = useCallback((id: string, address: number) => save(new Map(addresses).set(id, address)), [addresses, save]);
+
+  /** The light keeps its place on the stage, and has no address. */
+  const unassign = useCallback(
+    (id: string) => {
+      const next = new Map(addresses);
+      next.delete(id);
+      save(next);
+    },
+    [addresses, save],
   );
 
   const dragging = drag !== null;
   useEffect(() => {
     if (!dragging) return;
-    const move = (e: PointerEvent) => setDrag((d) => d && { ...d, x: e.clientX, y: e.clientY, over: addressAt(e.clientX, e.clientY) });
+    const move = (e: PointerEvent) => setDrag((d) => d && { ...d, x: e.clientX, y: e.clientY, over: addressAt(e.clientX, e.clientY), bin: overBin(e.clientX, e.clientY) });
     const stop = () => setDrag(null);
     window.addEventListener("pointermove", move);
     window.addEventListener("pointercancel", stop);
@@ -129,20 +144,24 @@ export function Configuration({ truss, lights, patch }: { truss: Autosave; light
   useEffect(() => {
     if (!picked) return;
     const up = (e: PointerEvent) => {
-      const drop = fitAt(picked.id, picked.grab, addressAt(e.clientX, e.clientY));
-      if (drop?.fits) commit(picked.id, drop.start);
+      if (overBin(e.clientX, e.clientY)) {
+        unassign(picked.id);
+      } else {
+        const drop = fitAt(picked.id, picked.grab, addressAt(e.clientX, e.clientY));
+        if (drop?.fits) commit(picked.id, drop.start);
+      }
       setDrag(null);
     };
     window.addEventListener("pointerup", up);
     return () => window.removeEventListener("pointerup", up);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [picked?.id, picked?.grab, fitAt, commit]);
+  }, [picked?.id, picked?.grab, fitAt, commit, unassign]);
 
   const pick = useCallback((e: ReactPointerEvent, id: string, grab: number) => {
     if (e.button !== 0) return;
     e.preventDefault();
     setHover(null);
-    setDrag({ id, grab, x: e.clientX, y: e.clientY, over: addressAt(e.clientX, e.clientY) });
+    setDrag({ id, grab, x: e.clientX, y: e.clientY, over: addressAt(e.clientX, e.clientY), bin: overBin(e.clientX, e.clientY) });
   }, []);
 
   const dropping = drag && fitAt(drag.id, drag.grab, drag.over);
@@ -216,37 +235,46 @@ function Lights() {
   const { fixtures, addresses, drag, setHover, pick } = useConfig();
   return (
     <Panel>
-      <div className="flex h-full flex-col gap-2 overflow-y-auto bg-card p-2">
-        {fixtures.map((f) => {
-          const address = addresses.get(f.id);
-          return (
-            <div
-              key={f.id}
-              className={cn("flex cursor-grab touch-none items-center gap-2 rounded-lg border bg-background px-3 py-2", drag?.id === f.id && "opacity-40")}
-              onPointerDown={(e) => pick(e, f.id, 0)}
-              onPointerEnter={(e) => {
-                const rect = e.currentTarget.getBoundingClientRect();
-                setHover({
-                  id: f.id,
-                  left: Math.min(rect.right + 8, window.innerWidth - HOVER_WIDTH - 8),
-                  top: Math.max(8, Math.min(rect.top, window.innerHeight - LOCATOR.height - 8)),
-                });
-              }}
-              onPointerLeave={() => setHover(null)}
-            >
-              <span aria-hidden className="size-3 shrink-0 rounded-full" style={{ background: f.color }} />
-              <span className="min-w-0 flex-1 truncate">{f.name}</span>
-              {address !== undefined && (
-                <>
-                  <span className="text-xs tabular-nums text-muted-foreground">
-                    {address}–{address + f.channels - 1}
-                  </span>
-                  <Dips address={address} className="shrink-0" />
-                </>
-              )}
+      <div className="relative h-full">
+        <div className="flex h-full flex-col gap-2 overflow-y-auto bg-card p-2">
+          {fixtures.map((f) => {
+            const address = addresses.get(f.id);
+            return (
+              <div
+                key={f.id}
+                className={cn("flex cursor-grab touch-none items-center gap-2 rounded-lg border bg-background px-3 py-2", drag?.id === f.id && "opacity-40")}
+                onPointerDown={(e) => pick(e, f.id, 0)}
+                onPointerEnter={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  setHover({
+                    id: f.id,
+                    left: Math.min(rect.right + 8, window.innerWidth - HOVER_WIDTH - 8),
+                    top: Math.max(8, Math.min(rect.top, window.innerHeight - LOCATOR.height - 8)),
+                  });
+                }}
+                onPointerLeave={() => setHover(null)}
+              >
+                <span aria-hidden className="size-3 shrink-0 rounded-full" style={{ background: f.color }} />
+                <span className="min-w-0 flex-1 truncate">{f.name}</span>
+                {address !== undefined && (
+                  <>
+                    <span className="text-xs tabular-nums text-muted-foreground">
+                      {address}–{address + f.channels - 1}
+                    </span>
+                    <Dips address={address} className="shrink-0" />
+                  </>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        {drag && addresses.has(drag.id) && (
+          <div data-bin className="absolute inset-0 z-10 flex items-center justify-center bg-black/70">
+            <div className={cn("flex size-16 items-center justify-center rounded-full", drag.bin ? "bg-destructive text-white" : "text-destructive")}>
+              <Trash2 aria-hidden className="size-8" />
             </div>
-          );
-        })}
+          </div>
+        )}
       </div>
     </Panel>
   );
