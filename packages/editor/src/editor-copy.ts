@@ -10,5 +10,7 @@ export const editorCopy: EditorLabels & { title: string; description: string } =
   shift: "Hold Shift for at dreje 15°",
   detach: "Kobl fra",
   ground: "Sæt på gulvet",
+  settings: "Indstillinger",
+  emitters: "Vis emittere",
   failed: "3D-visningen kunne ikke startes. Prøv en browser med WebGL.",
 };

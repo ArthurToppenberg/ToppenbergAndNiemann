@@ -6,6 +6,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { TABLE_WIDTH, djTable } from "@app/objects";
 import { table } from "@app/objects/3d";
 import { person } from "@app/objects/person";
+import { FIXTURES } from "@app/fixtures";
 import { LIGHT_MODELS } from "@app/fixtures/3d";
 import { Parts, createRenderer, disposeMeshes, studioLights } from "@app/render/3d";
 import { TRUSS_KINDS } from "@app/truss";
@@ -19,6 +20,9 @@ const BOOTH_PERSON = 560;
 const MODELS: Record<string, Model3D<never>> = { ...Object.fromEntries(TRUSS_KINDS.map((kind) => [kind, trussModel])), ...LIGHT_MODELS, table };
 
 const buildRig = (parts: Parameters<typeof build>[0]) => build(parts, MODELS);
+
+/** How deep an emitter's box is, in mm: the LEDs it holds stand inside it. */
+const EMITTER_DEPTH = 16;
 
 const SIGNAL = "#f5c242";
 const LOOSE = "#e5383b";
@@ -107,6 +111,28 @@ export function createModels(scene: THREE.Scene) {
   const markers = new THREE.Group();
   scene.add(rig, markers);
 
+  // The emitters of every placed light, as grey boxes. Only in the scene while shown.
+  const emitterMaterial = new THREE.MeshBasicMaterial({ color: "#aeb4be", transparent: true, opacity: 0.9 });
+  const emitterEdges = new THREE.LineBasicMaterial({ color: "#ffffff" });
+  const emitterBoxes = FIXTURES.map((fixture) => ({
+    id: fixture.id,
+    geometries: fixture.profile.emitters.map(({ position, size: [w, h] }) => new THREE.BoxGeometry(w, h, EMITTER_DEPTH).translate(...position)),
+    edges: fixture.profile.emitters.map(({ position, size: [w, h] }) => new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, EMITTER_DEPTH)).translate(...position)),
+  }));
+  let emittersShown = false;
+  /** Puts a grey box on each emitter of a light. They are in the frame its model is built in, which is the group's own. */
+  const addEmitters = (group: THREE.Group) => {
+    const boxes = emitterBoxes.find((e) => e.id === group.userData.piece);
+    const made = [
+      ...(boxes?.geometries ?? []).map((g) => new THREE.Mesh(g, emitterMaterial)),
+      ...(boxes?.edges ?? []).map((g) => new THREE.LineSegments(g, emitterEdges)),
+    ];
+    for (const part of made) {
+      part.userData.emitter = true;
+      group.add(part);
+    }
+  };
+
   const markerGeometry = new THREE.SphereGeometry(70, 16, 12);
   const markerMaterial = new THREE.MeshBasicMaterial({ color: SIGNAL, depthTest: false, transparent: true, opacity: 0.85 });
   // The selected piece turns bright yellow, in a white box that shows through whatever is in front. What is
@@ -124,7 +150,7 @@ export function createModels(scene: THREE.Scene) {
 
   const paint = (group: THREE.Group, look: keyof typeof looks) =>
     group.traverse((o) => {
-      if (o instanceof THREE.Mesh) o.material = looks[look];
+      if (o instanceof THREE.Mesh && !o.userData.emitter) o.material = looks[look];
     });
 
   /** Fits the white box around a piece. */
@@ -150,6 +176,14 @@ export function createModels(scene: THREE.Scene) {
           return position.y + boxOf(p.piece, quaternion).min.y;
         }),
       ),
+    /** Shows or hides the grey boxes of the lights' emitters. */
+    showEmitters(on: boolean) {
+      emittersShown = on;
+      for (const group of rig.children) {
+        group.children.filter((o) => o.userData.emitter).forEach((o) => o.removeFromParent());
+        if (on) addEmitters(group as THREE.Group);
+      }
+    },
     /** Takes all pieces and their marks out of the scene. */
     clear() {
       rig.clear();
@@ -162,6 +196,7 @@ export function createModels(scene: THREE.Scene) {
       group.position.copy(position);
       group.quaternion.copy(quaternion);
       group.userData = { id: p.id, piece: p.piece.id };
+      if (emittersShown) addEmitters(group);
       rig.add(group);
       return group;
     },
@@ -209,6 +244,9 @@ export function createModels(scene: THREE.Scene) {
       disposeMeshes(centre);
       for (const { group } of templates.values()) disposeMeshes(group);
       markerGeometry.dispose();
+      emitterMaterial.dispose();
+      emitterEdges.dispose();
+      for (const { geometries, edges } of emitterBoxes) [...geometries, ...edges].forEach((g) => g.dispose());
       markerMaterial.dispose();
       for (const material of Object.values(looks)) material.dispose();
       outline.dispose();

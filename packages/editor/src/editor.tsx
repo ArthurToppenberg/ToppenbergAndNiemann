@@ -1,8 +1,9 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowBigUp, ArrowDownToLine, Delete, Unlink } from "lucide-react";
+import { ArrowBigUp, ArrowDownToLine, Delete, Settings, Unlink } from "lucide-react";
 import { Button } from "@app/ui/components/button";
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from "@app/ui/components/dropdown-menu";
 import { cn } from "@app/ui/lib/utils";
 import type { EditorState, MountedEditor } from "./editor-engine";
 import { LIGHT_PIECES, type LightsData } from "@app/fixtures";
@@ -12,6 +13,9 @@ import type { Turn, TurnKeys } from "./turn-hints";
 const NOTHING: TrussData = { pieces: [] };
 const NO_LIGHTS: LightsData = { fixtures: [] };
 const NONE: Record<string, number> = {};
+
+/** Where this browser keeps whether the emitters are shown. */
+const EMITTERS_STORAGE = "tn-editor:emitters";
 
 /** What the toolbox can show. */
 const TOOLBOXES = { truss: TRUSS_PIECES, lights: LIGHT_PIECES };
@@ -49,6 +53,10 @@ export type EditorLabels = {
   detach: string;
   /** The button shown while no piece touches the floor: it moves them all down onto it. */
   ground: string;
+  /** The settings button in the 3D view. */
+  settings: string;
+  /** The setting that shows a grey box where each light's emitters are. */
+  emitters: string;
   failed: string;
 };
 
@@ -61,6 +69,8 @@ type Editor = {
   setTool: (id: string | null) => void;
   detach: () => void;
   ground: () => void;
+  emitters: boolean;
+  setEmitters: (on: boolean) => void;
   onKey: (e: KeyboardEvent) => void;
   /** The element the 3D view is drawn in. */
   setHost: (el: HTMLDivElement | null) => void;
@@ -121,6 +131,9 @@ export function StageEditorProvider({
   const endKeys = useRef<HTMLElement[]>([]);
   const [host, setHost] = useState<HTMLDivElement | null>(null);
   const [state, setState] = useState<EditorState>({ tool: null, selected: false, joined: false, floating: false, left: {}, design: NOTHING, lights: NO_LIGHTS });
+  const [emitters, showEmitters] = useState(false);
+  /** What a view that mounts starts with. */
+  const emittersShown = useRef(false);
   const [previews, setPreviews] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
 
@@ -136,6 +149,7 @@ export function StageEditorProvider({
         };
         const { design, lights } = latest.current;
         editor.current = mountEditor(host, { ...stock, ...lightStock }, turnKeys.current, endKeys.current, changed, design, lights);
+        editor.current.showEmitters(emittersShown.current);
         setPreviews(editor.current.previews);
         firstLoad.current?.({ truss: editor.current.complete, lights: editor.current.lightsComplete });
         firstLoad.current = undefined;
@@ -161,6 +175,28 @@ export function StageEditorProvider({
   const setTool = useCallback((id: string | null) => editor.current?.setTool(id), []);
   const detach = useCallback(() => editor.current?.detach(), []);
   const ground = useCallback(() => editor.current?.ground(), []);
+  const setEmitters = useCallback((on: boolean) => {
+    emittersShown.current = on;
+    showEmitters(on);
+    editor.current?.showEmitters(on);
+    try {
+      window.localStorage.setItem(EMITTERS_STORAGE, String(on));
+    } catch {
+      // Storage full or blocked: the setting just isn't kept.
+    }
+  }, []);
+
+  // What this browser chose last time. Read after mount, so the server's page and the first render agree.
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(EMITTERS_STORAGE) !== "true") return;
+    } catch {
+      return;
+    }
+    emittersShown.current = true;
+    showEmitters(true);
+    editor.current?.showEmitters(true);
+  }, []);
   const setTurnKey = useCallback((way: Turn, el: HTMLElement) => {
     turnKeys.current[way] = el;
   }, []);
@@ -189,8 +225,8 @@ export function StageEditorProvider({
   }, []);
 
   const value = useMemo(
-    () => ({ labels, state, previews, failed: status === "failed", setTool, detach, ground, onKey, setHost, setTurnKey, setEndKey }),
-    [labels, state, previews, status, setTool, detach, ground, onKey, setTurnKey, setEndKey],
+    () => ({ labels, state, previews, failed: status === "failed", setTool, detach, ground, emitters, setEmitters, onKey, setHost, setTurnKey, setEndKey }),
+    [labels, state, previews, status, setTool, detach, ground, emitters, setEmitters, onKey, setTurnKey, setEndKey],
   );
 
   return <EditorContext.Provider value={value}>{children}</EditorContext.Provider>;
@@ -237,7 +273,7 @@ export function StageToolbox({ kind = "truss", className }: { kind?: keyof typeo
  * shortcuts.
  */
 export function StageView({ className, children }: { className?: string; children?: ReactNode }) {
-  const { labels, state, failed, detach, ground, onKey, setHost, setTurnKey, setEndKey } = useEditor();
+  const { labels, state, failed, detach, ground, emitters, setEmitters, onKey, setHost, setTurnKey, setEndKey } = useEditor();
 
   useEffect(() => {
     window.addEventListener("keydown", onKey);
@@ -295,6 +331,16 @@ export function StageView({ className, children }: { className?: string; childre
           {labels.ground}
         </Button>
       )}
+      <DropdownMenu>
+        <DropdownMenuTrigger render={<Button size="icon-sm" variant="outline" className="absolute right-3 top-3" aria-label={labels.settings} />}>
+          <Settings aria-hidden />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-48">
+          <DropdownMenuCheckboxItem checked={emitters} onCheckedChange={setEmitters}>
+            {labels.emitters}
+          </DropdownMenuCheckboxItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
       {failed && <p className="absolute inset-0 flex items-center justify-center p-6 text-center">{labels.failed}</p>}
       {children}
     </div>

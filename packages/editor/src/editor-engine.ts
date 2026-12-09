@@ -76,6 +76,8 @@ export type MountedEditor = {
   detach: () => void;
   /** Moves all pieces straight down together until the lowest one stands on the floor. */
   ground: () => void;
+  /** Shows or hides a grey box where each emitter of the placed lights is. Off to begin with. */
+  showEmitters: (on: boolean) => void;
   dispose: () => void;
 };
 
@@ -453,6 +455,10 @@ export function mountEditor(
       const drop = new THREE.Vector3(0, models.heightOf(pieces), 0);
       pieces = pieces.map((p) => ({ ...p, position: p.position.clone().sub(drop) }));
       refresh();
+    },
+    showEmitters(on) {
+      models.showEmitters(on);
+      render();
     },
     setTool(id) {
       arm(PIECES.find((p) => p.id === id) ?? null);
