@@ -19,8 +19,9 @@ export function Programming() {
   const [open, setOpen] = useState(true);
   const Icon = open ? ChevronDown : ChevronUp;
   return (
-    <div className="flex min-h-0 flex-1 flex-col justify-end">
-      <div className={`flex min-h-0 flex-col border-t transition-[height] duration-300 ease-out motion-reduce:transition-none ${open ? "h-1/2" : "h-9"}`}>
+    <div className="flex min-h-0 flex-1 flex-col justify-end overflow-hidden">
+      {/* Always the full height, so the faders are laid out once; it slides with a transform, which doesn't resize them. */}
+      <div className={`flex h-1/2 shrink-0 flex-col border-t transition-transform duration-300 ease-out motion-reduce:transition-none ${open ? "" : "translate-y-[calc(100%-2.25rem)]"}`}>
         <div className="flex h-9 shrink-0 items-center justify-center px-2">
           <Button
             variant="ghost"
