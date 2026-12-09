@@ -31,6 +31,7 @@ export const getLevel = (channel: number) => levels[channel - 1];
 export const setLevel = (channel: number, value: number) => {
   levels[channel - 1] = value;
   send();
+  changed();
 };
 
 /** A channel that is switched off sends 0, and keeps its level for when it is switched on again. All start off. */
@@ -39,7 +40,19 @@ export const isActive = (channel: number) => !off[channel - 1];
 export const setActive = (channel: number, active: boolean) => {
   off[channel - 1] = active ? 0 : 1;
   send();
+  changed();
 };
+
+const levelListeners = new Set<() => void>();
+const changed = () => levelListeners.forEach((listener) => listener());
+/** Calls `listener` whenever a level or a switch changes. Returns how to stop. */
+export const onLevels = (listener: () => void) => {
+  levelListeners.add(listener);
+  return () => void levelListeners.delete(listener);
+};
+
+/** What is being sent on a channel: its level, or 0 while it is switched off. */
+export const sentLevel = (channel: number) => (off[channel - 1] ? 0 : levels[channel - 1]);
 
 /** missing: no helper answers. nodongle: the helper runs but has no dongle. ready: it is sending. */
 export type HelperStatus = "missing" | "nodongle" | "ready";

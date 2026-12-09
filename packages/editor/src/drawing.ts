@@ -6,7 +6,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { TABLE_WIDTH, djTable } from "@app/objects";
 import { table } from "@app/objects/3d";
 import { person } from "@app/objects/person";
-import { FIXTURES } from "@app/fixtures";
+import { FIXTURES, emitterColor } from "@app/fixtures";
 import { LIGHT_MODELS } from "@app/fixtures/3d";
 import { Parts, createRenderer, disposeMeshes, studioLights } from "@app/render/3d";
 import { TRUSS_KINDS } from "@app/truss";
@@ -111,20 +111,41 @@ export function createModels(scene: THREE.Scene) {
   const markers = new THREE.Group();
   scene.add(rig, markers);
 
-  // The emitters of every placed light, as grey boxes. Only in the scene while shown.
-  const emitterMaterial = new THREE.MeshBasicMaterial({ color: "#aeb4be", transparent: true, opacity: 0.9 });
+  // The emitters of every placed light, as boxes. Only in the scene while shown. A box glows the colour its
+  // channels are at: unlit, so it simply is that colour. A light with no levels (not patched) stays grey.
+  const UNPATCHED = new THREE.Color("#aeb4be");
+  /** One material for each emitter of each placed light, kept across rebuilds of the rig. */
+  const emitterMaterials = new Map<string, { material: THREE.MeshBasicMaterial; placed: string; fixture: (typeof FIXTURES)[number]; index: number }>();
+  let levels: Record<string, number[]> = {};
+  const paintEmitter = (material: THREE.MeshBasicMaterial, fixture: (typeof FIXTURES)[number], placed: string, index: number) => {
+    const given = levels[placed];
+    if (!given) return material.color.copy(UNPATCHED);
+    const [r, g, b] = emitterColor(fixture.profile, fixture.profile.emitters[index], given);
+    material.color.setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
+  };
+  const emitterMaterial = (placed: string, fixture: (typeof FIXTURES)[number], index: number) => {
+    const key = `${placed}:${index}`;
+    let made = emitterMaterials.get(key);
+    if (!made) {
+      made = { material: new THREE.MeshBasicMaterial(), placed, fixture, index };
+      emitterMaterials.set(key, made);
+      paintEmitter(made.material, fixture, placed, index);
+    }
+    return made.material;
+  };
   const emitterEdges = new THREE.LineBasicMaterial({ color: "#ffffff" });
   const emitterBoxes = FIXTURES.map((fixture) => ({
     id: fixture.id,
+    fixture,
     geometries: fixture.profile.emitters.map(({ position, size: [w, h] }) => new THREE.BoxGeometry(w, h, EMITTER_DEPTH).translate(...position)),
     edges: fixture.profile.emitters.map(({ position, size: [w, h] }) => new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, EMITTER_DEPTH)).translate(...position)),
   }));
   let emittersShown = false;
-  /** Puts a grey box on each emitter of a light. They are in the frame its model is built in, which is the group's own. */
+  /** Puts a box on each emitter of a light. They are in the frame its model is built in, which is the group's own. */
   const addEmitters = (group: THREE.Group) => {
     const boxes = emitterBoxes.find((e) => e.id === group.userData.piece);
     const made = [
-      ...(boxes?.geometries ?? []).map((g) => new THREE.Mesh(g, emitterMaterial)),
+      ...(boxes?.geometries ?? []).map((g, i) => new THREE.Mesh(g, emitterMaterial(group.userData.id, boxes!.fixture, i))),
       ...(boxes?.edges ?? []).map((g) => new THREE.LineSegments(g, emitterEdges)),
     ];
     for (const part of made) {
@@ -176,7 +197,12 @@ export function createModels(scene: THREE.Scene) {
           return position.y + boxOf(p.piece, quaternion).min.y;
         }),
       ),
-    /** Shows or hides the grey boxes of the lights' emitters. */
+    /** Sets what the emitters glow: the levels of each placed light's channels, by the light's id. */
+    setLevels(next: Record<string, number[]>) {
+      levels = next;
+      for (const { material, placed, fixture, index } of emitterMaterials.values()) paintEmitter(material, fixture, placed, index);
+    },
+    /** Shows or hides the boxes of the lights' emitters. */
     showEmitters(on: boolean) {
       emittersShown = on;
       for (const group of rig.children) {
@@ -244,7 +270,7 @@ export function createModels(scene: THREE.Scene) {
       disposeMeshes(centre);
       for (const { group } of templates.values()) disposeMeshes(group);
       markerGeometry.dispose();
-      emitterMaterial.dispose();
+      emitterMaterials.forEach((m) => m.material.dispose());
       emitterEdges.dispose();
       for (const { geometries, edges } of emitterBoxes) [...geometries, ...edges].forEach((g) => g.dispose());
       markerMaterial.dispose();

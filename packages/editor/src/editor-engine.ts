@@ -78,6 +78,8 @@ export type MountedEditor = {
   ground: () => void;
   /** Shows or hides a grey box where each emitter of the placed lights is. Off to begin with. */
   showEmitters: (on: boolean) => void;
+  /** What the emitters glow: the level (0-255) of each channel of each placed light, in its profile's order, by the light's id. A light that isn't in it is grey. */
+  setLevels: (levels: Record<string, number[]>) => void;
   dispose: () => void;
 };
 
@@ -458,6 +460,10 @@ export function mountEditor(
     },
     showEmitters(on) {
       models.showEmitters(on);
+      render();
+    },
+    setLevels(levels) {
+      models.setLevels(levels);
       render();
     },
     setTool(id) {

@@ -13,6 +13,7 @@ import type { Turn, TurnKeys } from "./turn-hints";
 const NOTHING: TrussData = { pieces: [] };
 const NO_LIGHTS: LightsData = { fixtures: [] };
 const NONE: Record<string, number> = {};
+const NONE_LEVELS: Record<string, number[]> = {};
 
 /** Where this browser keeps whether the emitters are shown. */
 const EMITTERS_STORAGE = "tn-editor:emitters";
@@ -101,6 +102,7 @@ export function StageEditorProvider({
   design: initialDesign = NOTHING,
   lightStock = NONE,
   lights: initialLights = NO_LIGHTS,
+  levels = NONE_LEVELS,
   onLoad,
   onDesign,
   onLights,
@@ -115,6 +117,8 @@ export function StageEditorProvider({
   lightStock?: Record<string, number>;
   /** The lights to start with, as `onLights` gave them. Read once. */
   lights?: LightsData;
+  /** What the emitters glow, while they are shown: the level (0-255) of each channel of each placed light, in the order of its profile, by the light's id. A light that isn't in it is grey. */
+  levels?: Record<string, number[]>;
   /** Called once the starting design is built; false for whatever of it could not be. */
   onLoad?: (complete: { truss: boolean; lights: boolean }) => void;
   /** Called with the design on screen, once loaded and after every change. */
@@ -134,6 +138,8 @@ export function StageEditorProvider({
   const [emitters, showEmitters] = useState(false);
   /** What a view that mounts starts with. */
   const emittersShown = useRef(false);
+  const levelsNow = useRef(levels);
+  levelsNow.current = levels;
   const [previews, setPreviews] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
 
@@ -149,6 +155,7 @@ export function StageEditorProvider({
         };
         const { design, lights } = latest.current;
         editor.current = mountEditor(host, { ...stock, ...lightStock }, turnKeys.current, endKeys.current, changed, design, lights);
+        editor.current.setLevels(levelsNow.current);
         editor.current.showEmitters(emittersShown.current);
         setPreviews(editor.current.previews);
         firstLoad.current?.({ truss: editor.current.complete, lights: editor.current.lightsComplete });
@@ -163,6 +170,10 @@ export function StageEditorProvider({
       setStatus("loading");
     };
   }, [host, stock, lightStock]);
+
+  useEffect(() => {
+    if (status === "ready") editor.current?.setLevels(levels);
+  }, [levels, status]);
 
   useEffect(() => {
     if (status === "ready") onDesign?.(state.design);

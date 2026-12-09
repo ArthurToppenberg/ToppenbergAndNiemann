@@ -4,14 +4,16 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { DockviewReact, themeDark } from "dockview-react";
 import "dockview-react/dist/styles/dockview.css";
 import { FixtureLocator } from "@app/editor/locator";
-import { LIGHT_PIECES, fixtureById, parseLightsData, type LightsData } from "@app/fixtures";
+import { parseLightsData, type Channel, type LightsData } from "@app/fixtures";
 import { parseTrussData, type TrussData } from "@app/truss";
 import { cn } from "@app/ui/lib/utils";
 import type { Autosave } from "../lib/autosave.ts";
 import { copy } from "../lib/copy.ts";
 import { CHANNELS } from "../lib/dmx.ts";
+import { lightsOf, type Light } from "../lib/lights.ts";
 import { parsePatchData, type PatchData } from "../lib/patch.ts";
 import { SIDEBAR_SHARE, Tab } from "./Dock";
+import { ChannelIcon } from "./ChannelIcon";
 import { Dips } from "./Dips";
 import { Panel } from "./Panel";
 
@@ -19,7 +21,7 @@ const t = copy.configuration;
 
 const COLUMNS = 32;
 
-type Fixture = { id: string; name: string; channels: number; color: string };
+type Fixture = Light;
 
 /** What is being dragged, and where the pointer is. `grab` is how many channels into the fixture it was picked up. */
 type Drag = { id: string; grab: number; x: number; y: number; over: number | null };
@@ -59,21 +61,16 @@ const addressAt = (x: number, y: number) => {
 /** The window with the 3D view of a light, to the right of its entry in the list. */
 const LOCATOR = { width: 320, height: 224 };
 
+/** The window with the channel map of the same light, to the right of the 3D view. */
+const CHANNEL_MAP = { width: 280, gap: 8 };
+const HOVER_WIDTH = LOCATOR.width + CHANNEL_MAP.gap + CHANNEL_MAP.width;
+
 /** The configuration of a universe: the DMX lights that are placed on the stage, every DMX address, and the
  * DIP switches next to the addresses of the lights that have one. A light dragged onto an address takes its channels from there. */
 export function Configuration({ truss, lights, patch }: { truss: Autosave; lights: Autosave; patch: Autosave }) {
   const stage = useMemo(() => ({ truss: parseTrussData(truss.data()) ?? { pieces: [] }, lights: parseLightsData(lights.data()) ?? { fixtures: [] } }), [truss, lights]);
 
-  const fixtures = useMemo<Fixture[]>(() => {
-    const count: Record<string, number> = {};
-    return stage.lights.fixtures.flatMap((f, i) => {
-      const piece = LIGHT_PIECES.find((p) => p.id === f.type);
-      const channels = fixtureById(f.type)?.profile.channels.length;
-      if (!piece || !channels) return [];
-      count[f.type] = (count[f.type] ?? 0) + 1;
-      return [{ id: f.id, name: `${piece.name} ${count[f.type]}`, channels, color: `hsl(${(i * 67) % 360} 55% 42%)` }];
-    });
-  }, [stage]);
+  const fixtures = useMemo(() => lightsOf(stage.lights), [stage]);
   const byId = useMemo(() => new Map(fixtures.map((f) => [f.id, f])), [fixtures]);
 
   const [addresses, setAddresses] = useState<Map<string, number>>(
@@ -170,10 +167,13 @@ export function Configuration({ truss, lights, patch }: { truss: Autosave; light
       {hover && !drag && (
         <div
           aria-hidden
-          className="pointer-events-none fixed z-50 overflow-hidden rounded-lg border bg-card shadow-lg"
-          style={{ left: hover.left, top: hover.top, width: LOCATOR.width, height: LOCATOR.height }}
+          className="pointer-events-none fixed z-50 flex"
+          style={{ left: hover.left, top: hover.top, gap: CHANNEL_MAP.gap, height: LOCATOR.height }}
         >
-          <FixtureLocator truss={stage.truss} lights={stage.lights} fixtureId={hover.id} />
+          <div className="shrink-0 overflow-hidden rounded-lg border bg-card shadow-lg" style={{ width: LOCATOR.width }}>
+            <FixtureLocator truss={stage.truss} lights={stage.lights} fixtureId={hover.id} />
+          </div>
+          <ChannelMap channels={byId.get(hover.id)?.channelList ?? []} address={addresses.get(hover.id)} />
         </div>
       )}
       {drag && (
@@ -186,6 +186,27 @@ export function Configuration({ truss, lights, patch }: { truss: Autosave; light
         </div>
       )}
     </ConfigContext.Provider>
+  );
+}
+
+/** The channels of a light, like the patch screen of a lighting desk: a black screen with a recessed bezel, and for each
+ * channel a silver plate with its number in the light, the lamp or icon of what it does, and, once the light is
+ * patched, its number among all the DMX channels. */
+function ChannelMap({ channels, address }: { channels: Channel[]; address?: number }) {
+  return (
+    <div className="shrink-0 rounded-lg border bg-black p-2 shadow-lg" style={{ width: CHANNEL_MAP.width }}>
+      <ol className="grid h-full grid-cols-3 content-start gap-[2px] overflow-hidden rounded-[3px] border border-zinc-700 bg-black p-[3px] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.9),0_1px_0_rgba(255,255,255,0.06)]">
+        {channels.map((c, i) => (
+          <li key={i} className="flex h-[22px] items-center gap-1 rounded-[1px] border border-black/80 bg-gradient-to-b from-zinc-800 to-zinc-900 pr-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]">
+            <span className="flex h-full w-6 shrink-0 items-center justify-center rounded-[1px] bg-gradient-to-b from-zinc-200 to-zinc-300 text-[10px] leading-none font-bold tabular-nums text-zinc-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]">
+              {i + 1}
+            </span>
+            <ChannelIcon function={c.function} />
+            {address !== undefined && <span className="ml-auto text-[10px] leading-none tabular-nums text-zinc-400">{address + i}</span>}
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 
@@ -206,7 +227,7 @@ function Lights() {
                 const rect = e.currentTarget.getBoundingClientRect();
                 setHover({
                   id: f.id,
-                  left: Math.min(rect.right + 8, window.innerWidth - LOCATOR.width - 8),
+                  left: Math.min(rect.right + 8, window.innerWidth - HOVER_WIDTH - 8),
                   top: Math.max(8, Math.min(rect.top, window.innerHeight - LOCATOR.height - 8)),
                 });
               }}

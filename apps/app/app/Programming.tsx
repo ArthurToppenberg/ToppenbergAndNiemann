@@ -1,22 +1,45 @@
 "use client";
 
-import { memo, useState } from "react";
+import { createContext, memo, useContext, useMemo, useState } from "react";
 import { DockviewReact, themeDark } from "dockview-react";
 import "dockview-react/dist/styles/dockview.css";
 import { ChevronDown, ChevronUp } from "lucide-react";
+import type { ChannelFunction } from "@app/fixtures";
+import { parseLightsData } from "@app/fixtures";
 import { Button } from "@app/ui/components/button";
 import { Slider } from "@app/ui/components/slider";
+import type { Autosave } from "../lib/autosave.ts";
 import { CHANNELS, getLevel, isActive, setActive, setLevel } from "../lib/dmx.ts";
 import { copy } from "../lib/copy.ts";
+import { channelOwners, lightsOf, type Light } from "../lib/lights.ts";
+import { parsePatchData } from "../lib/patch.ts";
+import { ChannelIcon } from "./ChannelIcon";
 import { Tab } from "./Dock";
 import { Panel } from "./Panel";
 
 const t = copy.programming;
 
+/** Faders next to each other that belong to the same light, or to none. */
+type Group = { light: Light | null; channels: { channel: number; function?: ChannelFunction }[] };
+
+const GroupsContext = createContext<Group[]>([]);
+
 /** The bottom half of the page: a panel, named like those of the truss section, with a fader for every channel.
  * It slides in and out of the bottom of the page like a drawer; the bar on its top edge stays in view. */
-export function Programming() {
+export function Programming({ lights, patch }: { lights: Autosave; patch: Autosave }) {
   const [open, setOpen] = useState(true);
+  /** Which light each channel sends to, from the patch as it was when the section was opened. */
+  const groups = useMemo(() => {
+    const owners = channelOwners(lightsOf(parseLightsData(lights.data()) ?? { fixtures: [] }), parsePatchData(patch.data()));
+    const groups: Group[] = [];
+    for (let channel = 1; channel <= CHANNELS; channel++) {
+      const owner = owners.get(channel);
+      const light = owner?.light ?? null;
+      if (groups.at(-1)?.light?.id !== light?.id || groups.length === 0) groups.push({ light, channels: [] });
+      groups.at(-1)!.channels.push({ channel, function: owner?.light.channelList[owner.index].function });
+    }
+    return groups;
+  }, [lights, patch]);
   const Icon = open ? ChevronDown : ChevronUp;
   return (
     <div className="flex min-h-0 flex-1 flex-col justify-end overflow-hidden">
@@ -36,12 +59,14 @@ export function Programming() {
         </div>
         {/* Isolated, so dockview's own stacking stays under dialogs and menus. */}
         <section className="isolate min-h-0 flex-1 overflow-hidden">
-          <DockviewReact
-            theme={themeDark}
-            components={components}
-            defaultTabComponent={Tab}
-            onReady={({ api }) => api.addPanel({ id: "faders", component: "faders", title: t.title })}
-          />
+          <GroupsContext.Provider value={groups}>
+            <DockviewReact
+              theme={themeDark}
+              components={components}
+              defaultTabComponent={Tab}
+              onReady={({ api }) => api.addPanel({ id: "faders", component: "faders", title: t.title })}
+            />
+          </GroupsContext.Provider>
         </section>
       </div>
     </div>
@@ -50,12 +75,30 @@ export function Programming() {
 
 /** What the panel holds: a fader for every channel. Moving one changes what the DMX device sends. */
 function Faders() {
+  const groups = useContext(GroupsContext);
   return (
     <Panel>
       <div className="flex h-full min-h-0 flex-col">
-        <div className="flex min-h-0 flex-1 gap-1 overflow-x-auto p-3">
-          {Array.from({ length: CHANNELS }, (_, i) => (
-            <Fader key={i} channel={i + 1} />
+        <div className="flex min-h-0 flex-1 gap-3 overflow-x-auto p-3">
+          {groups.map(({ light, channels }) => (
+            <div key={channels[0].channel} className="flex min-h-0 shrink-0 flex-col gap-2">
+              {/* The light in its own colour, like its cells in the address view; none above channels that go nowhere. */}
+              {light ? (
+                <div
+                  className="flex h-6 shrink-0 items-center rounded-[3px] border border-black px-2 shadow-[0_1px_2px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.28)]"
+                  style={{ background: `linear-gradient(to bottom, color-mix(in srgb, ${light.color}, white 22%), ${light.color} 70%)` }}
+                >
+                  <span className="sticky left-3 min-w-0 truncate text-[11px] leading-none font-bold tracking-wide text-white [text-shadow:0_1px_1px_rgba(0,0,0,0.7)]">{light.name}</span>
+                </div>
+              ) : (
+                <div aria-hidden className="h-6 shrink-0" />
+              )}
+              <div className="flex min-h-0 flex-1 gap-1">
+                {channels.map((c) => (
+                  <Fader key={c.channel} channel={c.channel} function={c.function} />
+                ))}
+              </div>
+            </div>
           ))}
         </div>
       </div>
@@ -65,7 +108,7 @@ function Faders() {
 
 const components = { faders: Faders };
 
-const Fader = memo(function Fader({ channel }: { channel: number }) {
+const Fader = memo(function Fader({ channel, function: fn }: { channel: number; function?: ChannelFunction }) {
   const [value, setValue] = useState(() => getLevel(channel));
   const [active, setAct] = useState(() => isActive(channel));
   return (
@@ -73,6 +116,8 @@ const Fader = memo(function Fader({ channel }: { channel: number }) {
       <span className="flex h-6 w-11 items-center justify-center rounded-[2px] border border-black/70 bg-gradient-to-b from-zinc-200 to-zinc-300 text-xs leading-none font-bold tabular-nums text-zinc-900 shadow-[0_1px_2px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.7)]">
         {channel}
       </span>
+      {/* What the channel does to its light; the same space is kept above channels that go nowhere. */}
+      {fn ? <ChannelIcon function={fn} /> : <span aria-hidden className="size-5 shrink-0" />}
       <Slider
         orientation="vertical"
         min={0}

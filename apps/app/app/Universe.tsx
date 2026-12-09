@@ -80,11 +80,11 @@ function Open({ user, id, name, autosaves }: { user: User; id: number; name: str
       )}
 
       {section === "" ? (
-        <Workspace truss={truss} lights={lights} />
+        <Workspace truss={truss} lights={lights} patch={patch} />
       ) : section === "konfiguration" ? (
         <Configuration truss={truss} lights={lights} patch={patch} />
       ) : section === "programmering" ? (
-        <Programming />
+        <Programming lights={lights} patch={patch} />
       ) : (
         <WorkInProgress />
       )}
