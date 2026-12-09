@@ -13,7 +13,7 @@ import { copy } from "../lib/copy.ts";
 import { CHANNELS } from "../lib/dmx.ts";
 import { lightsOf, type Light } from "../lib/lights.ts";
 import { parsePatchData, type PatchData } from "../lib/patch.ts";
-import { SIDEBAR_SHARE, Tab } from "./Dock";
+import { SIDEBAR_SHARE, Tab, restoreLayout, rememberLayout } from "./Dock";
 import { ChannelIcon } from "./ChannelIcon";
 import { Dips } from "./Dips";
 import { Panel } from "./Panel";
@@ -58,6 +58,9 @@ const addressAt = (x: number, y: number) => {
   const cell = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-address]");
   return cell ? Number(cell.dataset.address) : null;
 };
+
+/** Where this browser keeps the layout of this section. */
+const LAYOUT = "tn-app:layout:configuration";
 
 const overBin = (x: number, y: number) => document.elementFromPoint(x, y)?.closest("[data-bin]") != null;
 
@@ -179,8 +182,11 @@ export function Configuration({ truss, lights, patch }: { truss: Autosave; light
           components={components}
           defaultTabComponent={Tab}
           onReady={({ api }) => {
-            api.addPanel({ id: "matrix", component: "matrix", title: t.matrix });
-            api.addPanel({ id: "lights", component: "lights", title: t.lights, position: { direction: "left" }, initialWidth: Math.round(api.width * SIDEBAR_SHARE), minimumWidth: 120 });
+            restoreLayout(api, LAYOUT, ["matrix", "lights"], (api) => {
+              api.addPanel({ id: "matrix", component: "matrix", title: t.matrix });
+              api.addPanel({ id: "lights", component: "lights", title: t.lights, position: { direction: "left" }, initialWidth: Math.round(api.width * SIDEBAR_SHARE), minimumWidth: 120 });
+            });
+            rememberLayout(api, LAYOUT);
           }}
         />
       </div>

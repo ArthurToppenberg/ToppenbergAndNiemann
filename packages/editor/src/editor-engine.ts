@@ -27,6 +27,7 @@ import type { LightsData } from "@app/fixtures";
 import type { TrussData } from "@app/truss";
 import { PIECES, X, Y, Z, isLight, newId, posed, quarter, restoreDesign, restoreLights, squared, stockLeft, swingOf, toData, toLights, yawBy, yawOf, type Piece, type Placed } from "./design";
 import { createDragging } from "./dragging";
+import { rememberCamera } from "./camera-memory";
 import { createModels, createView, drawPreviews } from "./drawing";
 import { assemblyOf, clampedOn, detached, movedWith, ontoEnd, ontoTruss, openEnds, otherEnds, vec, type End } from "./joining";
 import { changesNothing, createTurnHints, turnAxis, type Joint, type Turn, type TurnKeys } from "./turn-hints";
@@ -100,6 +101,7 @@ export function mountEditor(
 ): MountedEditor {
   const view = createView(host);
   const { canvas, scene, camera, controls, toScreen } = view;
+  rememberCamera("tn-app:camera:editor", camera, controls);
 
   // Made before this file's own pointer listeners, so `dragging.hovering()` already says whether a press
   // landed on an arrow.

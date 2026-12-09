@@ -31,13 +31,16 @@ function addDefaults(api: DockviewApi) {
   add(api, "toolbox");
 }
 
-/** The layout this browser last had, or else the default one. */
-function restore(api: DockviewApi) {
+/**
+ * Puts the panels as this browser last had them (which tab of each group shows, and how big each is), or else builds the
+ * default layout. `key` is where the layout is kept, `panels` the ids it must hold to be used.
+ */
+export function restoreLayout(api: DockviewApi, key: string, panels: string[], addDefaults: (api: DockviewApi) => void) {
   try {
-    const saved = window.localStorage.getItem(STORAGE);
+    const saved = window.localStorage.getItem(key);
     if (saved) {
       api.fromJSON(JSON.parse(saved));
-      if (api.getPanel("view")) return;
+      if (panels.every((id) => api.getPanel(id))) return;
     }
   } catch (error) {
     console.error("The saved layout could not be read", error);
@@ -46,12 +49,15 @@ function restore(api: DockviewApi) {
   addDefaults(api);
 }
 
-function remember(api: DockviewApi) {
-  try {
-    window.localStorage.setItem(STORAGE, JSON.stringify(api.toJSON()));
-  } catch {
-    // Storage full or blocked: the layout just isn't kept.
-  }
+/** Keeps the layout in this browser from now on, each time it changes. */
+export function rememberLayout(api: DockviewApi, key: string) {
+  api.onDidLayoutChange(() => {
+    try {
+      window.localStorage.setItem(key, JSON.stringify(api.toJSON()));
+    } catch {
+      // Storage full or blocked: the layout just isn't kept.
+    }
+  });
 }
 
 const KINDS = ["truss", "lights"] as const;
@@ -98,8 +104,8 @@ export function Dock() {
       components={components}
       defaultTabComponent={Tab}
       onReady={({ api }) => {
-        restore(api);
-        api.onDidLayoutChange(() => remember(api));
+        restoreLayout(api, STORAGE, ["view", "toolbox"], addDefaults);
+        rememberLayout(api, STORAGE);
       }}
     />
   );

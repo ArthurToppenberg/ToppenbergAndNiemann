@@ -31,6 +31,7 @@
     ".": "./src/editor.tsx",
     "./copy": "./src/editor-copy.ts",
     "./locator": "./src/locator.tsx",
+    "./node-colors": "./src/node-colors.ts",
     "./show": "./src/show.tsx"
   }
 }

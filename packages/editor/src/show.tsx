@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Logo } from "@app/ui/components/logo";
 import { cn } from "@app/ui/lib/utils";
 import type { LightsData } from "@app/fixtures";
 import type { TrussData } from "@app/truss";
-import type { MountedShow } from "./show-engine";
+import type { MountedShow, Nodes, Point } from "./show-engine";
+
+export type { Nodes, Point };
 
 /**
  * The whole stage in 3D, to look at while programming the lights: read-only, only the camera moves. The lights
@@ -12,12 +15,36 @@ import type { MountedShow } from "./show-engine";
  * light, in the order of its profile, by the light's id. A light that isn't in it is dark.
  * `covered` is how much of the bottom of the view something else is laid over, from 0 to 1.
  * Fills its container. Rebuilt whenever `truss`, `lights` or `covered` change, so pass the same objects between
- * renders. three.js is fetched after mount; if WebGL fails the div stays empty.
+ * renders. `nodes` are the points of a path to move about (null: none, and the stage as usual): the haze and glow are off while
+ * there are, the one that is `active` has X Y Z arrows, and `onNodeMove` is told where it is put. They are set again only when `key`,
+ * the number of points or `active` change, so the positions can follow the drag.
+ * three.js is fetched after mount, with the logo shown until the stage is up; if WebGL fails the div stays empty.
  */
-export function StageShow({ truss, lights, levels, covered, className }: { truss: TrussData; lights: LightsData; levels: Record<string, number[]>; covered?: number; className?: string }) {
+export function StageShow({
+  truss,
+  lights,
+  levels,
+  covered,
+  nodes,
+  onNodeMove,
+  className,
+}: {
+  truss: TrussData;
+  lights: LightsData;
+  levels: Record<string, number[]>;
+  covered?: number;
+  nodes?: (Nodes & { key: string }) | null;
+  onNodeMove?: (index: number, at: Point) => void;
+  className?: string;
+}) {
   const [host, setHost] = useState<HTMLDivElement | null>(null);
   const mounted = useRef<MountedShow | null>(null);
   const levelsNow = useRef(levels);
+  const nodesNow = useRef(nodes);
+  nodesNow.current = nodes;
+  const moveNow = useRef(onNodeMove);
+  moveNow.current = onNodeMove;
+  const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
 
   useEffect(() => {
     if (!host) return;
@@ -25,14 +52,16 @@ export function StageShow({ truss, lights, levels, covered, className }: { truss
     import("./show-engine")
       .then(({ mountShow }) => {
         if (cancelled) return;
-        mounted.current = mountShow(host, truss, lights, covered);
+        mounted.current = mountShow(host, truss, lights, covered, (index, at) => moveNow.current?.(index, at));
         mounted.current.setLevels(levelsNow.current);
+        setStatus("ready");
       })
-      .catch(() => {});
+      .catch(() => setStatus("failed"));
     return () => {
       cancelled = true;
       mounted.current?.dispose();
       mounted.current = null;
+      setStatus("loading");
     };
   }, [host, truss, lights, covered]);
 
@@ -41,9 +70,21 @@ export function StageShow({ truss, lights, levels, covered, className }: { truss
     mounted.current?.setLevels(levels);
   }, [levels]);
 
+  const nodesKey = nodes?.key;
+  const nodesActive = nodes?.active;
+  const nodesCount = nodes?.points.length;
+  useEffect(() => {
+    if (status === "ready") mounted.current?.setNodes(nodesNow.current ?? null);
+  }, [status, nodesKey, nodesActive, nodesCount]);
+
   return (
     <div className={cn("relative size-full min-h-0 min-w-0 overflow-hidden", className)}>
       <div ref={setHost} className="absolute inset-0" />
+      {status === "loading" && (
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-center" style={{ height: `${(1 - (covered ?? 0)) * 100}%` }}>
+          <Logo />
+        </div>
+      )}
     </div>
   );
 }
