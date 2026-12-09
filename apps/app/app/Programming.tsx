@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, memo, useContext, useMemo, useState } from "react";
+import { createContext, memo, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { DockviewReact, themeDark } from "dockview-react";
 import "dockview-react/dist/styles/dockview.css";
 import { ChevronDown, ChevronUp } from "lucide-react";
@@ -79,19 +79,19 @@ function Faders() {
   return (
     <Panel>
       <div className="flex h-full min-h-0 flex-col">
-        <div className="flex min-h-0 flex-1 gap-3 overflow-x-auto p-3">
+        <div className="flex min-h-0 flex-1 gap-3 overflow-x-auto px-3 py-2">
           {groups.map(({ light, channels }) => (
-            <div key={channels[0].channel} className="flex min-h-0 shrink-0 flex-col gap-2">
+            <div key={channels[0].channel} className="flex min-h-0 shrink-0 flex-col gap-1">
               {/* The light in its own colour, like its cells in the address view; none above channels that go nowhere. */}
               {light ? (
                 <div
-                  className="flex h-6 shrink-0 items-center rounded-[3px] border border-black px-2 shadow-[0_1px_2px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.28)]"
+                  className="flex h-5 shrink-0 items-center rounded-[3px] border border-black px-2 shadow-[0_1px_2px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.28)]"
                   style={{ background: `linear-gradient(to bottom, color-mix(in srgb, ${light.color}, white 22%), ${light.color} 70%)` }}
                 >
                   <span className="sticky left-3 min-w-0 truncate text-[11px] leading-none font-bold tracking-wide text-white [text-shadow:0_1px_1px_rgba(0,0,0,0.7)]">{light.name}</span>
                 </div>
               ) : (
-                <div aria-hidden className="h-6 shrink-0" />
+                <div aria-hidden className="h-5 shrink-0" />
               )}
               <div className="flex min-h-0 flex-1 gap-1">
                 {channels.map((c) => (
@@ -111,13 +111,41 @@ const components = { faders: Faders };
 const Fader = memo(function Fader({ channel, function: fn }: { channel: number; function?: ChannelFunction }) {
   const [value, setValue] = useState(() => getLevel(channel));
   const [active, setAct] = useState(() => isActive(channel));
+  const slider = useRef<HTMLDivElement>(null);
+  const level = useRef(value);
+  level.current = value;
+  const change = (next: number) => {
+    setLevel(channel, next);
+    setValue(next);
+    level.current = next;
+    // Dragging a channel up switches it on; it stays on until the button switches it off.
+    if (next > 0 && !isActive(channel)) {
+      setActive(channel, true);
+      setAct(true);
+    }
+  };
+  /** The mouse wheel over the slider moves it: up raises it. Native, since a React wheel listener can't stop the page from scrolling. */
+  useEffect(() => {
+    const el = slider.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const step = Math.sign(-e.deltaY) * Math.max(1, Math.round(Math.abs(e.deltaY) / 10));
+      const next = Math.min(255, Math.max(0, level.current + step));
+      if (next !== level.current) change(next);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [channel]);
   return (
-    <div className="flex w-12 shrink-0 flex-col items-center gap-2">
-      <span className="flex h-6 w-11 items-center justify-center rounded-[2px] border border-black/70 bg-gradient-to-b from-zinc-200 to-zinc-300 text-xs leading-none font-bold tabular-nums text-zinc-900 shadow-[0_1px_2px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.7)]">
+    <div className="flex w-12 shrink-0 flex-col items-center gap-1">
+      <span className="flex h-5 w-11 items-center justify-center rounded-[2px] border border-black/70 bg-gradient-to-b from-zinc-200 to-zinc-300 text-xs leading-none font-bold tabular-nums text-zinc-900 shadow-[0_1px_2px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.7)]">
         {channel}
       </span>
       {/* What the channel does to its light; the same space is kept above channels that go nowhere. */}
       {fn ? <ChannelIcon function={fn} /> : <span aria-hidden className="size-5 shrink-0" />}
+      <div ref={slider} className="flex min-h-0 w-full flex-1 justify-center">
       <Slider
         orientation="vertical"
         min={0}
@@ -125,17 +153,9 @@ const Fader = memo(function Fader({ channel, function: fn }: { channel: number; 
         value={[value]}
         aria-label={t.channel(channel)}
         className="min-h-0 flex-1 justify-center"
-        onValueChange={(next) => {
-          const level = typeof next === "number" ? next : next[0];
-          setLevel(channel, level);
-          setValue(level);
-          // Dragging a channel up switches it on; it stays on until the button switches it off.
-          if (level > 0 && !active) {
-            setActive(channel, true);
-            setAct(true);
-          }
-        }}
+        onValueChange={(next) => change(typeof next === "number" ? next : next[0])}
       />
+      </div>
       <span className="text-xs tabular-nums">{value}</span>
       <button
         type="button"
