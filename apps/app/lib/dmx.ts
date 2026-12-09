@@ -25,13 +25,40 @@ export const HELPER_SCRIPT = `${raw(HELPER_TAG)}/dmx-helper.ps1`;
 export const helperCommand = (tag: string) => `irm ${raw(tag)}/install.ps1 | iex`;
 export const HELPER_COMMAND = helperCommand(HELPER_TAG);
 
-/** What each channel is set to, 0-255. Kept here, so it survives moving between pages. */
+/** What each channel is set to by hand, 0-255 (the faders). Kept here, so it survives moving between pages. */
 const levels = new Uint8Array(CHANNELS);
 export const getLevel = (channel: number) => levels[channel - 1];
 export const setLevel = (channel: number, value: number) => {
   levels[channel - 1] = value;
   send();
   changed();
+  outputChanged();
+};
+
+/** What the running effect sets each channel to, 0-255. A channel sends the higher of this and its fader (so a fader can't black out an effect, and an effect doesn't wipe what the faders are set to), and it sends it even when the fader's switch is off. */
+const effectLevels = new Uint8Array(CHANNELS);
+
+let effectDirty = false;
+/** Sets a channel of the effect. Nothing is sent until `sendEffect`, so a whole frame goes out as one message. */
+export const setEffectLevel = (channel: number, value: number) => {
+  if (effectLevels[channel - 1] === value) return;
+  effectLevels[channel - 1] = value;
+  effectDirty = true;
+};
+
+/** Sends what the effect has set since last, as one message to the helper and one notice; nothing if nothing changed. */
+export const sendEffect = () => {
+  if (!effectDirty) return;
+  effectDirty = false;
+  send();
+  outputChanged();
+};
+
+/** Puts every channel of the effect back to 0. */
+export const clearEffect = () => {
+  effectLevels.fill(0);
+  effectDirty = true;
+  sendEffect();
 };
 
 /** A channel that is switched off sends 0, and keeps its level for when it is switched on again. All start off. */
@@ -41,18 +68,30 @@ export const setActive = (channel: number, active: boolean) => {
   off[channel - 1] = active ? 0 : 1;
   send();
   changed();
+  outputChanged();
 };
 
 const levelListeners = new Set<() => void>();
 const changed = () => levelListeners.forEach((listener) => listener());
-/** Calls `listener` whenever a level or a switch changes. Returns how to stop. */
+/** Calls `listener` whenever a fader's level or a switch changes. Returns how to stop. */
 export const onLevels = (listener: () => void) => {
   levelListeners.add(listener);
   return () => void levelListeners.delete(listener);
 };
 
-/** What is being sent on a channel: its level, or 0 while it is switched off. */
+const outputListeners = new Set<() => void>();
+const outputChanged = () => outputListeners.forEach((listener) => listener());
+/** Calls `listener` whenever anything that is sent changes: the faders, their switches or the running effect. Returns how to stop. */
+export const onOutput = (listener: () => void) => {
+  outputListeners.add(listener);
+  return () => void outputListeners.delete(listener);
+};
+
+/** What the faders send on a channel: their level, or 0 while it is switched off. */
 export const sentLevel = (channel: number) => (off[channel - 1] ? 0 : levels[channel - 1]);
+
+/** What a channel shows: its fader's level, or the effect's if that is higher. */
+export const shownLevel = (channel: number) => Math.max(levels[channel - 1], effectLevels[channel - 1]);
 
 /** missing: no helper answers. nodongle: the helper runs but has no dongle. ready: it is sending. */
 export type HelperStatus = "missing" | "nodongle" | "ready";
@@ -83,7 +122,10 @@ async function checkForUpdate(installed: string) {
   try {
     const response = await fetch(`https://api.github.com/repos/${REPO}/git/matching-refs/tags/dmx-helper-v`);
     const refs: { ref: string }[] = await response.json();
-    const numbers = refs.map((r) => TAG.exec(r.ref.replace("refs/tags/", ""))?.[1]).filter((n) => n !== undefined).map(Number);
+    const numbers = refs
+      .map((r) => TAG.exec(r.ref.replace("refs/tags/", ""))?.[1])
+      .filter((n) => n !== undefined)
+      .map(Number);
     checked = true;
     const latest = Math.max(0, ...numbers);
     if (latest > Number(have[1])) {
@@ -95,13 +137,13 @@ async function checkForUpdate(installed: string) {
   }
 }
 
-/** Hands the helper the levels, up to the last channel that isn't 0. */
+/** Hands the helper what is sent, up to the last channel that isn't 0. */
 function send() {
   if (socket?.readyState !== WebSocket.OPEN) return;
   const out = new Uint8Array(CHANNELS);
   let length = 1;
   for (let i = 0; i < CHANNELS; i++) {
-    out[i] = off[i] ? 0 : levels[i];
+    out[i] = Math.max(off[i] ? 0 : levels[i], effectLevels[i]);
     if (out[i]) length = i + 1;
   }
   socket.send(out.subarray(0, length));

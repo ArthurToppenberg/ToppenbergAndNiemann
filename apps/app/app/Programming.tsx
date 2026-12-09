@@ -1,22 +1,27 @@
 "use client";
 
-import { createContext, memo, useContext, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { DockviewReact, themeDark } from "dockview-react";
+import { createContext, memo, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
+import { DockviewReact, themeDark, type DockviewApi } from "dockview-react";
 import "dockview-react/dist/styles/dockview.css";
-import { ChevronDown, ChevronUp, GripVertical, Plus, Trash2 } from "lucide-react";
+import { ArrowLeftRight, ArrowRightToLine, ChevronDown, ChevronUp, Box, GripVertical, Eye, Hourglass, Import, Link2, Play, Plus, Repeat, Route, Scissors, Square, Timer, Trash2 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import type { ChannelFunction } from "@app/fixtures";
 import { nodeColor } from "@app/editor/node-colors";
-import { StageShow, type Point } from "@app/editor/show";
+import type { EffectSpec } from "@app/editor/effect-sim";
+import { StageShow, type EffectShow, type Point } from "@app/editor/show";
 import { parseLightsData } from "@app/fixtures";
 import { parseTrussData } from "@app/truss";
 import { Button } from "@app/ui/components/button";
 import { Input } from "@app/ui/components/input";
 import { Slider } from "@app/ui/components/slider";
 import type { Autosave } from "../lib/autosave.ts";
-import { CHANNELS, getLevel, isActive, setActive, setLevel } from "../lib/dmx.ts";
+import { CHANNELS, isActive, onOutput, setActive, setLevel, shownLevel } from "../lib/dmx.ts";
 import { copy } from "../lib/copy.ts";
 import { channelOwners, lightsOf, type Light } from "../lib/lights.ts";
+import { effectRunner, type Running } from "../lib/effect-runner.ts";
 import { parsePatchData } from "../lib/patch.ts";
+import { VOLUMES, type VolumeId } from "../lib/volumes.ts";
+import { MAX_TIME, MODES, parseEffectsData, type Effect, type EffectsData } from "../lib/effects.ts";
 import { MAX_NAME, nameFree, nextName, parsePathsData, type Path, type PathsData, type Selected } from "../lib/paths.ts";
 import { useLevels } from "../lib/use-levels.ts";
 import { ChannelIcon } from "./ChannelIcon";
@@ -29,15 +34,65 @@ const t = copy.programming;
 const LAYOUT = "tn-app:layout:programming";
 const DRAWER = "tn-app:drawer:programming";
 
+/** How much the mouse wheel changes the time of an effect, in seconds. */
+const TIME_STEP = 0.05;
+
 /** Faders next to each other that belong to the same light, or to none. */
 type Group = { light: Light | null; channels: { channel: number; function?: ChannelFunction }[] };
 
 const GroupsContext = createContext<Group[]>([]);
 
-/** A path being dragged by its handle: a drop on the garbage can deletes it. */
-type PathDrag = { id: number; x: number; y: number; bin: boolean };
+/** What is being dragged by its handle. A path or an effect dropped on the garbage can of its window is deleted. A path dropped on an effect's path cell, or a volume (`id` is its place in `VOLUMES`) on its volume cell, is given to that effect. */
+type Drag = {
+  kind: "path" | "effect" | "volume";
+  id: number;
+  x: number;
+  y: number;
+  bin: boolean;
+  /** The cell of an effect that the pointer is over. */ over: { effect: number; kind: "path" | "volume" } | null;
+};
 
 const overBin = (x: number, y: number) => document.elementFromPoint(x, y)?.closest("[data-bin]") != null;
+
+/** The cell of an effect that takes a path or a volume, at a point, if any. */
+const cellAt = (x: number, y: number): Drag["over"] => {
+  const cell = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-drop-effect]");
+  return cell ? { effect: Number(cell.dataset.dropEffect), kind: cell.dataset.dropKind as "path" | "volume" } : null;
+};
+
+const EffectsContext = createContext<{
+  effects: Effect[];
+  /** The effect that is selected (its row is highlighted). */
+  selected: number | null;
+  select: (id: number) => void;
+  deselect: () => void;
+  /** The effect that is running, and the only one: previewed in the scene, or `live`, with the lights really driven. It is kept outside the page (`effectRunner`), so a live one goes on while another section is open. It runs until it is stopped, or it has gone once if it is live. */
+  running: Running | null;
+  /** Starts the effect in the scene only, or live. Does nothing for one that has no path with two points placed and no volume. */
+  preview: (id: number) => void;
+  play: (id: number) => void;
+  /** Stops what is running. */
+  stop: () => void;
+  add: () => void;
+  change: (id: number, patch: Partial<Effect>) => void;
+  /** Shows the Paths or Volumes tab, to drag from. */
+  show: (tab: "paths" | "volumes") => void;
+}>({
+  effects: [],
+  selected: null,
+  select: () => {},
+  deselect: () => {},
+  running: null,
+  preview: () => {},
+  play: () => {},
+  stop: () => {},
+  add: () => {},
+  change: () => {},
+  show: () => {},
+});
+
+/** Which premade volume is selected, and so shown in the scene. */
+const VolumeContext = createContext<{ selected: VolumeId | null; select: (volume: VolumeId) => void; deselect: () => void }>({ selected: null, select: () => {}, deselect: () => {} });
 
 /** The paths made so far and which one is selected. Kept here, not in the tab, which is gone while another tab shows. */
 const PathsContext = createContext<{
@@ -46,29 +101,66 @@ const PathsContext = createContext<{
   add: () => void;
   addPoint: (id: number) => void;
   rename: (id: number, name: string) => void;
-  /** The path being dragged towards the garbage can, and where the pointer is. */
-  drag: PathDrag | null;
-  grab: (e: ReactPointerEvent, id: number) => void;
+  /** What is being dragged towards a garbage can, and where the pointer is. */
+  drag: Drag | null;
+  grab: (e: ReactPointerEvent, kind: Drag["kind"], id: number) => void;
   select: (id: number) => void;
   deselect: () => void;
   pick: (id: number, point: number) => void;
   move: (point: number, at: Point) => void;
 }>({ paths: [], selected: null, add: () => {}, addPoint: () => {}, rename: () => {}, drag: null, grab: () => {}, select: () => {}, deselect: () => {}, pick: () => {}, move: () => {} });
 
+/** Calls `onOutside` when the pointer goes down anywhere but inside `ref`'s element. The 3D stage doesn't count as outside: the camera is turned and the arrows are pulled there. */
+function useOutside(ref: RefObject<HTMLElement | null>, onOutside: () => void) {
+  const now = useRef(onOutside);
+  useEffect(() => {
+    now.current = onOutside;
+  });
+  useEffect(() => {
+    const down = (e: PointerEvent) => {
+      const target = e.target as Element;
+      if (!ref.current?.contains(target) && !target.closest("[data-stage]")) now.current();
+    };
+    document.addEventListener("pointerdown", down);
+    return () => document.removeEventListener("pointerdown", down);
+  }, [ref]);
+}
+
+/** The placed points of the path an effect follows, if it can run: it has a volume and a path with two points or more placed. */
+function routeOf(effect: Effect | undefined, paths: Path[]) {
+  const route = effect?.volume ? paths.find((p) => p.id === effect.pathId)?.points.filter((p): p is Point => p !== null) : undefined;
+  return route && route.length >= 2 ? route : null;
+}
+
+/** What an effect does, for its sim: its path (the placed points), time, mode, colour, fade and trim. Null if it can't run. */
+function specOf(effect: Effect, paths: Path[]): EffectSpec | null {
+  const points = routeOf(effect, paths);
+  return points && { points, time: effect.time, mode: effect.mode, color: effect.color, fade: effect.fade, trim: effect.trim };
+}
+
 /** The stage in 3D behind the page, to see what the lights do. Read-only: what is on it can't be changed from here, only the points of the selected path. */
 function Stage({ truss, lights, patch }: { truss: Autosave; lights: Autosave; patch: Autosave }) {
   const { paths, selected, move } = useContext(PathsContext);
+  const volume = useContext(VolumeContext).selected;
+  const { effects, running } = useContext(EffectsContext);
   const path = selected && paths.find((p) => p.id === selected.id);
   const nodes = useMemo(() => (path && selected ? { key: String(path.id), points: path.points, active: selected.point } : null), [path, selected]);
   const stage = useMemo(() => ({ truss: parseTrussData(truss.data()) ?? { pieces: [] }, lights: parseLightsData(lights.data()) ?? { fixtures: [] } }), [truss, lights]);
   const levels = useLevels(lights, patch);
+  // The running effect is drawn as its sim has it: its volume where it is by the clock, and the lights it hits lit.
+  const volumeOf = effects.find((f) => f.id === running?.id)?.volume;
+  const effect: (EffectShow & { key: string }) | null = running && volumeOf ? { key: String(running.start), sim: running.sim, start: running.start, volume: volumeOf } : null;
   // The drawer lies over the bottom half.
-  return <StageShow className="absolute inset-0" truss={stage.truss} lights={stage.lights} levels={levels} covered={0.5} nodes={nodes} onNodeMove={move} />;
+  return (
+    <div data-stage className="absolute inset-0">
+      <StageShow truss={stage.truss} lights={stage.lights} levels={levels} covered={0.5} nodes={nodes} onNodeMove={move} volume={volume} effect={effect} />
+    </div>
+  );
 }
 
 /** The stage in 3D, and over its bottom half a panel, named like those of the truss section, with a fader for every channel.
  * It slides in and out of the bottom of the page like a drawer; the bar on its top edge stays in view. */
-export function Programming({ truss, lights, patch, paths: saved }: { truss: Autosave; lights: Autosave; patch: Autosave; paths: Autosave }) {
+export function Programming({ truss, lights, patch, paths: saved, effects: savedEffects }: { truss: Autosave; lights: Autosave; patch: Autosave; paths: Autosave; effects: Autosave }) {
   // Only ever drawn in the browser, so it can start as it was left.
   const [open, setOpenNow] = useState(() => {
     try {
@@ -94,22 +186,47 @@ export function Programming({ truss, lights, patch, paths: saved }: { truss: Aut
     saved.change(latest.current);
   };
   const paths = data.paths;
+  // The effects are saved with the universe the same way.
+  const [effectsData, setEffectsData] = useState<EffectsData>(() => parseEffectsData(savedEffects.data()) ?? { next: 0, effects: [] });
+  const latestEffects = useRef(effectsData);
+  const updateEffects = (change: (now: EffectsData) => EffectsData) => {
+    latestEffects.current = change(latestEffects.current);
+    setEffectsData(latestEffects.current);
+    savedEffects.change(latestEffects.current);
+  };
+  const effects = effectsData.effects;
+  const [picked, setPicked] = useState<number | null>(null);
+  const running = useSyncExternalStore(effectRunner.subscribe, effectRunner.get, () => null);
   const [selected, setSelected] = useState<Selected | null>(null);
-  const [drag, setDrag] = useState<PathDrag | null>(null);
-  const grab = (e: ReactPointerEvent, id: number) => {
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const grab = (e: ReactPointerEvent, kind: Drag["kind"], id: number) => {
     if (e.button !== 0) return;
     e.preventDefault();
-    setDrag({ id, x: e.clientX, y: e.clientY, bin: overBin(e.clientX, e.clientY) });
+    setDrag({ kind, id, x: e.clientX, y: e.clientY, bin: overBin(e.clientX, e.clientY), over: cellAt(e.clientX, e.clientY) });
   };
   const dragged = drag?.id;
+  const draggedKind = drag?.kind;
   useEffect(() => {
     if (dragged === undefined) return;
-    const move = (e: PointerEvent) => setDrag((d) => d && { ...d, x: e.clientX, y: e.clientY, bin: overBin(e.clientX, e.clientY) });
-    // Only a drop on the garbage can deletes the path, worked out from where the pointer is let go.
+    const move = (e: PointerEvent) => setDrag((d) => d && { ...d, x: e.clientX, y: e.clientY, bin: overBin(e.clientX, e.clientY), over: cellAt(e.clientX, e.clientY) });
+    // Worked out from where the pointer is let go.
     const up = (e: PointerEvent) => {
-      if (overBin(e.clientX, e.clientY)) {
+      const over = cellAt(e.clientX, e.clientY);
+      if (draggedKind === "volume") {
+        // A premade volume is never deleted: it is only given to an effect.
+        if (over?.kind === "volume") updateEffects((now) => ({ ...now, effects: now.effects.map((f) => (f.id === over.effect ? { ...f, volume: VOLUMES[dragged] } : f)) }));
+      } else if (draggedKind === "effect") {
+        // An effect only goes to the garbage can; the path it follows stays.
+        if (overBin(e.clientX, e.clientY)) {
+          updateEffects((now) => ({ ...now, effects: now.effects.filter((f) => f.id !== dragged) }));
+        }
+      } else if (overBin(e.clientX, e.clientY)) {
         update((now) => ({ ...now, paths: now.paths.filter((p) => p.id !== dragged) }));
+        // The effects that followed it follow nothing now; they stay.
+        updateEffects((now) => ({ ...now, effects: now.effects.map((f) => (f.pathId === dragged ? { ...f, pathId: null } : f)) }));
         setSelected((now) => (now?.id === dragged ? null : now));
+      } else if (over?.kind === "path") {
+        updateEffects((now) => ({ ...now, effects: now.effects.map((f) => (f.id === over.effect ? { ...f, pathId: dragged } : f)) }));
       }
       setDrag(null);
     };
@@ -123,7 +240,57 @@ export function Programming({ truss, lights, patch, paths: saved }: { truss: Aut
       window.removeEventListener("pointercancel", stop);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dragged]);
+  }, [dragged, draggedKind]);
+  const [volume, setVolume] = useState<VolumeId | null>(null);
+  const volumeApi = useMemo(() => ({ selected: volume, select: (v: VolumeId) => setVolume((now) => (now === v ? null : v)), deselect: () => setVolume(null) }), [volume]);
+  const dock = useRef<DockviewApi | null>(null);
+  const start = async (id: number, live: boolean) => {
+    const effect = latestEffects.current.effects.find((f) => f.id === id);
+    const spec = effect && specOf(effect, latest.current.paths);
+    if (!effect || !spec) return;
+    // The sim is built on the stage as it is saved. It is loaded when first needed, so three.js stays out of the page until then.
+    const { buildEffectSim } = await import("@app/editor/effect-sim");
+    const sim = buildEffectSim(parseTrussData(truss.data()) ?? { pieces: [] }, parseLightsData(lights.data()) ?? { fixtures: [] }, spec);
+    if (sim) effectRunner.start({ id, live, key: JSON.stringify(spec), sim }, parsePatchData(patch.data()));
+  };
+  // What runs follows its effect: it starts again from the beginning when its settings, path or volume change, and stops when it can't run any more (its path or volume taken off, or it is gone).
+  const current = effects.find((f) => f.id === running?.id);
+  const spec = current && specOf(current, paths);
+  const specKey = spec ? JSON.stringify(spec) : null;
+  useEffect(() => {
+    if (!running) return;
+    if (specKey === null) effectRunner.stop();
+    else if (specKey !== running.key) void start(running.id, running.live);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [specKey, running]);
+  // A preview only shows in this section; a live effect goes on when it is left.
+  useEffect(
+    () => () => {
+      if (!effectRunner.get()?.live) effectRunner.stop();
+    },
+    [],
+  );
+  const effectsApi = useMemo(
+    () => ({
+      effects,
+      selected: picked,
+      select: (id: number) => setPicked(id),
+      deselect: () => setPicked(null),
+      running,
+      preview: (id: number) => start(id, false),
+      play: (id: number) => start(id, true),
+      stop: effectRunner.stop,
+      add: () =>
+        updateEffects((now) => ({
+          next: now.next + 1,
+          effects: [...now.effects, { id: now.next, name: nextName(now.effects), pathId: null, time: 0.5, mode: "once", color: "#ffffff", fade: 0.5, trim: true }],
+        })),
+      change: (id: number, patch: Partial<Effect>) => updateEffects((now) => ({ ...now, effects: now.effects.map((f) => (f.id === id ? { ...f, ...patch } : f)) })),
+      show: (tab: "paths" | "volumes") => dock.current?.getPanel(tab)?.api.setActive(),
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [effects, picked, running],
+  );
   const pathsApi = useMemo(
     () => ({
       paths,
@@ -164,48 +331,53 @@ export function Programming({ truss, lights, patch, paths: saved }: { truss: Aut
   const Icon = open ? ChevronDown : ChevronUp;
   return (
     <PathsContext.Provider value={pathsApi}>
-      <div className="relative flex min-h-0 flex-1 flex-col justify-end overflow-hidden">
-        <Stage truss={truss} lights={lights} patch={patch} />
-        {/* Always the full height, so the faders are laid out once; it slides with a transform, which doesn't resize them. */}
-        <div
-          className={`relative flex h-1/2 shrink-0 flex-col border-t bg-background transition-transform duration-300 ease-out motion-reduce:transition-none ${open ? "" : "translate-y-[calc(100%-2.25rem)]"}`}
-        >
-          <div className="flex h-9 shrink-0 items-center justify-center px-2">
-            <Button variant="ghost" size="icon-sm" aria-expanded={open} aria-label={open ? t.collapse : t.expand} title={open ? t.collapse : t.expand} onClick={() => setOpen(!open)}>
-              <Icon aria-hidden />
-            </Button>
+      <EffectsContext.Provider value={effectsApi}>
+        <VolumeContext.Provider value={volumeApi}>
+          <div className="relative flex min-h-0 flex-1 flex-col justify-end overflow-hidden">
+            <Stage truss={truss} lights={lights} patch={patch} />
+            {/* Always the full height, so the faders are laid out once; it slides with a transform, which doesn't resize them. */}
+            <div
+              className={`relative flex h-1/2 shrink-0 flex-col border-t bg-background transition-transform duration-300 ease-out motion-reduce:transition-none ${open ? "" : "translate-y-[calc(100%-2.25rem)]"}`}
+            >
+              <div className="flex h-9 shrink-0 items-center justify-center px-2">
+                <Button variant="ghost" size="icon-sm" aria-expanded={open} aria-label={open ? t.collapse : t.expand} title={open ? t.collapse : t.expand} onClick={() => setOpen(!open)}>
+                  <Icon aria-hidden />
+                </Button>
+              </div>
+              {/* Isolated, so dockview's own stacking stays under dialogs and menus. */}
+              <section className="isolate min-h-0 flex-1 overflow-hidden">
+                <GroupsContext.Provider value={groups}>
+                  <DockviewReact
+                    theme={themeDark}
+                    disableDnd
+                    components={components}
+                    defaultTabComponent={Tab}
+                    onReady={({ api }) => {
+                      dock.current = api;
+                      restoreLayout(api, LAYOUT, ["faders", "paths", "volumes", "effects"], (api) => {
+                        api.addPanel({ id: "faders", component: "faders", title: t.title });
+                        api.addPanel({ id: "paths", component: "paths", title: t.paths, position: { referencePanel: "faders", direction: "within" }, inactive: true });
+                        api.addPanel({ id: "volumes", component: "volumes", title: t.volumes, position: { referencePanel: "faders", direction: "within" }, inactive: true });
+                        api.addPanel({ id: "effects", component: "effects", title: t.effects, position: { referencePanel: "faders", direction: "right" } });
+                      });
+                      rememberLayout(api, LAYOUT);
+                    }}
+                  />
+                </GroupsContext.Provider>
+              </section>
+            </div>
           </div>
-          {/* Isolated, so dockview's own stacking stays under dialogs and menus. */}
-          <section className="isolate min-h-0 flex-1 overflow-hidden">
-            <GroupsContext.Provider value={groups}>
-              <DockviewReact
-                theme={themeDark}
-                disableDnd
-                components={components}
-                defaultTabComponent={Tab}
-                onReady={({ api }) => {
-                  restoreLayout(api, LAYOUT, ["faders", "paths", "volumes", "effects"], (api) => {
-                    api.addPanel({ id: "faders", component: "faders", title: t.title });
-                    api.addPanel({ id: "paths", component: "paths", title: t.paths, position: { referencePanel: "faders", direction: "within" }, inactive: true });
-                    api.addPanel({ id: "volumes", component: "volumes", title: t.volumes, position: { referencePanel: "faders", direction: "within" }, inactive: true });
-                    api.addPanel({ id: "effects", component: "effects", title: t.effects, position: { referencePanel: "faders", direction: "right" } });
-                  });
-                  rememberLayout(api, LAYOUT);
-                }}
-              />
-            </GroupsContext.Provider>
-          </section>
-        </div>
-      </div>
-      {drag && (
-        <div
-          aria-hidden
-          className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 rounded-lg border bg-card px-3 py-2 text-sm font-bold shadow-lg"
-          style={{ left: drag.x, top: drag.y }}
-        >
-          {paths.find((p) => p.id === drag.id)?.name}
-        </div>
-      )}
+          {drag && (
+            <div
+              aria-hidden
+              className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 rounded-lg border bg-card px-3 py-2 text-sm font-bold shadow-lg"
+              style={{ left: drag.x, top: drag.y }}
+            >
+              {drag.kind === "volume" ? t.volumeNames[VOLUMES[drag.id]] : (drag.kind === "path" ? paths : effects).find((p) => p.id === drag.id)?.name}
+            </div>
+          )}
+        </VolumeContext.Provider>
+      </EffectsContext.Provider>
     </PathsContext.Provider>
   );
 }
@@ -263,19 +435,56 @@ function NameCell({ name, taken, onRename }: { name: string; taken: (name: strin
   );
 }
 
+/** A grey cell at the start of a row, which fades while its row is being dragged. */
+function HeadCell({ kind, id, header, children }: { kind: Drag["kind"]; id: number; header?: boolean; children: ReactNode }) {
+  const { drag } = useContext(PathsContext);
+  const Cell = header ? "th" : "td";
+  return <Cell className={`border border-border bg-muted/50 p-0 ${drag?.kind === kind && drag.id === id ? "opacity-40" : ""}`}>{children}</Cell>;
+}
+
+/** The cell with the handle a row is dragged by, to the garbage can of its window. */
+function HandleCell({ kind, id }: { kind: Drag["kind"]; id: number }) {
+  const label = kind === "volume" ? t.dragVolume : t.dragRow;
+  const { grab } = useContext(PathsContext);
+  return (
+    <HeadCell kind={kind} id={id}>
+      <span
+        role="button"
+        aria-label={label}
+        title={label}
+        className="flex h-8 w-8 cursor-grab touch-none items-center justify-center text-muted-foreground hover:text-foreground"
+        onPointerDown={(e) => grab(e, kind, id)}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <GripVertical aria-hidden className="size-4" />
+      </span>
+    </HeadCell>
+  );
+}
+
+/** The garbage can in the top right of a window, there while a row of its kind is dragged: letting go over it deletes the row. */
+function Bin({ kind }: { kind: Drag["kind"] }) {
+  const { drag } = useContext(PathsContext);
+  if (drag?.kind !== kind) return null;
+  return (
+    <div data-bin className="absolute top-2 right-2 z-10 size-16 rounded-full bg-black/70">
+      <div className={`flex size-full items-center justify-center rounded-full ${drag.bin ? "bg-destructive text-white" : "text-destructive"}`}>
+        <Trash2 aria-hidden className="size-8" />
+      </div>
+    </div>
+  );
+}
+
 /** A tab next to DMX: the paths made so far as a table, one row each, with a cell for every point. The selected path's row is highlighted and its points show in the scene. */
 function Paths() {
-  const { paths, selected, drag, add, addPoint, rename, grab, select, deselect, pick } = useContext(PathsContext);
+  const { paths, selected, add, addPoint, rename, select, deselect, pick } = useContext(PathsContext);
+  const { effects } = useContext(EffectsContext);
+  const panel = useRef<HTMLDivElement>(null);
+  // A click outside this window lets the selected path go.
+  useOutside(panel, deselect);
   return (
-    <div className="relative size-full">
-      {/* In the top right of this window while a path is dragged: letting go over it deletes the path. */}
-      {drag && (
-        <div data-bin className="absolute top-2 right-2 z-10 size-16 rounded-full bg-black/70">
-          <div className={`flex size-full items-center justify-center rounded-full ${drag.bin ? "bg-destructive text-white" : "text-destructive"}`}>
-            <Trash2 aria-hidden className="size-8" />
-          </div>
-        </div>
-      )}
+    <div ref={panel} className="relative size-full">
+      <Bin kind="path" />
       {/* A click beside the table lets the selected path go. */}
       <div className="flex size-full flex-col gap-2 overflow-auto p-2" onClick={(e) => e.target === e.currentTarget && deselect()}>
         <Button variant="ghost" size="icon-sm" className="self-start" aria-label={t.addPath} title={t.addPath} onClick={add}>
@@ -285,23 +494,24 @@ function Paths() {
           <tbody>
             {paths.map((p) => {
               const rowSelected = selected?.id === p.id;
+              const connections = effects.filter((f) => f.pathId === p.id).length;
               return (
                 <tr key={p.id} className={rowSelected ? "bg-sky-500/20" : ""} onClick={() => select(p.id)}>
-                  <td className={`border border-border bg-muted/50 p-0 ${drag?.id === p.id ? "opacity-40" : ""}`}>
-                    <span
-                      role="button"
-                      aria-label={t.dragPath}
-                      title={t.dragPath}
-                      className="flex h-8 w-8 cursor-grab touch-none items-center justify-center text-muted-foreground hover:text-foreground"
-                      onPointerDown={(e) => grab(e, p.id)}
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <GripVertical aria-hidden className="size-4" />
+                  <HandleCell kind="path" id={p.id} />
+                  {/* How many effects follow this path; empty while none does. */}
+                  <HeadCell kind="path" id={p.id}>
+                    <span className="flex h-8 w-12 items-center justify-center gap-1 text-xs font-bold tabular-nums text-muted-foreground">
+                      {connections > 0 && (
+                        <>
+                          <Link2 aria-hidden className="size-4" />
+                          {connections}
+                        </>
+                      )}
                     </span>
-                  </td>
-                  <th className={`border border-border bg-muted/50 p-0 ${drag?.id === p.id ? "opacity-40" : ""}`}>
+                  </HeadCell>
+                  <HeadCell kind="path" id={p.id} header>
                     <NameCell name={p.name} taken={(name) => !nameFree(paths, name, p.id)} onRename={(name) => rename(p.id, name)} />
-                  </th>
+                  </HeadCell>
                   {p.points.map((at, i) => {
                     const active = rowSelected && selected.point === i;
                     return (
@@ -347,50 +557,257 @@ function Paths() {
   );
 }
 
-/** A tab next to DMX, still empty. */
+/** A tab next to DMX: the premade volumes, one row each. Selecting one shows it in the scene; its handle is dragged to the volume cell of an effect. */
 function Volumes() {
-  return <div className="size-full" />;
+  const { selected, select, deselect } = useContext(VolumeContext);
+  // The volume is only shown while this tab is: leaving it lets the volume go.
+  const leave = useRef(deselect);
+  useEffect(() => {
+    leave.current = deselect;
+  });
+  useEffect(() => () => leave.current(), []);
+  const panel = useRef<HTMLDivElement>(null);
+  // A click outside this window lets the selected volume go.
+  useOutside(panel, deselect);
+  return (
+    // A click beside the table lets the selected volume go.
+    <div ref={panel} className="size-full overflow-auto p-2" onClick={(e) => e.target === e.currentTarget && deselect()}>
+      <table className="w-max border-collapse text-sm">
+        <tbody>
+          {VOLUMES.map((v, i) => (
+            <tr key={v} className={selected === v ? "bg-sky-500/20" : ""} onClick={() => select(v)}>
+              <HandleCell kind="volume" id={i} />
+              <HeadCell kind="volume" id={i} header>
+                <span className="flex h-8 w-40 items-center justify-center font-bold">{t.volumeNames[v]}</span>
+              </HeadCell>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
 }
 
-type Effect = { id: number; name: string; volume: string; speed: number; repeating: boolean };
-
-/** The right half of the page: the effects made so far, one row each. Only kept here for now. */
-function Effects() {
-  const [effects, setEffects] = useState<Effect[]>([]);
-  const next = useRef(0);
-  const change = (id: number, patch: Partial<Effect>) => setEffects((all) => all.map((e) => (e.id === id ? { ...e, ...patch } : e)));
+/** A time in seconds (what an effect takes, or how long it fades off), typed over in place, with an icon beside it. What is typed is only kept while it is a time that can be used; it is marked while it isn't, and the time that is kept comes back when the cell is left. */
+function TimeCell({ time, label, icon: Icon, onChange }: { time: number; label: string; icon: LucideIcon; onChange: (time: number) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const shown = draft ?? String(time);
+  const ok = (text: string) => text.trim() !== "" && Number(text) > 0 && Number(text) <= MAX_TIME;
+  const cell = useRef<HTMLDivElement>(null);
+  const now = useRef({ time, onChange });
+  useEffect(() => {
+    now.current = { time, onChange };
+  });
+  /** The mouse wheel over the cell moves the time by `TIME_STEP`: up raises it. Native, since a React wheel listener can't stop the page from scrolling. */
+  useEffect(() => {
+    const el = cell.current;
+    if (!el) return;
+    const onWheel = (ev: WheelEvent) => {
+      ev.preventDefault();
+      // Rounded, so the steps don't add up to 0.30000000000000004.
+      const next = Math.round((now.current.time + Math.sign(-ev.deltaY) * TIME_STEP) * 100) / 100;
+      if (next > 0 && next <= MAX_TIME && next !== now.current.time) {
+        setDraft(null);
+        now.current.onChange(next);
+      }
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
   return (
-    <div className="flex size-full flex-col gap-2 overflow-y-auto p-2">
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        className="self-start"
-        aria-label={t.add}
-        title={t.add}
-        onClick={() => setEffects((all) => [...all, { id: next.current++, name: "", volume: "", speed: 0, repeating: false }])}
+    <div ref={cell} className="flex items-center pl-2 text-muted-foreground">
+      <Icon aria-hidden className="size-4 shrink-0" />
+      <Input
+        className="h-8 w-14 rounded-none border-0 bg-transparent px-1 text-center text-foreground shadow-none dark:bg-transparent"
+        type="number"
+        min={0}
+        max={MAX_TIME}
+        step="any"
+        aria-label={label}
+        title={label}
+        aria-invalid={!ok(shown)}
+        value={shown}
+        onChange={(ev) => {
+          setDraft(ev.target.value);
+          if (ok(ev.target.value)) onChange(Number(ev.target.value));
+        }}
+        onBlur={() => setDraft(null)}
+      />
+    </div>
+  );
+}
+
+/** The cell of an effect that takes a path or a volume dragged from its tab. While one is dragged every cell of its kind shows it can take it, and the one it is over shows it will. Pressing it shows the tab to drag from. */
+function DropCell({ effect, kind, name, onClear }: { effect: number; kind: "path" | "volume"; name?: string; onClear: () => void }) {
+  const { drag } = useContext(PathsContext);
+  const { show } = useContext(EffectsContext);
+  const Icon = kind === "path" ? Route : Box;
+  const label = kind === "path" ? t.path : t.volume;
+  const hint = kind === "path" ? t.dropPath : t.dropVolume;
+  const unlink = kind === "path" ? t.unlinkPath : t.unlinkVolume;
+  return (
+    <td
+      data-drop-effect={effect}
+      data-drop-kind={kind}
+      className={`border border-border p-0 group relative ${drag?.kind === kind ? (drag.over?.effect === effect && drag.over.kind === kind ? "bg-sky-500/50" : "bg-sky-500/15") : ""}`}
+    >
+      <button
+        type="button"
+        aria-label={label}
+        title={hint}
+        className="flex h-8 w-32 items-center justify-center font-bold outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+        onClick={() => show(kind === "path" ? "paths" : "volumes")}
       >
-        <Plus aria-hidden />
-      </Button>
-      {effects.map((e) => (
-        <div key={e.id} className="flex shrink-0 items-center gap-2">
-          <Input className="min-w-0 flex-[2]" placeholder={t.name} aria-label={t.name} value={e.name} onChange={(ev) => change(e.id, { name: ev.target.value })} />
-          <Input className="min-w-0 flex-[2]" placeholder={t.path} aria-label={t.path} disabled />
-          <Input className="w-24" type="number" placeholder={t.volume} aria-label={t.volume} value={e.volume} onChange={(ev) => change(e.id, { volume: ev.target.value })} />
-          <Input
-            className="w-24"
-            type="number"
-            min={0}
-            max={255}
-            placeholder={t.speed}
-            aria-label={t.speed}
-            value={e.speed}
-            onChange={(ev) => change(e.id, { speed: Math.min(255, Math.max(0, Math.round(Number(ev.target.value)) || 0)) })}
-          />
-          <Button variant="outline" aria-pressed={e.repeating} aria-label={t.repeating} title={t.repeating} className="w-14" onClick={() => change(e.id, { repeating: !e.repeating })}>
-            {e.repeating ? t.yes : t.no}
-          </Button>
-        </div>
-      ))}
+        {name ? (
+          <span className="flex items-center gap-1.5">
+            <Icon aria-hidden className="size-4" />
+            {name}
+          </span>
+        ) : (
+          <span className="flex items-center gap-1.5 font-normal text-muted-foreground">
+            {label}
+            <Import aria-hidden className="size-4" />
+          </span>
+        )}
+      </button>
+      {/* Over one that is set: takes it off the effect again. What was taken off stays. */}
+      {name && !drag && (
+        <button
+          type="button"
+          aria-label={unlink}
+          title={unlink}
+          className="absolute top-0 right-0 flex h-8 w-8 items-center justify-center text-destructive opacity-0 outline-none group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring/60"
+          onClick={onClear}
+        >
+          <Trash2 aria-hidden className="size-4" />
+        </button>
+      )}
+    </td>
+  );
+}
+
+/** The right half of the page: the effects made so far as a table like the paths, one row each. The path and volume cells take what is dragged from the Paths and Volumes tabs. */
+function Effects() {
+  const { effects, selected, select, deselect, running, preview, play, stop, add, change } = useContext(EffectsContext);
+  const { paths } = useContext(PathsContext);
+  const cell = "border border-border p-0";
+  return (
+    <div className="relative size-full">
+      <Bin kind="effect" />
+      {/* A click beside the table lets the selected effect go. */}
+      <div className="flex size-full flex-col gap-2 overflow-auto p-2" onClick={(ev) => ev.target === ev.currentTarget && deselect()}>
+        <Button variant="ghost" size="icon-sm" className="self-start" aria-label={t.add} title={t.add} onClick={add}>
+          <Plus aria-hidden />
+        </Button>
+        <table className="w-max border-collapse text-sm">
+          <tbody>
+            {effects.map((e) => {
+              const path = paths.find((p) => p.id === e.pathId);
+              return (
+                <tr key={e.id} className={selected === e.id ? "bg-sky-500/20" : ""} onClick={() => select(e.id)}>
+                  <HandleCell kind="effect" id={e.id} />
+                  <HeadCell kind="effect" id={e.id} header>
+                    <NameCell name={e.name} taken={(name) => !nameFree(effects, name, e.id)} onRename={(name) => nameFree(effects, name, e.id) && change(e.id, { name: name.trim() })} />
+                  </HeadCell>
+                  <DropCell effect={e.id} kind="path" name={path?.name} onClear={() => change(e.id, { pathId: null })} />
+                  <DropCell effect={e.id} kind="volume" name={e.volume && t.volumeNames[e.volume]} onClear={() => change(e.id, { volume: undefined })} />
+                  <td className={cell}>
+                    <TimeCell time={e.time} label={t.time} icon={Timer} onChange={(time) => change(e.id, { time })} />
+                  </td>
+                  <td className={cell}>
+                    <TimeCell time={e.fade} label={t.fade} icon={Hourglass} onChange={(fade) => change(e.id, { fade })} />
+                  </td>
+                  <td className={cell}>
+                    {/* What an emitter shows when the volume hits it. */}
+                    <input
+                      type="color"
+                      aria-label={t.color}
+                      title={t.color}
+                      className="block h-8 w-10 cursor-pointer border-0 bg-transparent p-1"
+                      value={e.color}
+                      onChange={(ev) => change(e.id, { color: ev.target.value })}
+                    />
+                  </td>
+                  <td className={cell}>
+                    {/* On: the path is cut down to the part between the first and the last emitter, so it starts at the first one. */}
+                    <button
+                      type="button"
+                      aria-pressed={e.trim}
+                      aria-label={t.trim}
+                      title={t.trim}
+                      className={`flex h-8 w-12 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring/60 ${e.trim ? "bg-sky-500/40 text-foreground" : "text-muted-foreground hover:bg-sky-500/10"}`}
+                      onClick={() => change(e.id, { trim: !e.trim })}
+                    >
+                      <Scissors aria-hidden className="size-4" />
+                    </button>
+                  </td>
+                  <td className={cell}>
+                    {/* Pressing goes on to the next: an arrow to a stop runs through once, the loop arrows start again, the arrows both ways go back and forth. */}
+                    <button
+                      type="button"
+                      aria-label={t.modes[e.mode]}
+                      title={t.modes[e.mode]}
+                      className={`flex h-8 w-14 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring/60 ${e.mode !== "once" ? "bg-sky-500/40 text-foreground" : "text-muted-foreground hover:bg-sky-500/10"}`}
+                      onClick={() => change(e.id, { mode: MODES[(MODES.indexOf(e.mode) + 1) % MODES.length] })}
+                    >
+                      {e.mode === "once" ? (
+                        <ArrowRightToLine aria-hidden className="size-4" />
+                      ) : e.mode === "repeat" ? (
+                        <Repeat aria-hidden className="size-4" />
+                      ) : (
+                        <ArrowLeftRight aria-hidden className="size-4" />
+                      )}
+                    </button>
+                  </td>
+                  <td className={cell}>
+                    {/* Preview shows the effect in the scene only, play drives the lights. Neither stops by itself while it goes on: stop does, and flashes while there is something to stop. None of them selects the row. */}
+                    <div className="flex">
+                      <button
+                        type="button"
+                        aria-label={t.preview}
+                        title={t.preview}
+                        className="flex h-8 w-10 items-center justify-center text-muted-foreground outline-none hover:bg-sky-500/15 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
+                        onClick={(ev) => {
+                          ev.stopPropagation();
+                          preview(e.id);
+                        }}
+                      >
+                        <Eye aria-hidden className="size-4" />
+                      </button>
+                      {/* Greyed out while the lights are being driven by this effect. */}
+                      <button
+                        type="button"
+                        aria-label={t.play}
+                        title={t.play}
+                        disabled={running?.id === e.id && running.live}
+                        className="flex h-8 w-10 items-center justify-center text-green-500 outline-none hover:bg-green-500/15 focus-visible:ring-2 focus-visible:ring-ring/60 disabled:pointer-events-none disabled:text-muted-foreground/40"
+                        onClick={(ev) => {
+                          ev.stopPropagation();
+                          play(e.id);
+                        }}
+                      >
+                        <Play aria-hidden className="size-4 fill-current" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={t.stop}
+                        title={t.stop}
+                        className={`flex h-8 w-10 items-center justify-center text-red-500 outline-none hover:bg-red-500/15 focus-visible:ring-2 focus-visible:ring-ring/60 ${running?.id === e.id ? "animate-[pulse_0.7s_ease-in-out_infinite] bg-red-500/30" : ""}`}
+                        onClick={(ev) => {
+                          ev.stopPropagation();
+                          if (running?.id === e.id) stop();
+                        }}
+                      >
+                        <Square aria-hidden className="size-4 fill-current" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
@@ -398,20 +815,25 @@ function Effects() {
 const components = { faders: Faders, paths: Paths, volumes: Volumes, effects: Effects };
 
 const Fader = memo(function Fader({ channel, function: fn }: { channel: number; function?: ChannelFunction }) {
-  const [value, setValue] = useState(() => getLevel(channel));
-  const [active, setAct] = useState(() => isActive(channel));
+  // What is sent follows the effect as well as the fader, so the slider moves with an effect that is running.
+  const value = useSyncExternalStore(
+    onOutput,
+    () => shownLevel(channel),
+    () => 0,
+  );
+  const active = useSyncExternalStore(
+    onOutput,
+    () => isActive(channel),
+    () => false,
+  );
   const slider = useRef<HTMLDivElement>(null);
   const level = useRef(value);
   level.current = value;
   const change = (next: number) => {
     setLevel(channel, next);
-    setValue(next);
     level.current = next;
     // Dragging a channel up switches it on; it stays on until the button switches it off.
-    if (next > 0 && !isActive(channel)) {
-      setActive(channel, true);
-      setAct(true);
-    }
+    if (next > 0 && !isActive(channel)) setActive(channel, true);
   };
   /** The mouse wheel over the slider moves it: up raises it. Native, since a React wheel listener can't stop the page from scrolling. */
   useEffect(() => {
@@ -451,10 +873,7 @@ const Fader = memo(function Fader({ channel, function: fn }: { channel: number; 
         aria-pressed={active}
         aria-label={t.active(channel)}
         className="flex h-10 w-11 flex-col items-center justify-center gap-1.5 rounded-[3px] border border-black bg-gradient-to-b from-zinc-600 to-zinc-800 shadow-[0_2px_3px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.15)] outline-none focus-visible:ring-3 focus-visible:ring-ring/60 active:translate-y-px active:brightness-90"
-        onClick={() => {
-          setActive(channel, !active);
-          setAct(!active);
-        }}
+        onClick={() => setActive(channel, !active)}
       >
         <span aria-hidden className={`h-1.5 w-6 rounded-full ${active ? "bg-signal shadow-[0_0_6px_var(--signal)]" : "bg-black/70"}`} />
         <span aria-hidden className="text-[10px] leading-none font-bold tracking-wider text-zinc-200">

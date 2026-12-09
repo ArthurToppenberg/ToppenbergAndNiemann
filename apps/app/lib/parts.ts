@@ -2,6 +2,7 @@
 import { parseLightsData } from "@app/fixtures";
 import { parseTrussData } from "@app/truss";
 import { parsePatchData } from "./patch.ts";
+import { parseEffectsData } from "./effects.ts";
 import { parsePathsData } from "./paths.ts";
 
 export const PARTS = {
@@ -9,6 +10,7 @@ export const PARTS = {
   lights: { empty: { fixtures: [] }, parse: parseLightsData },
   patch: { empty: { fixtures: [] }, parse: parsePatchData },
   paths: { empty: { next: 0, paths: [] }, parse: parsePathsData },
+  effects: { empty: { next: 0, effects: [] }, parse: parseEffectsData },
 };
 
 export type Part = keyof typeof PARTS;

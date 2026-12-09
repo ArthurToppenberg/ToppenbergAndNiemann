@@ -27,14 +27,17 @@ export function pathName(n: number): string {
 /** What two names are compared by: no two paths have the same one. */
 const same = (name: string) => name.trim().toLowerCase();
 
+/** Anything with a name that no other of its kind has: paths, and the effects. */
+export type Named = { id: number; name: string };
+
 /** Whether `name` is allowed for the path `id` (or a new one): something written, short enough, and not the name of another path. */
-export function nameFree(paths: Path[], name: string, id?: number): boolean {
+export function nameFree(paths: Named[], name: string, id?: number): boolean {
   const written = name.trim();
   return written.length > 0 && written.length <= MAX_NAME && !paths.some((p) => p.id !== id && same(p.name) === same(written));
 }
 
 /** The first of A, B, C … that no path is called. */
-export function nextName(paths: Path[]): string {
+export function nextName(paths: Named[]): string {
   for (let n = 0; ; n++) if (nameFree(paths, pathName(n))) return pathName(n);
 }
 

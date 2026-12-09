@@ -5,9 +5,9 @@ import { Logo } from "@app/ui/components/logo";
 import { cn } from "@app/ui/lib/utils";
 import type { LightsData } from "@app/fixtures";
 import type { TrussData } from "@app/truss";
-import type { MountedShow, Nodes, Point } from "./show-engine";
+import type { EffectShow, MountedShow, Nodes, Point, VolumeKind } from "./show-engine";
 
-export type { Nodes, Point };
+export type { EffectShow, Nodes, Point, VolumeKind };
 
 /**
  * The whole stage in 3D, to look at while programming the lights: read-only, only the camera moves. The lights
@@ -18,6 +18,7 @@ export type { Nodes, Point };
  * renders. `nodes` are the points of a path to move about (null: none, and the stage as usual): the haze and glow are off while
  * there are, the one that is `active` has X Y Z arrows, and `onNodeMove` is told where it is put. They are set again only when `key`,
  * the number of points or `active` change, so the positions can follow the drag.
+ * `volume` is a premade volume to show in the scene, if any. `effect` is one to play: it is played again from the start whenever its `key` changes.
  * three.js is fetched after mount, with the logo shown until the stage is up; if WebGL fails the div stays empty.
  */
 export function StageShow({
@@ -27,6 +28,8 @@ export function StageShow({
   covered,
   nodes,
   onNodeMove,
+  volume,
+  effect,
   className,
 }: {
   truss: TrussData;
@@ -35,6 +38,8 @@ export function StageShow({
   covered?: number;
   nodes?: (Nodes & { key: string }) | null;
   onNodeMove?: (index: number, at: Point) => void;
+  volume?: VolumeKind | null;
+  effect?: (EffectShow & { key: string }) | null;
   className?: string;
 }) {
   const [host, setHost] = useState<HTMLDivElement | null>(null);
@@ -42,6 +47,8 @@ export function StageShow({
   const levelsNow = useRef(levels);
   const nodesNow = useRef(nodes);
   nodesNow.current = nodes;
+  const effectNow = useRef(effect);
+  effectNow.current = effect;
   const moveNow = useRef(onNodeMove);
   moveNow.current = onNodeMove;
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
@@ -52,7 +59,7 @@ export function StageShow({
     import("./show-engine")
       .then(({ mountShow }) => {
         if (cancelled) return;
-        mounted.current = mountShow(host, truss, lights, covered, (index, at) => moveNow.current?.(index, at));
+        mounted.current = mountShow(host, truss, lights, covered, { onNodeMove: (index, at) => moveNow.current?.(index, at) });
         mounted.current.setLevels(levelsNow.current);
         setStatus("ready");
       })
@@ -69,6 +76,15 @@ export function StageShow({
     levelsNow.current = levels;
     mounted.current?.setLevels(levels);
   }, [levels]);
+
+  useEffect(() => {
+    if (status === "ready") mounted.current?.setVolume(volume ?? null);
+  }, [status, volume]);
+
+  const effectKey = effect?.key;
+  useEffect(() => {
+    if (status === "ready") mounted.current?.setEffect(effectNow.current ?? null);
+  }, [status, effectKey]);
 
   const nodesKey = nodes?.key;
   const nodesActive = nodes?.active;

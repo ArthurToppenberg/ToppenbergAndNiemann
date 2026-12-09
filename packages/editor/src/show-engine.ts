@@ -13,6 +13,7 @@ import { emitterColor, fixtureById, type Fixture, type LightsData } from "@app/f
 import type { TrussData } from "@app/truss";
 import { isLight, restoreAll } from "./design";
 import { rememberCamera } from "./camera-memory";
+import type { EffectSim, Pose } from "./effect-sim";
 import { nodeColor } from "./node-colors";
 import { createModels, createView } from "./drawing";
 
@@ -71,6 +72,60 @@ function beamMaterial() {
   });
 }
 
+/** The premade volumes there are. A plane is infinite in two axes: here it stands up, X and Y, facing along Z. */
+export type VolumeKind = "plane";
+
+/** An effect to play in the scene: its sim, and when it began (`performance.now()`). Its volume is where the sim says at that time since the start, and the lights it hits show what the sim says they do. A plane stands across the way it goes. */
+export type EffectShow = { sim: EffectSim; start: number; volume: VolumeKind };
+
+/** What the scene tells the page. */
+export type ShowHandlers = {
+  /** A node is moved to a place. */
+  onNodeMove?: (index: number, at: Point) => void;
+};
+
+/** How far the plane reaches from the camera: more than the camera sees. Its colour, and the distance between its lines, in mm. */
+const PLANE_SIZE = 400000;
+const PLANE_COLOR = "#38bdf8";
+const PLANE_GRID = 1000;
+
+/** The plane's look: only lines, every `PLANE_GRID`, with nothing between them so the view isn't tinted, drawn in the scene's own coordinates so they stay put as the camera moves, and fading out far away. */
+function planeMaterial() {
+  return new THREE.ShaderMaterial({
+    // Where the plane is: the point it passes through and its two axes, which turn with it.
+    uniforms: { uColor: { value: new THREE.Color(PLANE_COLOR) }, uGrid: { value: PLANE_GRID }, uOrigin: { value: new THREE.Vector3() }, uAxisX: { value: new THREE.Vector3(1, 0, 0) }, uAxisY: { value: new THREE.Vector3(0, 1, 0) } },
+    vertexShader: /* glsl */ `
+      varying vec3 vWorld;
+      void main() {
+        vec4 world = modelMatrix * vec4(position, 1.0);
+        vWorld = world.xyz;
+        gl_Position = projectionMatrix * viewMatrix * world;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uColor;
+      uniform float uGrid;
+      uniform vec3 uOrigin;
+      uniform vec3 uAxisX;
+      uniform vec3 uAxisY;
+      varying vec3 vWorld;
+      vec2 onPlane(vec3 p) {
+        vec3 d = p - uOrigin;
+        return vec2(dot(d, uAxisX), dot(d, uAxisY));
+      }
+      void main() {
+        vec2 here = onPlane(vWorld);
+        vec2 cell = here / uGrid;
+        vec2 edge = abs(fract(cell - 0.5) - 0.5) / fwidth(cell);
+        float line = 1.0 - min(min(edge.x, edge.y), 1.0);
+        float fade = 1.0 - smoothstep(10000.0, 150000.0, distance(onPlane(cameraPosition), here));
+        gl_FragColor = vec4(uColor, 0.4 * line * fade);
+      }`,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+}
+
 /** A point in the scene, in mm. */
 export type Point = [number, number, number];
 
@@ -111,6 +166,10 @@ function nameSprite(name: string) {
 }
 
 export type MountedShow = {
+  /** Shows a premade volume in the scene, or none. */
+  setVolume: (volume: VolumeKind | null) => void;
+  /** Shows an effect as its sim has it from its start on: the volume where it is, the lights it hits lit, each frame asking the sim for the time of that frame. Null stops it. The air is clear while it shows, like with a volume. */
+  setEffect: (effect: EffectShow | null) => void;
   /** Shows the nodes of a path, with arrows on the active one (by index): it is put in the middle of the stage if it isn't placed yet (`onNodeMove` is told).
    * While there are nodes the haze, beams and glow are off, so they can be placed. Null shows no nodes and the stage as it was. */
   setNodes: (nodes: Nodes | null) => void;
@@ -126,7 +185,7 @@ type Emitter = { id: string; fixture: Fixture; index: number; beam: THREE.Mesh<T
  * Builds the stage in `host`. `covered` is how much of the bottom of `host` something is laid over, from 0 to 1:
  * the stage is put in the part that shows.
  */
-export function mountShow(host: HTMLElement, truss: TrussData, lights: LightsData, covered = 0, onNodeMove?: (index: number, at: Point) => void): MountedShow {
+export function mountShow(host: HTMLElement, truss: TrussData, lights: LightsData, covered = 0, { onNodeMove }: ShowHandlers = {}): MountedShow {
   const view = createView(host);
   const { renderer, scene, camera, controls } = view;
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
@@ -193,16 +252,49 @@ export function mountShow(host: HTMLElement, truss: TrussData, lights: LightsDat
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(PLANE_SIZE, PLANE_SIZE), planeMaterial());
+  plane.visible = false;
+  plane.renderOrder = 1;
+  scene.add(plane);
+  /** The effect being shown. */
+  let playing: EffectShow | null = null;
+  let frame = 0;
+  /** Where the moving plane is, and how it is turned. */
+  const planeAt = new THREE.Vector3();
+  const planeTurn = new THREE.Quaternion();
+  const facing = new THREE.Vector3();
+  const toCamera = new THREE.Vector3();
   const render = () => {
+    if (plane.visible) {
+      // Turned and put where the effect has it (standing at the middle of the stage when it is only shown), and then level with the camera in its own plane wherever that is, so it never seems to end.
+      const turn = playing ? planeTurn : plane.quaternion.identity();
+      const origin = playing ? planeAt : toCamera.set(0, 0, 0);
+      facing.set(0, 0, 1).applyQuaternion(turn);
+      const uniforms = plane.material.uniforms;
+      uniforms.uOrigin.value.copy(origin);
+      uniforms.uAxisX.value.set(1, 0, 0).applyQuaternion(turn);
+      uniforms.uAxisY.value.set(0, 1, 0).applyQuaternion(turn);
+      toCamera.copy(camera.position).sub(uniforms.uOrigin.value);
+      plane.position.copy(camera.position).addScaledVector(facing, -toCamera.dot(facing));
+      plane.quaternion.copy(turn);
+    }
     camera.updateMatrixWorld();
     composer.render();
   };
 
-  /** The haze, beams and glow are off while a path is being placed. */
+  /** The haze, beams and glow are off while a path is being placed or a volume is shown. */
   let placing = false;
+  let nodesShown = false;
+  let volumeShown = false;
+  /** What is shown: what the faders send and, while an effect is shown, what it lights if that is more. */
   let levels: Record<string, number[]> = {};
-  const setLevels = (next: Record<string, number[]>) => {
+  let sent: Record<string, number[]> = {};
+  let lit: Record<string, number[]> | null = null;
+  /** What `sent` and the effect give together, filled in again each frame. */
+  const mixed: Record<string, number[]> = {};
+  const showLevels = () => {
     // A light that isn't patched sends nothing.
+    const next = lit ?? sent;
     levels = Object.fromEntries([...new Set(emitters.map((e) => e.id))].map((id) => [id, next[id] ?? []]));
     models.setLevels(levels);
     const color = new THREE.Color();
@@ -216,7 +308,11 @@ export function mountShow(host: HTMLElement, truss: TrussData, lights: LightsDat
     }
     render();
   };
-  setLevels({});
+  const setLevels = (next: Record<string, number[]>) => {
+    sent = next;
+    showLevels();
+  };
+  showLevels();
 
   controls.addEventListener("change", render);
 
@@ -359,10 +455,58 @@ export function mountShow(host: HTMLElement, truss: TrussData, lights: LightsDat
   const gizmoHelper = gizmo.getHelper();
   scene.add(gizmoHelper);
   const fog = scene.fog as THREE.FogExp2;
-  const setNodes = (next: Nodes | null) => {
-    placing = next !== null;
+  /** Clears the air so what is placed or shown can be seen: no haze, beams or glow. */
+  const clearAir = () => {
+    placing = nodesShown || volumeShown;
     fog.density = placing ? 0 : HAZE.density;
     bloom.enabled = !placing;
+    showLevels();
+  };
+  let volumeKind: VolumeKind | null = null;
+  const showPlane = () => {
+    plane.visible = playing !== null || volumeKind === "plane";
+    volumeShown = plane.visible;
+    clearAir();
+  };
+  const setVolume = (volume: VolumeKind | null) => {
+    volumeKind = volume;
+    showPlane();
+  };
+  const pose: Pose = { at: [0, 0, 0], direction: [0, 0, 0] };
+  const forward = new THREE.Vector3(0, 0, 1);
+  const direction = new THREE.Vector3();
+  /** Puts the plane where the sim has the volume at the time of this frame, and lights what it lights. */
+  const tick = () => {
+    frame = 0;
+    const run = playing;
+    if (!run) return;
+    const t = (performance.now() - run.start) / 1000;
+    run.sim.pose(t, pose);
+    planeAt.set(...pose.at);
+    planeTurn.setFromUnitVectors(forward, direction.set(...pose.direction));
+    // The faders and the effect together: the higher of each channel, like the lights themselves.
+    const effect = run.sim.levels(t);
+    for (const id in effect) {
+      const from = sent[id];
+      const into = (mixed[id] ??= []);
+      for (let i = 0; i < effect[id].length; i++) into[i] = Math.max(effect[id][i], from?.[i] ?? 0);
+    }
+    // A once-effect has gone its way and faded off when it is over: the volume stays where it ended, and the faders alone light the lights.
+    const over = t >= run.sim.endsAt;
+    lit = over ? null : mixed;
+    showLevels();
+    if (!over) frame = requestAnimationFrame(tick);
+  };
+  const setEffect = (effect: EffectShow | null) => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    lit = null;
+    playing = effect;
+    showPlane();
+    if (playing) tick();
+  };
+  const setNodes = (next: Nodes | null) => {
+    nodesShown = next !== null;
     gizmo.detach();
     nodes.forEach((mesh) => (mesh.visible = false));
     next?.points.forEach((at, index) => {
@@ -376,7 +520,7 @@ export function mountShow(host: HTMLElement, truss: TrussData, lights: LightsDat
     });
     if (next?.active != null) gizmo.attach(nodeAt(next.active));
     updateRope();
-    setLevels(levels);
+    clearAir();
   };
 
   const resize = new ResizeObserver(() => {
@@ -397,7 +541,14 @@ export function mountShow(host: HTMLElement, truss: TrussData, lights: LightsDat
   return {
     setLevels,
     setNodes,
+    setVolume,
+    setEffect,
     dispose() {
+      cancelAnimationFrame(frame);
+      playing = null;
+      scene.remove(plane);
+      plane.geometry.dispose();
+      plane.material.dispose();
       resize.disconnect();
       gizmo.dispose();
       clearGuides();

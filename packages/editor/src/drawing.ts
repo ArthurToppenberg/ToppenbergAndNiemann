@@ -11,7 +11,7 @@ import { LIGHT_MODELS } from "@app/fixtures/3d";
 import { Parts, createRenderer, disposeMeshes, studioLights } from "@app/render/3d";
 import { TRUSS_KINDS } from "@app/truss";
 import { buildRig as build, trussModel, type Model3D } from "@app/truss/3d";
-import { PIECES, posed, type Piece, type Placed } from "./design";
+import { EMITTER_DEPTH, PIECES, posed, type Piece, type Placed } from "./design";
 import type { End } from "./joining";
 
 const BOOTH_PERSON = 560;
@@ -20,9 +20,6 @@ const BOOTH_PERSON = 560;
 const MODELS: Record<string, Model3D<never>> = { ...Object.fromEntries(TRUSS_KINDS.map((kind) => [kind, trussModel])), ...LIGHT_MODELS, table };
 
 const buildRig = (parts: Parameters<typeof build>[0]) => build(parts, MODELS);
-
-/** How deep an emitter's box is, in mm: the LEDs it holds stand inside it. */
-const EMITTER_DEPTH = 16;
 
 const SIGNAL = "#f5c242";
 const LOOSE = "#e5383b";

@@ -9,6 +9,9 @@ export type Piece = TrussPiece | LightPiece;
 export const PIECES: Piece[] = [...TRUSS_PIECES, ...LIGHT_PIECES];
 export const isLight = (piece: Piece): piece is LightPiece => "light" in piece;
 
+/** How deep an emitter's box is, in mm: the LEDs it holds stand inside it. */
+export const EMITTER_DEPTH = 16;
+
 /** `tilt`, `pan` and `roll` are how far a light is swung on its clamp, in degrees (see `posed`); all 0 for truss. */
 export type Placed = { id: string; piece: Piece; position: THREE.Vector3; quaternion: THREE.Quaternion } & Swing;
 
