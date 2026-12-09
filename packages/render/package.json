@@ -10,18 +10,13 @@
   "dependencies": {
     "three": "^0.187.0"
   },
-  "peerDependencies": {
-    "react": "catalog:"
-  },
   "devDependencies": {
     "@types/node": "^22",
-    "@types/react": "^19",
     "@types/three": "^0.187.0",
     "typescript": "^5"
   },
   "exports": {
     ".": "./src/index.ts",
-    "./2d": "./src/2d.ts",
     "./3d": "./src/3d/index.ts"
   }
 }

@@ -1,13 +1,12 @@
-// The lights we hang and stand: their names and sizes, in mm with y up from the floor (a front view).
+// The lights of the website's stage designs: the euro lights, the moving head and the flat par, with their
+// names and sizes, in mm with y up from the floor (a front view). The Stairville is the fixture of @app/lights.
 
-import { withNote, type Part } from "@app/render";
+import { fixtureById, type LightPart } from "@app/lights";
+import { withNote } from "@app/render";
+
+const bar = fixtureById("stairville")!;
 
 export type LightKind = "euro" | "stairville" | "moving" | "par";
-
-export type LightPart<Kind extends string = string> = Part<Kind> & {
-  /** Lights only: independently addressable segments. */
-  segments?: number;
-};
 
 const LIGHT_LENGTH = 1000;
 
@@ -48,15 +47,7 @@ export function euroShortLight(id: string, x: number, y: number, note?: string):
   };
 }
 
-/**
- * Stairville LED Bar 240/8 RGB DMX 30°, in mm. The manual gives 1064 × 65 × 88: `length`, `height` (the face
- * with the LEDs) and `foot` (taken to be the brackets' feet, front to back). The rest is measured off its
- * drawing and product photos: the housing is `body` long, end cap to end cap, and `depth` deep, and the
- * brackets hold its middle `reach` from what they are mounted on.
- * 3 rows of 80 LEDs: each of the 8 segments is 10 columns.
- */
-export const STAIRVILLE = { length: 1064, height: 65, foot: 88, body: 1000, depth: 60, reach: 130, columns: 80, rows: 3, pitch: 12.1, rowPitch: 13.5, led: 10 };
-
+/** The Stairville, in either direction. Its own data (the name, size and segments) is the fixture's in @app/lights. */
 export function stairville(
   id: string,
   x: number,
@@ -67,14 +58,14 @@ export function stairville(
   const horizontal = direction === "horizontal";
   return {
     id,
-    name: "Stairville",
-    detail: withNote("LED-bjælke, 1 m, 8 segmenter", note),
+    name: bar.name,
+    detail: withNote(bar.detail, note),
     kind: "stairville",
-    segments: 8,
+    segments: bar.profile.emitters.length,
     x,
     y,
-    w: horizontal ? STAIRVILLE.length : STAIRVILLE.height,
-    h: horizontal ? STAIRVILLE.height : STAIRVILLE.length,
+    w: horizontal ? bar.width : bar.height,
+    h: horizontal ? bar.height : bar.width,
   };
 }
 

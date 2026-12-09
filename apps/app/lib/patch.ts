@@ -2,7 +2,7 @@
 
 import { CHANNELS } from "./dmx.ts";
 
-/** `address` is the light's first channel, 1 to 512. It takes `DMX_CHANNELS` (@app/lights) from there. */
+/** `address` is the light's first channel, 1 to 512. It takes as many channels as the light has in its profile (@app/lights), from there. */
 export type PatchedLight = { id: string; address: number };
 
 /** `id` is the id of a placed light (`LightsData`). */

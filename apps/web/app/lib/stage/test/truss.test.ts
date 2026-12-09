@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadStage } from "../src/load";
+import { loadStage } from "../load";
 import { djTable, speaker } from "@app/gear";
 import { TRUSS_KINDS, corner, cross, straight, tee, truss, type TrussPart } from "@app/truss";
 import { flatten } from "@app/truss/test/flatten";

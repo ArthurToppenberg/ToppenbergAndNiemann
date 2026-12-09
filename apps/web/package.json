@@ -7,15 +7,16 @@
     "build": "next build && node scripts/routes.mjs",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --import tsx --test --test-reporter=spec app/lib/stage/test/*.test.ts",
     "typecheck": "next typegen && tsc -p tsconfig.typecheck.json",
     "media:sync": "test -n \"$(ls -A public)\" && rsync -a --delete --itemize-changes public/ \"${MEDIA_DIR:-/root/apps/tn/media}/\"",
     "clean": "rimraf .next .turbo node_modules out"
   },
   "dependencies": {
     "@app/editor": "workspace:*",
+    "@app/gear": "workspace:*",
     "@app/lights": "workspace:*",
     "@app/render": "workspace:*",
-    "@app/stage": "workspace:*",
     "@app/truss": "workspace:*",
     "@app/ui": "workspace:*",
     "framer-motion": "^12.34.3",
@@ -36,6 +37,7 @@
     "eslint-config-next": "16.4.6",
     "rimraf": "^6.0.1",
     "tailwindcss": "^4",
+    "tsx": "^4",
     "typescript": "^5"
   }
 }

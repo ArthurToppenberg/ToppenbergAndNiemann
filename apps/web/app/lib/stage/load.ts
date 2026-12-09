@@ -6,8 +6,8 @@
 // instead of drawing something wrong.
 
 import { SPEAKERS, djTable, smokeMachine, speaker, subwoofer, type SpeakerModel } from "@app/gear";
-import { euroLongLight, euroShortLight, ledPar, movingHead, stairville } from "@app/lights";
 import { corner, cross, straight, tee, type Direction } from "@app/truss";
+import { euroLongLight, euroShortLight, ledPar, movingHead, stairville } from "./lights";
 import { defineStage, type StageModel, type StagePart } from "./model";
 
 type LightDirection = "horizontal" | "vertical";

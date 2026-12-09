@@ -2,7 +2,7 @@
   "name": "@app/lights",
   "version": "0.0.0",
   "private": true,
-  "description": "Our lights: names, sizes and how they look in 2D and 3D.",
+  "description": "Our lights: names, sizes and how they look in 3D.",
   "scripts": {
     "clean": "rimraf node_modules",
     "typecheck": "tsc"
@@ -12,18 +12,13 @@
     "@app/truss": "workspace:*",
     "three": "^0.187.0"
   },
-  "peerDependencies": {
-    "react": "catalog:"
-  },
   "devDependencies": {
     "@types/node": "^22",
-    "@types/react": "^19",
     "@types/three": "^0.187.0",
     "typescript": "^5"
   },
   "exports": {
     ".": "./src/index.ts",
-    "./2d": "./src/2d.tsx",
     "./3d": "./src/3d.ts"
   }
 }

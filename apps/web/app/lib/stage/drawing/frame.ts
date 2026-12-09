@@ -1,7 +1,7 @@
 // What every 2D drawing shares: the frame that maps stage mm onto the SVG, and the colours of a cabinet.
 
 import type { ReactNode } from "react";
-import type { Part } from "./index";
+import type { Part } from "@app/render";
 
 /** Maps stage mm to SVG px: `S` px per mm, y up from the floor line at `floor`. */
 export type Frame = { S: number; floor: number; X: (mm: number) => number; Y: (mm: number) => number };

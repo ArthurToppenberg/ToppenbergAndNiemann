@@ -8,13 +8,31 @@
 
 import * as THREE from "three";
 import type { Part } from "@app/render";
-import type { Parts, Vec } from "@app/render/3d";
-import type { TrussPart } from "./model";
+import { Parts, type Vec } from "@app/render/3d";
+import { TRUSS_KINDS, type TrussPart } from "./model";
 import { BRACE_R, CHORD_R, RECEIVER, truss, type ChordEnd } from "./truss";
 
 export type BuildContext = { onTruss: boolean };
 
 export type Model3D<P extends Part = Part> = (parts: Parts, p: P, ctx: BuildContext) => void;
+
+const overlaps = (a: Part, b: Part) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+/**
+ * A rig of parts as merged meshes, in mm: each part is built by the model under its kind in `models`. Lights
+ * mount on the front plane's truss; truss set further back (a run going backwards) doesn't count.
+ */
+export function buildRig<P extends Part>(parts: P[], models: Record<string, Model3D<never>>): THREE.Group {
+  const out = new Parts();
+  const truss = parts.filter((p) => TRUSS_KINDS.includes(p.kind) && !(p as TrussPart).z);
+  for (const p of parts) {
+    const onTruss = !TRUSS_KINDS.includes(p.kind) && truss.some((t) => overlaps(p, t));
+    (models[p.kind] as Model3D<P>)(out, p, { onTruss });
+  }
+  const group = new THREE.Group();
+  group.add(...out.meshes());
+  return group;
+}
 
 /** The chord is drawn this much thinner than its receivers, so they show as bands round it. */
 const BAND = 1.2;

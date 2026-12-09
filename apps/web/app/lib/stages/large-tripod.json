@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../../../packages/stage/stage.schema.json",
+  "$schema": "../stage/stage.schema.json",
   "id": "large-tripod",
   "name": "Stor tripod",
   "parts": [

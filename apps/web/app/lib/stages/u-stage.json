@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../../../packages/stage/stage.schema.json",
+  "$schema": "../stage/stage.schema.json",
   "id": "u-stage",
   "name": "U-formet scene",
   "parts": [

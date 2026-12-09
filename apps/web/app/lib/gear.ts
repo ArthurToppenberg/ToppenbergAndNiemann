@@ -1,5 +1,5 @@
 import { metres } from "./routes.ts";
-import type { StageModel } from "@app/stage";
+import type { StageModel } from "./stage";
 import { LIGHT_STOCK } from "@app/lights";
 import { PROFILE, TRUSS_STOCK, straightName } from "@app/truss";
 import { largeTripod, uStage, uStageRotated } from "./stages.ts";

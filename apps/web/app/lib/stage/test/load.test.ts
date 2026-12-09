@@ -4,11 +4,11 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadStage } from "../src/load";
-import type { StageModel } from "../src/model";
-import largeTripod from "../../../apps/web/app/lib/stages/large-tripod.json";
-import uStageRotated from "../../../apps/web/app/lib/stages/u-stage-rotated.json";
-import uStage from "../../../apps/web/app/lib/stages/u-stage.json";
+import { loadStage } from "../load";
+import type { StageModel } from "../model";
+import largeTripod from "../../stages/large-tripod.json";
+import uStageRotated from "../../stages/u-stage-rotated.json";
+import uStage from "../../stages/u-stage.json";
 import stages from "./fixtures/stages.json";
 
 /** The model as plain JSON: the map as pairs, and no fields that are only there as `undefined`. */

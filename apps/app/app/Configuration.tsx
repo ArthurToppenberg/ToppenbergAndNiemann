@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { DockviewReact, themeDark } from "dockview-react";
 import "dockview-react/dist/styles/dockview.css";
 import { FixtureLocator } from "@app/editor/locator";
-import { DMX_CHANNELS, LIGHT_PIECES, parseLightsData, type LightsData } from "@app/lights";
+import { LIGHT_PIECES, fixtureById, parseLightsData, type LightsData } from "@app/lights";
 import { parseTrussData, type TrussData } from "@app/truss";
 import { cn } from "@app/ui/lib/utils";
 import type { Autosave } from "../lib/autosave.ts";
@@ -71,7 +71,7 @@ export function Configuration({ truss, lights, patch }: { truss: Autosave; light
     const count: Record<string, number> = {};
     return stage.lights.fixtures.flatMap((f, i) => {
       const piece = LIGHT_PIECES.find((p) => p.id === f.type);
-      const channels = DMX_CHANNELS[f.type];
+      const channels = fixtureById(f.type)?.profile.channels.length;
       if (!piece || !channels) return [];
       count[f.type] = (count[f.type] ?? 0) + 1;
       return [{ id: f.id, name: `${piece.name} ${count[f.type]}`, channels, color: `hsl(${(i * 67) % 360} 55% 42%)` }];

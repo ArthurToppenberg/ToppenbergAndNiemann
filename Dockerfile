@@ -22,7 +22,6 @@ COPY packages/render/package.json packages/render/
 COPY packages/truss/package.json packages/truss/
 COPY packages/lights/package.json packages/lights/
 COPY packages/gear/package.json packages/gear/
-COPY packages/stage/package.json packages/stage/
 COPY packages/editor/package.json packages/editor/
 RUN pnpm install --frozen-lockfile
 

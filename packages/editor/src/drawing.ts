@@ -4,13 +4,21 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { TABLE_WIDTH, djTable } from "@app/gear";
+import { table } from "@app/gear/3d";
 import { person } from "@app/gear/person";
+import { LIGHT_MODELS } from "@app/lights/3d";
 import { Parts, createRenderer, disposeMeshes, studioLights } from "@app/render/3d";
-import { buildRig } from "@app/stage/engine";
+import { TRUSS_KINDS } from "@app/truss";
+import { buildRig as build, trussModel, type Model3D } from "@app/truss/3d";
 import { PIECES, posed, type Piece, type Placed } from "./design";
 import type { End } from "./joining";
 
 const BOOTH_PERSON = 560;
+
+/** How each part looks, by its kind: the truss, the fixtures and the DJ table. */
+const MODELS: Record<string, Model3D<never>> = { ...Object.fromEntries(TRUSS_KINDS.map((kind) => [kind, trussModel])), ...LIGHT_MODELS, table };
+
+const buildRig = (parts: Parameters<typeof build>[0]) => build(parts, MODELS);
 
 const SIGNAL = "#f5c242";
 const LOOSE = "#e5383b";

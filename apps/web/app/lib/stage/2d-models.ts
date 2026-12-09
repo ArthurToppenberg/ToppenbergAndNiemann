@@ -1,10 +1,11 @@
 // Which drawing each kind of part gets, and in what order they are drawn. The looks live with the parts:
 // truss, lights and gear each have a ./2d.
 
-import { SmokeMachine, Speaker, Subwoofer, Table } from "@app/gear/2d";
-import { LedPar, LightBar, MovingHead, Stairville } from "@app/lights/2d";
-import type { Model2D } from "@app/render/2d";
-import { Truss } from "@app/truss/2d";
+import type { Model2D } from "./drawing/frame";
+import { SmokeMachine, Speaker, Subwoofer, Table } from "./drawing/gear";
+import { LedPar, LightBar, MovingHead } from "./drawing/lights";
+import { Stairville } from "./drawing/stairville";
+import { Truss } from "./drawing/truss";
 import type { PartKind, StagePart } from "./model";
 
 /**

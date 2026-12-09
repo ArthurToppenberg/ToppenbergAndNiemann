@@ -2,7 +2,7 @@ import { shown } from "./dev.ts";
 import { eventBySlug } from "./events.ts";
 import { metres } from "./routes.ts";
 import { largeTripod, uStage, uStageRotated } from "./stages.ts";
-import type { PartKind, StageModel } from "@app/stage";
+import type { PartKind, StageModel } from "./stage";
 
 /** One line in a package's "what is included" list. `detail` is the exact amount or model, when we state one. */
 export type Included = { label: string; detail?: string };

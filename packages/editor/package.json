@@ -12,7 +12,6 @@
     "@app/render": "workspace:*",
     "@app/truss": "workspace:*",
     "@app/gear": "workspace:*",
-    "@app/stage": "workspace:*",
     "@app/ui": "workspace:*",
     "lucide-react": "^0.574.0",
     "three": "^0.187.0",

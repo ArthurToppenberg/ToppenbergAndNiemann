@@ -1,19 +1,28 @@
-# @app/stage
+# Stage designs (the website)
 
-Stage designs as JSON, drawn in 2D and 3D. It puts together the packages below it:
+Stage designs as JSON, drawn in 2D and 3D, for the website only. tn app doesn't use any of this: it has the
+packages below, and the editor draws its own 3D.
 
 | Package | Holds | Entry points |
 |---|---|---|
-| `@app/render` | The part type, number format and the three.js setup, materials and mesh helpers. Knows nothing about truss or lights | `.`, `./2d`, `./3d` |
-| `@app/truss` | Sizes, where the tubes run, the pieces and their ends, how many we own (`src/stock.ts`), looks | `.`, `./2d`, `./3d` |
-| `@app/lights` | Fixtures and their looks | `.`, `./2d`, `./3d` |
-| `@app/gear` | Speakers, subwoofer, smoke machine, DJ table, CDJ, mixer, person, and their looks | `.`, `./2d`, `./3d`, `./person` |
-| `@app/stage` | The JSON format (`stage.schema.json`) and its loader (`loadStage`); `<StageDiagram>` (`./2d`), a front-view SVG rendered on the server; `<Stage3D>` (`./3d`), a model you can turn, with its light show (`./engine`) | `.`, `./2d`, `./3d`, `./engine` |
+| `@app/render` | The part type, number format and the three.js setup, materials and mesh helpers. Knows nothing about truss or lights | `.`, `./3d` |
+| `@app/truss` | Sizes, where the tubes run, the pieces and their ends, how many we own (`src/stock.ts`), looks, `buildRig` | `.`, `./3d` |
+| `@app/lights` | The fixtures, one folder each in `src/fixtures/`: channels, emitters, sizes, stock and 3D look | `.`, `./3d` |
+| `@app/gear` | Speakers, subwoofer, smoke machine, DJ table, CDJ, mixer, person, and their 3D looks | `.`, `./3d`, `./person` |
 | `@app/editor` | The truss editor: `<StageEditor>` full-window on the website's `/editor`, and its parts (`<StageEditorProvider>`, `<StageToolbox>`, `<StageView>`) as panels in tn app (`apps/app`). Its text is in `./copy` | `.`, `./copy` |
 
-Imports go one way: `render` → `truss` → `lights` and `gear` → `stage` → `editor` → apps. `lights` and
-`gear` don't import each other. Only `./3d`, `./engine` and `./person` bring in three.js, and what the
-browser needs of it is loaded lazily.
+Imports go one way: `render` → `truss` → `lights` and `gear` → `editor` → apps. `lights` and `gear` don't
+import each other. Only `./3d` and `./person` bring in three.js, and what the browser needs of it is loaded lazily.
+
+What is in this folder:
+
+| File | Holds |
+|---|---|
+| `stage.schema.json`, `load.ts` | The JSON format and its loader (`loadStage`) |
+| `model.ts` | `PartKind`, `StagePart`, `StageModel` |
+| `lights.ts`, `lights-3d.ts`, `drawing/lights.tsx` | The euro lights, moving head and flat par, and the Stairville as a part of a design |
+| `2d.tsx`, `2d-models.ts`, `drawing/` | `<StageDiagram>`, a front-view SVG rendered on the server, and every part's 2D drawing |
+| `3d.tsx`, `3d-models.ts`, `engine.ts` | `<Stage3D>`, a model you can turn, its light show, and every part's 3D look |
 
 ## Designing a stage
 
@@ -29,7 +38,7 @@ view draws parts with a `z` behind the rest, dimmed.
 
 ```json
 {
-  "$schema": "../../../../../packages/stage/stage.schema.json",
+  "$schema": "../stage/stage.schema.json",
   "id": "u-stage",
   "name": "U-formet scene",
   "parts": [
@@ -52,10 +61,9 @@ The site's designs live in `apps/web/app/lib/stages/` and are loaded in `apps/we
 
 ## Adding a new kind of part
 
-1. `@app/lights`, `src/model.ts`, or `@app/gear`, `src/index.ts`: add the kind to `LightKind` or `GearKind` and a
-   builder with its name and size. A light tn app can place also goes in `@app/lights`, `src/pieces.ts`. A truss
-   piece goes in `@app/truss`, `src/model.ts`.
-2. `src/load.ts` and `stage.schema.json` here: add its JSON type.
-3. Add how it looks in the same package (`2d` and `3d`), and list it in `src/2d-models.ts` and
-   `src/3d-models.ts` here. Truss is different: add its tubes in `@app/truss`, `src/truss.ts`, and both
-   draw it from there.
+1. `lights.ts` here (and `LightKind`), or `@app/gear`, `src/index.ts` (and `GearKind`): a builder with its name and
+   size. A truss piece goes in `@app/truss`, `src/model.ts`. A light tn app can place is a fixture: a folder in
+   `@app/lights`, `src/fixtures/`, listed in `src/fixtures/index.ts`.
+2. `load.ts` and `stage.schema.json` here: add its JSON type.
+3. Add how it looks: in 3D with its package (`./3d`), listed in `3d-models.ts` here; in 2D in `drawing/`, listed in
+   `2d-models.ts`. Truss is different: add its tubes in `@app/truss`, `src/truss.ts`, and both draw it from there.

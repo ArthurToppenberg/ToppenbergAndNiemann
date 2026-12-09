@@ -1,8 +1,7 @@
 // How truss looks in the 2D drawing, seen from the front.
 
-import type { Model2D } from "@app/render/2d";
-import type { TrussPart } from "./model";
-import { BRACE_R, CHORD_R, RECEIVER, truss, type Point, type Tube } from "./truss";
+import { BRACE_R, CHORD_R, RECEIVER, truss, type Point, type Tube, type TrussPart } from "@app/truss";
+import type { Model2D } from "./frame";
 
 export const STEEL = "#c9ccd1";
 

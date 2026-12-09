@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Stage design",
-  "description": "A stage as a front view: x to the right, y up from the floor, all in mm. Each part is placed by its bottom-left corner. Loaded by loadStage() in @app/stage, which also checks the file.",
+  "description": "A stage as a front view: x to the right, y up from the floor, all in mm. Each part is placed by its bottom-left corner. Loaded by loadStage() (load.ts, next to this file), which also checks the file.",
   "type": "object",
   "required": [
     "id",

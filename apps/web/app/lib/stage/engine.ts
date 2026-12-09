@@ -7,27 +7,11 @@
 // shown on the bars, the par LEDs and the moving heads' beams.
 
 import * as THREE from "three";
-import { BG, Parts, createRenderer, disposeMeshes, studioLights, type LampMaterial } from "@app/render/3d";
+import { BG, createRenderer, disposeMeshes, studioLights, type LampMaterial } from "@app/render/3d";
 import { HALF, PROFILE, TRUSS_KINDS } from "@app/truss";
+import { buildRig } from "@app/truss/3d";
 import { models } from "./3d-models";
 import type { StagePart } from "./model";
-
-const overlaps = (a: StagePart, b: StagePart) =>
-  a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-
-/** The whole rig as merged meshes, in mm. */
-export function buildRig(parts: StagePart[]): THREE.Group {
-  const out = new Parts();
-  // Lights mount on the front plane's truss; truss set further back (a run going backwards) doesn't count.
-  const truss = parts.filter((p) => TRUSS_KINDS.includes(p.kind) && !p.z);
-  for (const p of parts) {
-    const onTruss = !TRUSS_KINDS.includes(p.kind) && truss.some((t) => overlaps(p, t));
-    models[p.kind](out, p, { onTruss });
-  }
-  const group = new THREE.Group();
-  group.add(...out.meshes());
-  return group;
-}
 
 export type StageScene = { parts: StagePart[]; width: number; height: number };
 
@@ -96,7 +80,7 @@ export function mountStage(host: HTMLElement, { parts, width, height }: StageSce
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(BG, 8, 18);
-  const rig = buildRig(parts);
+  const rig = buildRig(parts, models);
   rig.scale.setScalar(1 / 1000);
   rig.position.x = -width / 2000;
   scene.add(rig);

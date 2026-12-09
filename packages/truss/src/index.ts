@@ -1,5 +1,5 @@
 // Our truss without its looks. No three.js here, so the toolbox can list the pieces without downloading
-// it; the looks are in ./2d and ./3d.
+// it; the looks are in ./3d.
 
 export * from "./model";
 export * from "./truss";

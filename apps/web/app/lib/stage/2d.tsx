@@ -1,5 +1,5 @@
 import { metres } from "@app/render";
-import type { Frame } from "@app/render/2d";
+import type { Frame } from "./drawing/frame";
 import { models } from "./2d-models";
 import type { StageModel } from "./model";
 

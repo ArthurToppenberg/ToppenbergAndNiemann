@@ -1,7 +1,7 @@
 // How the gear looks in the 2D drawing, one function per part kind, drawn in the front view.
 
-import { BODY, EDGE, box, type Model2D } from "@app/render/2d";
-import { DJ_MIXER, DJ_PLAYER, DJ_PLAYER_OFFSET, SUBWOOFER } from "./index";
+import { DJ_MIXER, DJ_PLAYER, DJ_PLAYER_OFFSET, SUBWOOFER } from "@app/gear";
+import { BODY, EDGE, box, type Model2D } from "./frame";
 
 const SIGNAL = "#f5c242";
 

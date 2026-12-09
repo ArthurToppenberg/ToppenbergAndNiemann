@@ -3,8 +3,9 @@
 // builders, so names, sizes and details are never typed by hand.
 
 import type { GearKind } from "@app/gear";
-import type { LightKind, LightPart } from "@app/lights";
+import type { LightPart } from "@app/lights";
 import { TRUSS_KINDS, type TrussKind, type TrussPart } from "@app/truss";
+import type { LightKind } from "./lights";
 
 export type PartKind = TrussKind | LightKind | GearKind;
 

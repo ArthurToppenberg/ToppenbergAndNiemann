@@ -99,15 +99,15 @@ importers:
       '@app/editor':
         specifier: workspace:*
         version: link:../../packages/editor
+      '@app/gear':
+        specifier: workspace:*
+        version: link:../../packages/gear
       '@app/lights':
         specifier: workspace:*
         version: link:../../packages/lights
       '@app/render':
         specifier: workspace:*
         version: link:../../packages/render
-      '@app/stage':
-        specifier: workspace:*
-        version: link:../../packages/stage
       '@app/truss':
         specifier: workspace:*
         version: link:../../packages/truss
@@ -163,6 +163,9 @@ importers:
       tailwindcss:
         specifier: ^4
         version: 4.3.3
+      tsx:
+        specifier: ^4
+        version: 4.23.15
       typescript:
         specifier: ^5
         version: 5.9.3
@@ -200,9 +203,6 @@ importers:
       '@app/render':
         specifier: workspace:*
         version: link:../render
-      '@app/stage':
-        specifier: workspace:*
-        version: link:../stage
       '@app/truss':
         specifier: workspace:*
         version: link:../truss
@@ -243,9 +243,6 @@ importers:
       '@app/truss':
         specifier: workspace:*
         version: link:../truss
-      react:
-        specifier: 'catalog:'
-        version: 19.2.8
       three:
         specifier: ^0.187.0
         version: 0.187.0
@@ -253,9 +250,6 @@ importers:
       '@types/node':
         specifier: ^22
         version: 22.20.7
-      '@types/react':
-        specifier: ^19
-        version: 19.3.0
       '@types/three':
         specifier: ^0.187.0
         version: 0.187.0
@@ -271,9 +265,6 @@ importers:
       '@app/truss':
         specifier: workspace:*
         version: link:../truss
-      react:
-        specifier: 'catalog:'
-        version: 19.2.8
       three:
         specifier: ^0.187.0
         version: 0.187.0
@@ -281,9 +272,6 @@ importers:
       '@types/node':
         specifier: ^22
         version: 22.20.7
-      '@types/react':
-        specifier: ^19
-        version: 19.3.0
       '@types/three':
         specifier: ^0.187.0
         version: 0.187.0
@@ -293,9 +281,6 @@ importers:
 
   packages/render:
     dependencies:
-      react:
-        specifier: 'catalog:'
-        version: 19.2.8
       three:
         specifier: ^0.187.0
         version: 0.187.0
@@ -303,49 +288,9 @@ importers:
       '@types/node':
         specifier: ^22
         version: 22.20.7
-      '@types/react':
-        specifier: ^19
-        version: 19.3.0
       '@types/three':
         specifier: ^0.187.0
         version: 0.187.0
-      typescript:
-        specifier: ^5
-        version: 5.9.3
-
-  packages/stage:
-    dependencies:
-      '@app/gear':
-        specifier: workspace:*
-        version: link:../gear
-      '@app/lights':
-        specifier: workspace:*
-        version: link:../lights
-      '@app/render':
-        specifier: workspace:*
-        version: link:../render
-      '@app/truss':
-        specifier: workspace:*
-        version: link:../truss
-      react:
-        specifier: 'catalog:'
-        version: 19.2.8
-      three:
-        specifier: ^0.187.0
-        version: 0.187.0
-    devDependencies:
-      '@types/node':
-        specifier: ^22
-        version: 22.20.7
-      '@types/react':
-        specifier: ^19
-        version: 19.3.0
-      '@types/three':
-        specifier: ^0.187.0
-        version: 0.187.0
-      tsx:
-        specifier: ^4
-        version: 4.23.15
       typescript:
         specifier: ^5
         version: 5.9.3
@@ -355,9 +300,6 @@ importers:
       '@app/render':
         specifier: workspace:*
         version: link:../render
-      react:
-        specifier: 'catalog:'
-        version: 19.2.8
       three:
         specifier: ^0.187.0
         version: 0.187.0
@@ -365,9 +307,6 @@ importers:
       '@types/node':
         specifier: ^22
         version: 22.20.7
-      '@types/react':
-        specifier: ^19
-        version: 19.3.0
       '@types/three':
         specifier: ^0.187.0
         version: 0.187.0
