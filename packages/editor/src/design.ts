@@ -2,15 +2,15 @@
 // in @app/truss, `LightsData` in @app/fixtures).
 
 import * as THREE from "three";
-import { LIGHT_PIECES, STAIRVILLE, type LightPiece, type LightsData, type PlacedLight } from "@app/fixtures";
+import { LIGHT_PIECES, STAIRVILLE, type LightPiece, type LightsData, type PlacedLight, type Swing } from "@app/fixtures";
 import { CHORD_R, TRUSS_PIECES, type PlacedPiece, type TrussData, type TrussPiece } from "@app/truss";
 
 export type Piece = TrussPiece | LightPiece;
 export const PIECES: Piece[] = [...TRUSS_PIECES, ...LIGHT_PIECES];
 export const isLight = (piece: Piece): piece is LightPiece => "light" in piece;
 
-/** `tilt` is how far a light is swung round the tube it is clamped to, in degrees (see `posed`); 0 for truss. */
-export type Placed = { id: string; piece: Piece; position: THREE.Vector3; quaternion: THREE.Quaternion; tilt: number };
+/** `tilt`, `pan` and `roll` are how far a light is swung on its clamp, in degrees (see `posed`); all 0 for truss. */
+export type Placed = { id: string; piece: Piece; position: THREE.Vector3; quaternion: THREE.Quaternion } & Swing;
 
 export const quarter = (axis: THREE.Vector3, turns: number) => new THREE.Quaternion().setFromAxisAngle(axis, (turns * Math.PI) / 2);
 export const X = new THREE.Vector3(1, 0, 0);
@@ -47,12 +47,28 @@ export const squared = (q: THREE.Quaternion) => yawBy(-yawOf(q)).multiply(q);
 /** From a clamped light's middle straight back to the middle of its tube. */
 const TO_TUBE = STAIRVILLE.reach + CHORD_R;
 
-/** Where a piece really is: at `position` and `quaternion`, a light then swung `tilt` round the tube behind it. */
-export function posed({ position, quaternion, tilt }: Placed) {
-  const swung = quaternion.clone().multiply(new THREE.Quaternion().setFromAxisAngle(X, THREE.MathUtils.degToRad(tilt)));
+const radians = THREE.MathUtils.degToRad;
+const swingEuler = ({ tilt, pan, roll }: Swing) => new THREE.Euler(radians(tilt), radians(pan), radians(roll), "XYZ");
+
+/** `swing` as a turn of the light about the middle of the tube behind it, in the light's own frame. */
+export const swingQuaternion = (swing: Swing) => new THREE.Quaternion().setFromEuler(swingEuler(swing));
+
+/** The swing that is `q`, in whole degrees from 0 to 359. */
+export function swingOf(q: THREE.Quaternion): Swing {
+  const { x, y, z } = new THREE.Euler().setFromQuaternion(q, "XYZ");
+  const [tilt, pan, roll] = [x, y, z].map((a) => (Math.round(THREE.MathUtils.radToDeg(a)) + 360) % 360);
+  return { tilt, pan, roll };
+}
+
+/**
+ * Where a piece really is: at `position` and `quaternion`, a light then swung on the tube behind it. Only its
+ * `tilt` swings it round the tube; `pan` and `roll` turn it on the spot, about its own middle.
+ */
+export function posed({ position, quaternion, ...swing }: Placed) {
+  const tilted = quaternion.clone().multiply(new THREE.Quaternion().setFromAxisAngle(X, radians(swing.tilt)));
   const back = new THREE.Vector3(0, 0, -TO_TUBE);
   const tube = back.clone().applyQuaternion(quaternion).add(position);
-  return { position: tube.sub(back.applyQuaternion(swung)), quaternion: swung };
+  return { position: tube.sub(back.applyQuaternion(tilted)), quaternion: quaternion.clone().multiply(swingQuaternion(swing)) };
 }
 
 /** For a piece being placed. */
@@ -65,7 +81,7 @@ const saved = (p: Placed): PlacedPiece => {
 
 export const toData = (pieces: Placed[]): TrussData => ({ pieces: pieces.filter((p) => !isLight(p.piece)).map(saved) });
 export const toLights = (pieces: Placed[]): LightsData => ({
-  fixtures: pieces.filter((p) => isLight(p.piece)).map((p) => ({ ...saved(p), tilt: p.tilt })),
+  fixtures: pieces.filter((p) => isLight(p.piece)).map((p) => ({ ...saved(p), tilt: p.tilt, pan: p.pan, roll: p.roll })),
 });
 
 /** How many more of a piece there are to build with: `stock` is how many there are, by piece id. */
@@ -84,7 +100,7 @@ function restore(list: (PlacedPiece & Partial<PlacedLight>)[] | undefined, types
     const turn = TURNS[p.turn];
     if (!piece || !turn || !Number.isInteger(p.yaw) || stockLeft(stock, pieces, piece) <= 0) continue;
     const quaternion = yawBy(p.yaw).multiply(turn);
-    pieces.push({ id: p.id, piece, position: new THREE.Vector3(...p.position), quaternion, tilt: p.tilt ?? 0 });
+    pieces.push({ id: p.id, piece, position: new THREE.Vector3(...p.position), quaternion, tilt: p.tilt ?? 0, pan: p.pan ?? 0, roll: p.roll ?? 0 });
   }
   return { pieces, complete: saved !== null && pieces.length === saved.length };
 }

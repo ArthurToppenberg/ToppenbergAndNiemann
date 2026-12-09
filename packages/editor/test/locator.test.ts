@@ -10,8 +10,8 @@ const straight = TRUSS_PIECES.find((p) => p.part.kind === "straight")!;
 const truss = { pieces: [0, 1, 2].map((i) => ({ id: `t${i}`, type: straight.id, position: [i * 2000, 3000, 0] as [number, number, number], turn: 0, yaw: 0 })) };
 const lights = {
   fixtures: [
-    { id: "a", type: "stairville", position: [0, 3000, -300] as [number, number, number], turn: 0, yaw: 0, tilt: 0 },
-    { id: "b", type: "stairville", position: [4000, 3000, -300] as [number, number, number], turn: 0, yaw: 0, tilt: 90 },
+    { id: "a", type: "stairville", position: [0, 3000, -300] as [number, number, number], turn: 0, yaw: 0, tilt: 0, pan: 0, roll: 0 },
+    { id: "b", type: "stairville", position: [4000, 3000, -300] as [number, number, number], turn: 0, yaw: 0, tilt: 90, pan: 0, roll: 0 },
   ],
 };
 

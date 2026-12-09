@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { LIGHT_PIECES, STAIRVILLE, parseLightsData } from "@app/fixtures";
 import { CHORD_R, HALF, TRUSS_PIECES } from "@app/truss";
 import { TURNS, posed, restoreLights, toData, toLights, yawBy, yawOf, type Placed } from "../src/design";
-import { assemblyOf, clampedOn, inTruss, movedWith, ontoEnd, ontoTruss, openEnds } from "../src/joining";
+import { assemblyOf, clampedOn, movedWith, ontoEnd, ontoTruss, openEnds } from "../src/joining";
 
 const long = TRUSS_PIECES[0];
 const bar = LIGHT_PIECES[0];
@@ -17,6 +17,8 @@ const section = (yaw: number, turn: number): Placed => ({
   position: new THREE.Vector3(300, 2000, -400),
   quaternion: yawBy(yaw).multiply(TURNS[turn]),
   tilt: 0,
+  pan: 0,
+  roll: 0,
 });
 
 /** A light put on `on` by looking straight at it from `from` (in the section's own frame). */
@@ -25,7 +27,7 @@ function hang(on: Placed, from: THREE.Vector3, spins: number): Placed {
   const at = new THREE.Vector3(200, 40, 40).applyQuaternion(on.quaternion).add(on.position);
   const found = ontoTruss(new THREE.Ray(origin, at.sub(origin).normalize()), on, spins);
   assert.ok(found);
-  return { id: "l", piece: bar, position: found.position, quaternion: found.quaternion, tilt: 45 };
+  return { id: "l", piece: bar, position: found.position, quaternion: found.quaternion, tilt: 45, pan: 0, roll: 0 };
 }
 
 /** As it comes back after being saved. */
@@ -36,12 +38,12 @@ test("a light stays on its section at any yaw and turn, through saving and turni
     for (let turn = 0; turn < 24; turn++) {
       const on = section(yaw, turn);
       for (const spins of [0, 1, 2, 3]) {
-        const light = hang(on, new THREE.Vector3(200, 3000, 40), spins);
+        const light = { ...hang(on, new THREE.Vector3(200, 3000, 40), spins), pan: 30, roll: 285 };
         assert.ok(clampedOn(light, on), `yaw ${yaw}, turn ${turn}, spins ${spins}`);
         assert.equal(yawOf(light.quaternion), yaw);
         const back = reloaded(light);
         assert.ok(clampedOn(back, on), `reloaded: yaw ${yaw}, turn ${turn}, spins ${spins}`);
-        assert.equal(back.tilt, 45);
+        assert.deepEqual([back.tilt, back.pan, back.roll], [45, 30, 285]);
         assert.deepEqual([...movedWith(on, [on, light])], [on, light]);
       }
     }
@@ -63,23 +65,6 @@ test("a swung light stays at its tube", () => {
   }
 });
 
-test("a light swings 210° round its tube, 60° one way and 150° the other, and no further", () => {
-  for (const yaw of [0, 45]) {
-    for (const turn of [0, 1, 4, 12]) {
-      const on = section(yaw, turn);
-      for (const spins of [0, 1, 2, 3]) {
-        const light = hang(on, new THREE.Vector3(200, 3000, 40), spins);
-        const free = Array.from({ length: 24 }, (_, i) => i * 15).filter((tilt) => !inTruss(posed({ ...light, tilt }).position, on));
-        const signed = free.map((tilt) => (tilt > 180 ? tilt - 360 : tilt)).sort((a, b) => a - b);
-        assert.equal(signed.length, 15, `yaw ${yaw}, turn ${turn}, spins ${spins}: ${signed}`);
-        assert.ok(signed.includes(0));
-        assert.ok(signed.every((t, i) => i === 0 || t - signed[i - 1] === 15), `one arc: ${signed}`);
-        assert.ok(Math.abs(signed[0]) === 60 || Math.abs(signed.at(-1)!) === 60);
-      }
-    }
-  }
-});
-
 test("a light on the floor beside a section is not on it", () => {
   const on = section(0, 0);
   const loose = { ...hang(on, new THREE.Vector3(200, 3000, 40), 0), position: new THREE.Vector3(300, 130, 0) };
@@ -93,7 +78,7 @@ test("a piece joined onto a turned section takes its yaw", () => {
       for (const piece of TRUSS_PIECES) {
         for (let by = 0; by < piece.ports.length; by++) {
           const { position, quaternion } = ontoEnd(piece, by, 1, end);
-          const added = { id: "a", piece, position, quaternion, tilt: 0 };
+          const added = { id: "a", piece, position, quaternion, tilt: 0, pan: 0, roll: 0 };
           assert.equal(yawOf(quaternion), 45);
           assert.equal(assemblyOf(on, [on, added]).size, 2);
           assert.equal(toData([added]).pieces[0].yaw, 45);

@@ -25,10 +25,10 @@
 import * as THREE from "three";
 import type { LightsData } from "@app/fixtures";
 import type { TrussData } from "@app/truss";
-import { PIECES, X, Y, Z, isLight, newId, posed, quarter, restoreDesign, restoreLights, squared, stockLeft, toData, toLights, yawBy, yawOf, type Piece, type Placed } from "./design";
+import { PIECES, X, Y, Z, isLight, newId, posed, quarter, restoreDesign, restoreLights, squared, stockLeft, swingOf, toData, toLights, yawBy, yawOf, type Piece, type Placed } from "./design";
 import { createDragging } from "./dragging";
 import { createModels, createView, drawPreviews } from "./drawing";
-import { assemblyOf, clampedOn, detached, inTruss, movedWith, ontoEnd, ontoTruss, openEnds, otherEnds, vec, type End } from "./joining";
+import { assemblyOf, clampedOn, detached, movedWith, ontoEnd, ontoTruss, openEnds, otherEnds, vec, type End } from "./joining";
 import { changesNothing, createTurnHints, turnAxis, type Joint, type Turn, type TurnKeys } from "./turn-hints";
 
 /** Free placement on the floor snaps to this grid, in mm. */
@@ -251,11 +251,8 @@ export function mountEditor(
         dragging.attach(group);
         // A piece turning on its own skips the turns that leave it looking the same; with others along, none do.
         let own = moving.size === 1 ? (p.piece.alike ?? []).map((a) => vec(a).applyQuaternion(squared(p.quaternion))) : [];
-        // A clamped light only swings about the way its tube runs.
-        if (hangingOn(p)) {
-          const along = X.clone().applyQuaternion(squared(p.quaternion));
-          own = [X, Y, Z].filter((axis) => Math.abs(axis.dot(along)) < 0.5);
-        }
+        // A clamped light swings every way, so no turn of it looks like another.
+        if (hangingOn(p)) own = [];
         turning = { mesh: group, alike: own };
         if (p.piece.part.kind === "straight") models.showCentre(p.position);
       }
@@ -317,16 +314,19 @@ export function mountEditor(
     rotate(movedWith(chosen, pieces), chosen.position, yaw.clone().multiply(hints.rotation(way)).multiply(yaw.invert()));
   };
 
-  /** Swings a light hanging on `on` `step` degrees round its tube, the way the arrow for the key points. */
-  const swing = (light: Placed, on: Placed, way: Exclude<Turn, "spin">, step: number) => {
-    const axis = turnAxis(way, null);
-    if (!axis || changesNothing(axis, turning?.alike ?? [])) return;
-    const { x, y, z } = hints.rotation(way);
-    const sense = Math.sign(X.clone().applyQuaternion(squared(light.quaternion)).dot(new THREE.Vector3(x, y, z)));
-    const swung = { ...light, tilt: (light.tilt + sense * step + 360) % 360 };
-    // Not down into the floor, nor into the truss (unless it is in it already, to get it out).
-    if (models.heightOf([swung]) < -5) return;
-    if (inTruss(posed(swung).position, on) && !inTruss(posed(light).position, on)) return;
+  /** Swings a clamped light `step` degrees about the middle of its tube, the way the arrow for the key points. */
+  const swing = (light: Placed, way: Exclude<Turn, "spin">, step: number) => {
+    // About the light's own axes before its yaw, like the other turns.
+    const yaw = yawBy(((yawOf(light.quaternion) + 45) % 90) - 45);
+    const axis = turnAxis(way, null)?.clone().applyQuaternion(yaw);
+    if (!axis) return;
+    // The arrow's quarter turn tells which way round; the swing is the same axis by `step`.
+    const quarterTurn = hints.rotation(way);
+    const sense = Math.sign(new THREE.Vector3(quarterTurn.x, quarterTurn.y, quarterTurn.z).dot(turnAxis(way, null)!));
+    const turnedBy = new THREE.Quaternion().setFromAxisAngle(axis, (sense * step * Math.PI) / 180);
+    // Where it points now, turned about the world axis, as a swing of what it is clamped to.
+    const now = posed(light).quaternion;
+    const swung = { ...light, ...swingOf(light.quaternion.clone().invert().multiply(turnedBy).multiply(now)) };
     pieces = pieces.map((p) => (p === light ? swung : p));
     refresh();
   };
@@ -335,8 +335,7 @@ export function mountEditor(
     const chosen = pieces.find((p) => p.id === selected);
     // Not mid-drag: the arrows are holding the piece.
     if (dragging.active() || !chosen) return;
-    const on = hangingOn(chosen);
-    if (on) swing(chosen, on, way, fine ? FINE_STEP : 90);
+    if (hangingOn(chosen)) swing(chosen, way, fine ? FINE_STEP : 90);
     else if (!fine) turnSelected(way);
     else if (way === "left" || way === "right") {
       rotate(movedWith(chosen, pieces), chosen.position, yawBy(way === "right" ? FINE_STEP : -FINE_STEP));
@@ -368,7 +367,7 @@ export function mountEditor(
       const { position, quaternion } = target;
       // A second click on the same spot would hide one piece inside another.
       if (pieces.some((p) => p.piece.id === tool!.id && p.position.distanceTo(position) < 5)) return;
-      pieces = [...pieces, { id: newId(), piece: tool, position, quaternion, tilt: 0 }];
+      pieces = [...pieces, { id: newId(), piece: tool, position, quaternion, tilt: 0, pan: 0, roll: 0 }];
       // One piece per pick: the tool is put down again, and nothing is selected.
       arm(null);
       selected = null;

@@ -150,13 +150,6 @@ export function clampedOn(light: Placed, on: Placed): boolean {
   );
 }
 
-/** Whether a light whose middle is at `at` is in the straight section `on`: nearer its middle line than the tube's outside, and the light's own size. */
-export function inTruss(at: THREE.Vector3, on: Placed): boolean {
-  const local = at.clone().sub(on.position).applyQuaternion(on.quaternion.clone().invert());
-  const clear = HALF + Math.hypot(STAIRVILLE.height, STAIRVILLE.depth) / 2;
-  return Math.abs(local.y) < clear && Math.abs(local.z) < clear;
-}
-
 /** What moves when `chosen` does: everything joined to it, and the lights on any of that. */
 export function movedWith(chosen: Placed, pieces: Placed[]): Set<Placed> {
   const joined = [...assemblyOf(chosen, pieces)];

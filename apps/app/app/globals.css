@@ -30,6 +30,11 @@ html {
   scrollbar-gutter: auto;
 }
 
+/* A click in a panel focuses its container, and the next key press would outline the whole panel. */
+.dockview-theme-dark [tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
 /* The panels (dockview) in the Toppenberg & Niemann colours, also in a window of their own.
  * The group you last worked in looks like the others: working in a panel highlights nothing. */
 .dark .dockview-theme-dark {
