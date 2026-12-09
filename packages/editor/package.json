@@ -30,6 +30,7 @@
   },
   "exports": {
     ".": "./src/editor.tsx",
-    "./copy": "./src/editor-copy.ts"
+    "./copy": "./src/editor-copy.ts",
+    "./locator": "./src/locator.tsx"
   }
 }

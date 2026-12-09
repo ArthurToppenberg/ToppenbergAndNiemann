@@ -78,6 +78,10 @@ export const copy = {
     update: "Der er en ny version af programmet. Åbn PowerShell, og kør:",
     hz: "Hz",
   },
+  configuration: {
+    lights: "Lys",
+    matrix: "Adresser",
+  },
   programming: {
     title: "DMX",
     channel: (n: number) => `Kanal ${n}`,

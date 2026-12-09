@@ -14,6 +14,7 @@ import { isSectionSlug } from "../lib/sections.ts";
 import type { User } from "../lib/session.ts";
 import { HardwareButton } from "./Hardware";
 import { SaveIndicator } from "./SaveIndicator";
+import { Configuration } from "./Configuration";
 import { Programming } from "./Programming";
 import { Sections } from "./Sections";
 import { TopBar } from "./TopBar";
@@ -32,7 +33,7 @@ export function Universe({ user, universe }: { user: User; universe: UniverseDat
   const autosaves = useMemo(() => {
     if (!inBrowser) return null;
     const of = (part: Part) => createAutosave(opened.id, part, storedPart(part, opened.parts[part]));
-    return { truss: of("truss"), lights: of("lights") };
+    return { truss: of("truss"), lights: of("lights"), patch: of("patch") };
   }, [inBrowser, opened]);
 
   useEffect(() => {
@@ -47,10 +48,11 @@ export function Universe({ user, universe }: { user: User; universe: UniverseDat
 }
 
 function Open({ user, id, name, autosaves }: { user: User; id: number; name: string; autosaves: Record<Part, Autosave> }) {
-  const { truss, lights } = autosaves;
+  const { truss, lights, patch } = autosaves;
   const trussState = useSyncExternalStore(truss.subscribe, truss.state, truss.state);
   const lightsState = useSyncExternalStore(lights.subscribe, lights.state, lights.state);
-  const { status, dirty, held } = combined([trussState, lightsState]);
+  const patchState = useSyncExternalStore(patch.subscribe, patch.state, patch.state);
+  const { status, dirty, held } = combined([trussState, lightsState, patchState]);
   const last = usePathname().split("/")[3] ?? "";
   const section = isSectionSlug(last) ? last : "";
 
@@ -77,7 +79,15 @@ function Open({ user, id, name, autosaves }: { user: User; id: number; name: str
         </div>
       )}
 
-      {section === "" ? <Workspace truss={truss} lights={lights} /> : section === "programmering" ? <Programming /> : <WorkInProgress />}
+      {section === "" ? (
+        <Workspace truss={truss} lights={lights} />
+      ) : section === "konfiguration" ? (
+        <Configuration truss={truss} lights={lights} patch={patch} />
+      ) : section === "programmering" ? (
+        <Programming />
+      ) : (
+        <WorkInProgress />
+      )}
 
       <Sections universeId={id} current={section} />
     </main>

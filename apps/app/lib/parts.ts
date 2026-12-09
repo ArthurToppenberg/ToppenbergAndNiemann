@@ -1,10 +1,12 @@
 // The parts of a universe, and how each one's data is checked. Used by the server and the browser.
 import { parseLightsData } from "@app/lights";
 import { parseTrussData } from "@app/truss";
+import { parsePatchData } from "./patch.ts";
 
 export const PARTS = {
   truss: { empty: { pieces: [] }, parse: parseTrussData },
   lights: { empty: { fixtures: [] }, parse: parseLightsData },
+  patch: { empty: { fixtures: [] }, parse: parsePatchData },
 };
 
 export type Part = keyof typeof PARTS;
