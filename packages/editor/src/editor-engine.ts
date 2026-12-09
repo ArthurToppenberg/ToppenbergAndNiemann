@@ -6,7 +6,8 @@
 // which way. A selected piece turns with the same keys and arrows, about its own middle, taking what is
 // joined to it along; one that stood on the floor stays standing on it, and nothing turns through the floor.
 // Shift makes it a 15° step about the vertical (J and L). A selected light that is clamped on a section only
-// swings round the tube it hangs on, by the keys for the way that tube runs: 90°, or 15° with Shift.
+// swings round the tube it hangs on, by the keys for the way that tube runs: 90°, or 15° with Shift. It stops
+// before it would go into the truss, or the floor.
 // A selected piece that is joined to others can be detached: it alone moves a step sideways, clear of them.
 // Turns that would leave the piece looking the same (its `alike` axes) are left out. A snapped
 // piece with more than one kind of end numbers its free ends 1, 2, ...: pressing a number joins it by that
@@ -24,10 +25,10 @@
 import * as THREE from "three";
 import type { LightsData } from "@app/lights";
 import type { TrussData } from "@app/truss";
-import { PIECES, X, Y, Z, isLight, newId, quarter, restoreDesign, restoreLights, squared, stockLeft, toData, toLights, yawBy, yawOf, type Piece, type Placed } from "./design";
+import { PIECES, X, Y, Z, isLight, newId, posed, quarter, restoreDesign, restoreLights, squared, stockLeft, toData, toLights, yawBy, yawOf, type Piece, type Placed } from "./design";
 import { createDragging } from "./dragging";
 import { createModels, createView, drawPreviews } from "./drawing";
-import { assemblyOf, clampedOn, detached, movedWith, ontoEnd, ontoTruss, openEnds, otherEnds, vec, type End } from "./joining";
+import { assemblyOf, clampedOn, detached, inTruss, movedWith, ontoEnd, ontoTruss, openEnds, otherEnds, vec, type End } from "./joining";
 import { changesNothing, createTurnHints, turnAxis, type Joint, type Turn, type TurnKeys } from "./turn-hints";
 
 /** Free placement on the floor snaps to this grid, in mm. */
@@ -155,7 +156,8 @@ export function mountEditor(
   const alike = () =>
     tool && target ? (tool.alike ?? []).map((a) => vec(a).applyQuaternion(target!.quaternion)) : (turning?.alike ?? []);
 
-  const isClamped = (light: Placed) => pieces.some((on) => clampedOn(light, on));
+  /** The section a light hangs on. */
+  const hangingOn = (light: Placed) => pieces.find((on) => clampedOn(light, on));
 
   const render = () => {
     camera.updateMatrixWorld();
@@ -246,7 +248,7 @@ export function mountEditor(
         // A piece turning on its own skips the turns that leave it looking the same; with others along, none do.
         let own = moving.size === 1 ? (p.piece.alike ?? []).map((a) => vec(a).applyQuaternion(squared(p.quaternion))) : [];
         // A clamped light only swings about the way its tube runs.
-        if (isClamped(p)) {
+        if (hangingOn(p)) {
           const along = X.clone().applyQuaternion(squared(p.quaternion));
           own = [X, Y, Z].filter((axis) => Math.abs(axis.dot(along)) < 0.5);
         }
@@ -311,15 +313,16 @@ export function mountEditor(
     rotate(movedWith(chosen, pieces), chosen.position, yaw.clone().multiply(hints.rotation(way)).multiply(yaw.invert()));
   };
 
-  /** Swings a clamped light `step` degrees round its tube, the way the arrow for the key points. */
-  const swing = (light: Placed, way: Exclude<Turn, "spin">, step: number) => {
+  /** Swings a light hanging on `on` `step` degrees round its tube, the way the arrow for the key points. */
+  const swing = (light: Placed, on: Placed, way: Exclude<Turn, "spin">, step: number) => {
     const axis = turnAxis(way, null);
     if (!axis || changesNothing(axis, turning?.alike ?? [])) return;
     const { x, y, z } = hints.rotation(way);
     const sense = Math.sign(X.clone().applyQuaternion(squared(light.quaternion)).dot(new THREE.Vector3(x, y, z)));
     const swung = { ...light, tilt: (light.tilt + sense * step + 360) % 360 };
-    // Not down into the floor.
+    // Not down into the floor, nor into the truss (unless it is in it already, to get it out).
     if (models.heightOf([swung]) < -5) return;
+    if (inTruss(posed(swung).position, on) && !inTruss(posed(light).position, on)) return;
     pieces = pieces.map((p) => (p === light ? swung : p));
     refresh();
   };
@@ -328,7 +331,8 @@ export function mountEditor(
     const chosen = pieces.find((p) => p.id === selected);
     // Not mid-drag: the arrows are holding the piece.
     if (dragging.active() || !chosen) return;
-    if (isClamped(chosen)) swing(chosen, way, fine ? FINE_STEP : 90);
+    const on = hangingOn(chosen);
+    if (on) swing(chosen, on, way, fine ? FINE_STEP : 90);
     else if (!fine) turnSelected(way);
     else if (way === "left" || way === "right") {
       rotate(movedWith(chosen, pieces), chosen.position, yawBy(way === "right" ? FINE_STEP : -FINE_STEP));

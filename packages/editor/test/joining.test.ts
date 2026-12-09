@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { LIGHT_PIECES, STAIRVILLE, parseLightsData } from "@app/lights";
 import { CHORD_R, HALF, TRUSS_PIECES } from "@app/truss";
 import { TURNS, posed, restoreLights, toData, toLights, yawBy, yawOf, type Placed } from "../src/design";
-import { assemblyOf, clampedOn, movedWith, ontoEnd, ontoTruss, openEnds } from "../src/joining";
+import { assemblyOf, clampedOn, inTruss, movedWith, ontoEnd, ontoTruss, openEnds } from "../src/joining";
 
 const long = TRUSS_PIECES[0];
 const bar = LIGHT_PIECES[0];
@@ -59,6 +59,23 @@ test("a swung light stays at its tube", () => {
       const local = tube.sub(on.position).applyQuaternion(on.quaternion.clone().invert());
       assert.ok(Math.abs(Math.abs(local.y) - middle) < 3 && Math.abs(Math.abs(local.z) - middle) < 3, `spins ${spins}, tilt ${tilt}`);
       assert.ok(clampedOn(light, on));
+    }
+  }
+});
+
+test("a light swings 210° round its tube, 60° one way and 150° the other, and no further", () => {
+  for (const yaw of [0, 45]) {
+    for (const turn of [0, 1, 4, 12]) {
+      const on = section(yaw, turn);
+      for (const spins of [0, 1, 2, 3]) {
+        const light = hang(on, new THREE.Vector3(200, 3000, 40), spins);
+        const free = Array.from({ length: 24 }, (_, i) => i * 15).filter((tilt) => !inTruss(posed({ ...light, tilt }).position, on));
+        const signed = free.map((tilt) => (tilt > 180 ? tilt - 360 : tilt)).sort((a, b) => a - b);
+        assert.equal(signed.length, 15, `yaw ${yaw}, turn ${turn}, spins ${spins}: ${signed}`);
+        assert.ok(signed.includes(0));
+        assert.ok(signed.every((t, i) => i === 0 || t - signed[i - 1] === 15), `one arc: ${signed}`);
+        assert.ok(Math.abs(signed[0]) === 60 || Math.abs(signed.at(-1)!) === 60);
+      }
     }
   }
 });
