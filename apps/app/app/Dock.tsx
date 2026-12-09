@@ -17,13 +17,13 @@ const STORAGE = "tn-app:layout:4";
 const TITLES = { view: t.view3d, toolbox: editorCopy.toolbox };
 type PanelId = keyof typeof TITLES;
 
-/** Below this width, in px, the toolbox starts narrower. */
-const NARROW = 700;
+/** The share of the page the sidebar starts with, here and on the configuration page. */
+export const SIDEBAR_SHARE = 0.2;
 
 function add(api: DockviewApi, id: PanelId) {
   const base = { id, component: id, title: TITLES[id] };
   if (id === "view") api.addPanel({ ...base, renderer: "always" });
-  if (id === "toolbox") api.addPanel({ ...base, position: { direction: "left" }, initialWidth: api.width < NARROW ? 136 : 232, minimumWidth: 120 });
+  if (id === "toolbox") api.addPanel({ ...base, position: { direction: "left" }, initialWidth: Math.round(api.width * SIDEBAR_SHARE), minimumWidth: 120 });
 }
 
 function addDefaults(api: DockviewApi) {

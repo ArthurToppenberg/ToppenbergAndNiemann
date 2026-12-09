@@ -11,16 +11,13 @@ import type { Autosave } from "../lib/autosave.ts";
 import { copy } from "../lib/copy.ts";
 import { CHANNELS } from "../lib/dmx.ts";
 import { parsePatchData, type PatchData } from "../lib/patch.ts";
-import { Tab } from "./Dock";
+import { SIDEBAR_SHARE, Tab } from "./Dock";
 import { Dips } from "./Dips";
 import { Panel } from "./Panel";
 
 const t = copy.configuration;
 
 const COLUMNS = 32;
-
-/** The share of the page the list of lights starts with. */
-const SIDEBAR_SHARE = 0.2;
 
 type Fixture = { id: string; name: string; channels: number; color: string };
 
