@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { fontVariables } from "@app/ui/fonts";
 import { copy } from "../lib/copy.ts";
 import "./globals.css";
+import { SingleTab } from "./SingleTab";
 
 // A tool for the team: kept out of search results.
 export const metadata: Metadata = {
@@ -21,7 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           data-domains="app.tnevents.dk"
         />
       </head>
-      <body className={`${fontVariables} antialiased`}>{children}</body>
+      <body className={`${fontVariables} antialiased`}><SingleTab>{children}</SingleTab></body>
     </html>
   );
 }

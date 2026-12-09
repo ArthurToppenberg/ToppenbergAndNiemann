@@ -2,6 +2,7 @@
 export const copy = {
   name: "tn app",
   description: "Toppenberg & Niemanns værktøjer.",
+  singleTab: "tn app er allerede åben i en anden fane. Luk denne.",
   login: {
     title: "Log ind",
     username: "Brugernavn",
