@@ -69,7 +69,7 @@ instructions. Downloaded 2026-12-06.
 | DJM-A9 | 407.4 × 458.3 × 107.9 | Weight 10.2 kg. 140.7 high with the antenna upright; modelled pointing back |
 
 The panel drawings are to scale on both axes, so controls are placed straight from their pixels in the
-pages rendered at 2.2× (`packages/gear/src/3d/dj/panel.ts`). Heights not shown in a front or rear
+pages rendered at 2.2× (`packages/objects/src/dj-table/panel.ts`). Heights not shown in a front or rear
 view are estimates.
 
 The table (1.5 × 0.7 m, 1 m high) and how the gear is spaced on it are assumed, not measured.
@@ -78,10 +78,10 @@ The table (1.5 × 0.7 m, 1 m high) and how the gear is spaced on it are assumed,
 
 | Folder | Source | Contents | Used for the models |
 |---|---|---|---|
-| `microsoft-rocketbox/` | https://github.com/microsoft/Microsoft-Rocketbox, `Assets/Avatars/Adults/Male_Adult_08/Export/` | The avatar (FBX), its MIT licence, and the scripts that bake it | **Yes**: `packages/gear/src/3d/person-mesh.ts` |
+| `microsoft-rocketbox/` | https://github.com/microsoft/Microsoft-Rocketbox, `Assets/Avatars/Adults/Male_Adult_08/Export/` | The avatar (FBX), its MIT licence, and the scripts that bake it | **Yes**: `packages/objects/src/person/mesh.ts` |
 
 `node bake.mjs Male_Adult_08.fbx person.json 01` lowers the arms 37°, scales the figure to 1800 mm
-and drops material 2, the hair cards, which need textures we don't ship. `person-mesh.ts` holds
+and drops material 2, the hair cards, which need textures we don't ship. `mesh.ts` holds
 the result as base64 (16-bit positions and triangle numbers) under the licence text. `load.mjs`
 points at the three.js in this repository. `emit.py` writes the file from `person.json`.
 

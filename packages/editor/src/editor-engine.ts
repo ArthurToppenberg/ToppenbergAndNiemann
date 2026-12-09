@@ -23,7 +23,7 @@
 // joining.ts, the drag arrows in dragging.ts, the scene in drawing.ts and what is saved in design.ts.
 
 import * as THREE from "three";
-import type { LightsData } from "@app/lights";
+import type { LightsData } from "@app/fixtures";
 import type { TrussData } from "@app/truss";
 import { PIECES, X, Y, Z, isLight, newId, posed, quarter, restoreDesign, restoreLights, squared, stockLeft, toData, toLights, yawBy, yawOf, type Piece, type Placed } from "./design";
 import { createDragging } from "./dragging";

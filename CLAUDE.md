@@ -14,10 +14,12 @@ pnpm + Turborepo monorepo with two Next.js apps, a database package and the stag
 - `packages/db` (`@app/db`) — everything that touches the database: the Prisma schema and
   migrations, the seed, the client and the queries. Apps import from it and write no database code of
   their own.
-- `packages/render`, `truss`, `lights`, `gear`, `editor` (`@app/…`) — stages and the truss editor, split by
-  domain. Imports go one way: `render` → `truss` → `lights` and `gear` → `editor` → apps, and `lights` and
-  `gear` don't import each other. A light is one folder in `packages/lights/src/fixtures/` (its channels,
-  emitters, sizes and 3D look); an emitter is the smallest part of a light DMX can light up on its own.
+- `packages/render`, `truss`, `fixtures`, `objects`, `editor` (`@app/…`) — stages and the truss editor, split by
+  domain. Imports go one way: `render` → `truss` → `fixtures` and `objects` → `editor` → apps, and `fixtures`
+  and `objects` don't import each other. A fixture is something with DMX, and `fixtures` holds all of them and
+  all their DMX data: one folder each in `packages/fixtures/src/` (its channels, emitters, sizes and 3D look).
+  `objects` is everything else on a stage that isn't truss (speakers, subwoofer, DJ table and gear, smoke
+  machine, the person). An emitter is the smallest part of a light DMX can light up on its own.
   The website's stage designs and everything 2D are in `apps/web/app/lib/stage/`, and are not used by tn app.
 - `packages/ui` (`@app/ui`) — shared UI components.
 

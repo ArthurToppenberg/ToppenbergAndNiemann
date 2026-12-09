@@ -1,7 +1,7 @@
 // How the website's lights look in the 2D drawing, in the front view: the euro lights, the moving head and
 // the flat par. The Stairville is in ./stairville.
 
-import type { LightPart } from "@app/lights";
+import type { LightPart } from "@app/fixtures";
 import { BODY, EDGE, GLOW, box, type Model2D } from "./frame";
 
 /** LED bar (euro light): dark body with a soft glow and a dashed line of lit segments. */

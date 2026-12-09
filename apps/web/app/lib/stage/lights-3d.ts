@@ -1,11 +1,11 @@
 // How the website's lights look in 3D: the euro lights, the moving head and the flat par (see @app/truss/3d for
-// the depth conventions). The Stairville's look is its fixture's, in @app/lights/3d.
+// the depth conventions). The Stairville's look is its fixture's, in @app/fixtures/3d.
 
 import * as THREE from "three";
 import { flat, type Parts } from "@app/render/3d";
 import { HALF } from "@app/truss";
 import type { BuildContext, Model3D } from "@app/truss/3d";
-import type { LightPart } from "@app/lights";
+import type { LightPart } from "@app/fixtures";
 
 const LIGHT_DEPTH = 90;
 

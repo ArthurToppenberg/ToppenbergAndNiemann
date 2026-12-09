@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { StageEditorProvider } from "@app/editor";
 import { editorCopy } from "@app/editor/copy";
-import { LIGHT_STOCK, type LightsData } from "@app/lights";
+import { LIGHT_STOCK, type LightsData } from "@app/fixtures";
 import { TRUSS_STOCK, type TrussData } from "@app/truss";
 import type { Autosave } from "../lib/autosave.ts";
 import { Dock } from "./Dock";

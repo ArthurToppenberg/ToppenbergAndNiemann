@@ -2,7 +2,7 @@
 // them without downloading it.
 
 import type { TrussPiece } from "@app/truss";
-import { FIXTURES } from "./fixtures";
+import { FIXTURES } from "./list";
 import type { Fixture, LightPart } from "./types";
 
 /** Like a truss piece, but with no ends to join by. */

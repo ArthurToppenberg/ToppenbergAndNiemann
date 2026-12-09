@@ -1,8 +1,8 @@
 // The pieces as the editor holds them, truss and lights alike, and to and from what is saved (`TrussData`
-// in @app/truss, `LightsData` in @app/lights).
+// in @app/truss, `LightsData` in @app/fixtures).
 
 import * as THREE from "three";
-import { LIGHT_PIECES, STAIRVILLE, type LightPiece, type LightsData, type PlacedLight } from "@app/lights";
+import { LIGHT_PIECES, STAIRVILLE, type LightPiece, type LightsData, type PlacedLight } from "@app/fixtures";
 import { CHORD_R, TRUSS_PIECES, type PlacedPiece, type TrussData, type TrussPiece } from "@app/truss";
 
 export type Piece = TrussPiece | LightPiece;

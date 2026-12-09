@@ -2,7 +2,7 @@
 // gives where everything sits, the rear panel (p. 17) the heights. The jog wheel and most controls
 // stand behind the screen in that rear view, so their heights are estimates.
 
-import { DJ_PLAYER } from "../../index";
+import { DJ_PLAYER } from ".";
 import type { MaterialName, Parts } from "@app/render/3d";
 import { panel, type Place } from "./panel";
 

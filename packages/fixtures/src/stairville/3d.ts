@@ -5,7 +5,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Parts } from "@app/render/3d";
 import { HALF } from "@app/truss";
 import type { Model3D } from "@app/truss/3d";
-import type { LightPart } from "../../types";
+import type { LightPart } from "../types";
 import { STAIRVILLE, stairville as fixture } from ".";
 
 /**

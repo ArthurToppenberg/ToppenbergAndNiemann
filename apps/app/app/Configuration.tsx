@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { DockviewReact, themeDark } from "dockview-react";
 import "dockview-react/dist/styles/dockview.css";
 import { FixtureLocator } from "@app/editor/locator";
-import { LIGHT_PIECES, fixtureById, parseLightsData, type LightsData } from "@app/lights";
+import { LIGHT_PIECES, fixtureById, parseLightsData, type LightsData } from "@app/fixtures";
 import { parseTrussData, type TrussData } from "@app/truss";
 import { cn } from "@app/ui/lib/utils";
 import type { Autosave } from "../lib/autosave.ts";

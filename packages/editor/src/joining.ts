@@ -4,7 +4,7 @@
 // after. Plain geometry on the pieces; nothing is drawn here.
 
 import * as THREE from "three";
-import { STAIRVILLE } from "@app/lights";
+import { STAIRVILLE } from "@app/fixtures";
 import { CHORD_R, HALF } from "@app/truss";
 import { TURNS, X, Y, Z, isLight, quarter, squared, turnOf, yawBy, yawOf, type Piece, type Placed } from "./design";
 

@@ -9,7 +9,7 @@ structure of [personalWebsite](https://github.com/ArthurToppenberg/personalWebsi
 - `apps/web` — the Next.js site (landing, `/catalog`, `/about`)
 - `packages/db` — the database (`@app/db`): Prisma schema, migrations and queries
 - `apps/app` — tn app (app.tnevents.dk): universes with their truss editor, behind login
-- `packages/{render,truss,lights,gear,editor}` — stages and the truss editor, one package per domain. The
+- `packages/{render,truss,fixtures,objects,editor}` — stages and the truss editor, one package per domain. The
   website's stage designs and their 2D drawings are in `apps/web/app/lib/stage/` (see its `README.md`)
 - `packages/ui` — shared UI primitives (`@app/ui`), styled with Tailwind CSS
   v4; its components are shadcn/ui on Base UI (add more with `pnpm dlx shadcn@latest add` in that folder)

@@ -2,7 +2,7 @@
 
 import * as THREE from "three";
 import type { Parts } from "@app/render/3d";
-import { POSITIONS, TRIANGLES } from "./person-mesh";
+import { POSITIONS, TRIANGLES } from "./mesh";
 
 const bytes = (base64: string) => Uint8Array.from(atob(base64), (c) => c.charCodeAt(0)).buffer;
 

@@ -5,7 +5,7 @@
 // Anything malformed throws with the stage, the part and the field, so a typo fails the build
 // instead of drawing something wrong.
 
-import { SPEAKERS, djTable, smokeMachine, speaker, subwoofer, type SpeakerModel } from "@app/gear";
+import { SPEAKERS, djTable, smokeMachine, speaker, subwoofer, type SpeakerModel } from "@app/objects";
 import { corner, cross, straight, tee, type Direction } from "@app/truss";
 import { euroLongLight, euroShortLight, ledPar, movingHead, stairville } from "./lights";
 import { defineStage, type StageModel, type StagePart } from "./model";

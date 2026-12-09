@@ -1,5 +1,5 @@
 // The parts of a universe, and how each one's data is checked. Used by the server and the browser.
-import { parseLightsData } from "@app/lights";
+import { parseLightsData } from "@app/fixtures";
 import { parseTrussData } from "@app/truss";
 import { parsePatchData } from "./patch.ts";
 

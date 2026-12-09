@@ -1,8 +1,8 @@
 {
-  "name": "@app/lights",
+  "name": "@app/objects",
   "version": "0.0.0",
   "private": true,
-  "description": "Our lights: names, sizes and how they look in 3D.",
+  "description": "Everything on a stage that is neither truss nor a fixture (no DMX): speakers, subwoofer, DJ table, players, mixer, smoke machine and the person. Names, sizes and how they look in 3D.",
   "scripts": {
     "clean": "rimraf node_modules",
     "typecheck": "tsc"
@@ -19,6 +19,7 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./3d": "./src/3d.ts"
+    "./3d": "./src/3d.ts",
+    "./person": "./src/person/3d.ts"
   }
 }

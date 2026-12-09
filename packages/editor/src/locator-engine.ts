@@ -3,7 +3,7 @@
 // Browser only; locator.tsx loads it with import(). The scene is in mm, y up.
 
 import * as THREE from "three";
-import type { LightsData } from "@app/lights";
+import type { LightsData } from "@app/fixtures";
 import type { TrussData } from "@app/truss";
 import { PIECES, isLight, posed, restoreDesign, restoreLights, type Placed } from "./design";
 import { createModels, createView } from "./drawing";

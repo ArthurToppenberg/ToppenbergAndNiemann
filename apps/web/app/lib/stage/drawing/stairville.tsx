@@ -1,6 +1,6 @@
 // The Stairville's look in the 2D drawing, in the front view.
 
-import { STAIRVILLE, type LightPart } from "@app/lights";
+import { STAIRVILLE, type LightPart } from "@app/fixtures";
 import { BODY, EDGE, GLOW, box, type Model2D } from "./frame";
 
 /** Stairville LED bar: the body, a knob at each end and its three rows of LEDs. */

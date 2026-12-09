@@ -1,8 +1,8 @@
 {
-  "name": "@app/gear",
+  "name": "@app/fixtures",
   "version": "0.0.0",
   "private": true,
-  "description": "Speakers, subwoofer, smoke machine, DJ table, players, mixer and the person: sizes and how they look in 3D.",
+  "description": "Everything with DMX: each fixture with its channels, emitters, sizes, stock and how it looks in 3D.",
   "scripts": {
     "clean": "rimraf node_modules",
     "typecheck": "tsc"
@@ -19,7 +19,6 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./3d": "./src/3d/index.ts",
-    "./person": "./src/3d/person.ts"
+    "./3d": "./src/3d.ts"
   }
 }

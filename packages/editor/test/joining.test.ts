@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { LIGHT_PIECES, STAIRVILLE, parseLightsData } from "@app/lights";
+import { LIGHT_PIECES, STAIRVILLE, parseLightsData } from "@app/fixtures";
 import { CHORD_R, HALF, TRUSS_PIECES } from "@app/truss";
 import { TURNS, posed, restoreLights, toData, toLights, yawBy, yawOf, type Placed } from "../src/design";
 import { assemblyOf, clampedOn, inTruss, movedWith, ontoEnd, ontoTruss, openEnds } from "../src/joining";

@@ -5,7 +5,7 @@ import { ArrowBigUp, ArrowDownToLine, Delete, Unlink } from "lucide-react";
 import { Button } from "@app/ui/components/button";
 import { cn } from "@app/ui/lib/utils";
 import type { EditorState, MountedEditor } from "./editor-engine";
-import { LIGHT_PIECES, type LightsData } from "@app/lights";
+import { LIGHT_PIECES, type LightsData } from "@app/fixtures";
 import { TRUSS_PIECES, type TrussData } from "@app/truss";
 import type { Turn, TurnKeys } from "./turn-hints";
 

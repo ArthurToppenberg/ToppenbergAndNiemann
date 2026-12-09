@@ -1,4 +1,4 @@
-// The mesh of the 1.80 m person (person.ts): Male_Adult_08 from the Microsoft Rocketbox avatar library,
+// The mesh of the 1.80 m person (3d.ts): Male_Adult_08 from the Microsoft Rocketbox avatar library,
 // https://github.com/microsoft/Microsoft-Rocketbox, baked standing with the arms lowered, without its
 // hair cards. Generated (see research/README.md): don't edit by hand.
 //

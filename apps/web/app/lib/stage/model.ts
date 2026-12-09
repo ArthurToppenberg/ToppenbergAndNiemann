@@ -2,8 +2,8 @@
 // (see load.ts and stage.schema.json); the loader turns each entry into a part with those packages'
 // builders, so names, sizes and details are never typed by hand.
 
-import type { GearKind } from "@app/gear";
-import type { LightPart } from "@app/lights";
+import type { GearKind } from "@app/objects";
+import type { LightPart } from "@app/fixtures";
 import { TRUSS_KINDS, type TrussKind, type TrussPart } from "@app/truss";
 import type { LightKind } from "./lights";
 

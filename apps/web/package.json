@@ -14,8 +14,8 @@
   },
   "dependencies": {
     "@app/editor": "workspace:*",
-    "@app/gear": "workspace:*",
-    "@app/lights": "workspace:*",
+    "@app/fixtures": "workspace:*",
+    "@app/objects": "workspace:*",
     "@app/render": "workspace:*",
     "@app/truss": "workspace:*",
     "@app/ui": "workspace:*",

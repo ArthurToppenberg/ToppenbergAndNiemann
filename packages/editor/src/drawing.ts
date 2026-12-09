@@ -3,10 +3,10 @@
 
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { TABLE_WIDTH, djTable } from "@app/gear";
-import { table } from "@app/gear/3d";
-import { person } from "@app/gear/person";
-import { LIGHT_MODELS } from "@app/lights/3d";
+import { TABLE_WIDTH, djTable } from "@app/objects";
+import { table } from "@app/objects/3d";
+import { person } from "@app/objects/person";
+import { LIGHT_MODELS } from "@app/fixtures/3d";
 import { Parts, createRenderer, disposeMeshes, studioLights } from "@app/render/3d";
 import { TRUSS_KINDS } from "@app/truss";
 import { buildRig as build, trussModel, type Model3D } from "@app/truss/3d";

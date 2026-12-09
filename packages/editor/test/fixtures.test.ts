@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { FIXTURES, LIGHT_PIECES, LIGHT_STOCK, STAIRVILLE, fixtureById } from "@app/lights";
+import { FIXTURES, LIGHT_PIECES, LIGHT_STOCK, STAIRVILLE, fixtureById } from "@app/fixtures";
 
 const { profile } = fixtureById("stairville")!;
 

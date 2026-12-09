@@ -38,7 +38,7 @@ const isPlaced = (p: Partial<PlacedPiece> | null, types: { id: string }[]): p is
 /**
  * `value` as a list of placed things, each one of `types`, or null if it isn't. The result has only the
  * fields above, always in the same order, so equal lists give equal JSON: the database hands objects back
- * with their keys reordered. Used for the truss, and for the lights (@app/lights).
+ * with their keys reordered. Used for the truss, and for the lights (@app/fixtures).
  */
 export function parsePlaced(value: unknown, types: { id: string }[]): PlacedPiece[] | null {
   if (!Array.isArray(value) || value.length > MAX_PLACED || !value.every((p) => isPlaced(p, types))) return null;

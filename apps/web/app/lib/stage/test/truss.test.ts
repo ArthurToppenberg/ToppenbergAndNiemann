@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { loadStage } from "../load";
-import { djTable, speaker } from "@app/gear";
+import { djTable, speaker } from "@app/objects";
 import { TRUSS_KINDS, corner, cross, straight, tee, truss, type TrussPart } from "@app/truss";
 import { flatten } from "@app/truss/test/flatten";
 import stages from "./fixtures/stages.json";

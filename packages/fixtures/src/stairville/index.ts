@@ -1,7 +1,7 @@
 // The Stairville LED Bar 240/8 RGB DMX 30°, run in its 24-channel mode: everything we say about it except how it
 // looks in 3D (./3d). No three.js here.
 
-import type { Channel, Emitter, Fixture } from "../../types";
+import type { Channel, Emitter, Fixture } from "../types";
 
 /**
  * Its sizes, in mm with y up from the floor (a front view). The manual gives 1064 × 65 × 88: `length`, `height`

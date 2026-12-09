@@ -1,7 +1,7 @@
 // The lights of the website's stage designs: the euro lights, the moving head and the flat par, with their
-// names and sizes, in mm with y up from the floor (a front view). The Stairville is the fixture of @app/lights.
+// names and sizes, in mm with y up from the floor (a front view). The Stairville is the fixture of @app/fixtures.
 
-import { fixtureById, type LightPart } from "@app/lights";
+import { fixtureById, type LightPart } from "@app/fixtures";
 import { withNote } from "@app/render";
 
 const bar = fixtureById("stairville")!;
@@ -47,7 +47,7 @@ export function euroShortLight(id: string, x: number, y: number, note?: string):
   };
 }
 
-/** The Stairville, in either direction. Its own data (the name, size and segments) is the fixture's in @app/lights. */
+/** The Stairville, in either direction. Its own data (the name, size and segments) is the fixture's in @app/fixtures. */
 export function stairville(
   id: string,
   x: number,

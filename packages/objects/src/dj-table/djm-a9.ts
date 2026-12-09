@@ -2,7 +2,7 @@
 // top panel (p. 9), heights and sockets from the front and rear panels (p. 10). Its box is the
 // published 407.4 × 458.3 × 107.9 mm (W × D × H), with the antenna folded back.
 
-import { DJ_MIXER } from "../../index";
+import { DJ_MIXER } from ".";
 import type { MaterialName, Parts } from "@app/render/3d";
 import { panel, type Place } from "./panel";
 

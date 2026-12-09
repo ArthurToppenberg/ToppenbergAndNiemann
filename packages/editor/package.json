@@ -9,13 +9,13 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@app/fixtures": "workspace:*",
+    "@app/objects": "workspace:*",
     "@app/render": "workspace:*",
     "@app/truss": "workspace:*",
-    "@app/gear": "workspace:*",
     "@app/ui": "workspace:*",
     "lucide-react": "^0.574.0",
-    "three": "^0.187.0",
-    "@app/lights": "workspace:*"
+    "three": "^0.187.0"
   },
   "peerDependencies": {
     "react": "catalog:"

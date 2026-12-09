@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { cn } from "@app/ui/lib/utils";
-import type { LightsData } from "@app/lights";
+import type { LightsData } from "@app/fixtures";
 import type { TrussData } from "@app/truss";
 
 /**
