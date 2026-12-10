@@ -25,73 +25,146 @@ export const HELPER_SCRIPT = `${raw(HELPER_TAG)}/dmx-helper.ps1`;
 export const helperCommand = (tag: string) => `irm ${raw(tag)}/install.ps1 | iex`;
 export const HELPER_COMMAND = helperCommand(HELPER_TAG);
 
-/** What each channel is set to by hand, 0-255 (the faders). Kept here, so it survives moving between pages. */
-const levels = new Uint8Array(CHANNELS);
-export const getLevel = (channel: number) => levels[channel - 1];
-export const setLevel = (channel: number, value: number) => {
-  levels[channel - 1] = value;
-  send();
-  changed();
-  outputChanged();
+/** The frame rate of the helper's dongle when it says none, and the range of what it says that is believed. */
+const DEFAULT_HZ = 33;
+const MIN_HZ = 20;
+const MAX_HZ = 60;
+
+type Options = {
+  /** Gets every frame that goes out: the levels of channel 1 up to the last that isn't 0. Without it, nothing goes anywhere, and only `getLevel` and `onLevels` see what is sent. */
+  send?: (frame: Uint8Array) => void;
+  /** The frame rate to tick at, if it is known. */
+  hz?: () => number | null;
 };
 
-/** What the running effect sets each channel to, 0-255. A channel sends the higher of this and its fader (so a fader can't black out an effect, and an effect doesn't wipe what the faders are set to), and it sends it even when the fader's switch is off. */
-const effectLevels = new Uint8Array(CHANNELS);
+/**
+ * One DMX output: 512 channels, written by sliders and by effects, and sent on a tick. The live one (`dmx`) goes to the helper and so to the
+ * lights. A preview makes one of its own for a single run, which goes nowhere and is let go of after, so it can't touch the live one.
+ */
+export function createDmx({ send: out, hz }: Options = {}) {
+  /** What each channel sends, 0-255. An effect writes it; a channel whose slider is on has it put back from the slider on every tick. */
+  const levels = new Uint8Array(CHANNELS);
+  /** Where each slider is set, 0-255. Only a channel that is on sends it. */
+  const held = new Uint8Array(CHANNELS);
+  /** What the last tick found `levels` to be, which is what it sent. */
+  const last = new Uint8Array(CHANNELS);
+  /** The channels the running effect is lighting right now (it last wrote them above 0). Only these are ever set to 0 by an effect. */
+  const touched = new Uint8Array(CHANNELS);
+  /** A channel whose slider is off. The slider of a channel that is on sends its position every tick; one that is off only shows what is sent. All start off. */
+  const off = new Uint8Array(CHANNELS).fill(1);
 
-let effectDirty = false;
-/** Sets a channel of the effect. Nothing is sent until `sendEffect`, so a whole frame goes out as one message. */
-export const setEffectLevel = (channel: number, value: number) => {
-  if (effectLevels[channel - 1] === value) return;
-  effectLevels[channel - 1] = value;
-  effectDirty = true;
-};
+  const writers = new Set<() => void>();
+  const levelListeners = new Set<() => void>();
+  const outputListeners = new Set<() => void>();
+  const changed = () => levelListeners.forEach((listener) => listener());
+  const outputChanged = () => outputListeners.forEach((listener) => listener());
 
-/** Sends what the effect has set since last, as one message to the helper and one notice; nothing if nothing changed. */
-export const sendEffect = () => {
-  if (!effectDirty) return;
-  effectDirty = false;
-  send();
-  outputChanged();
-};
+  /** Hands out what was sent, up to the last channel that isn't 0. */
+  const frame = () => {
+    let length = 1;
+    for (let i = 0; i < CHANNELS; i++) if (last[i]) length = i + 1;
+    out?.(last.slice(0, length));
+  };
 
-/** Puts every channel of the effect back to 0. */
-export const clearEffect = () => {
-  effectLevels.fill(0);
-  effectDirty = true;
-  sendEffect();
-};
+  /** One tick: the effects write, every channel whose slider is on is put back from the slider, and what changed is sent, as one message. */
+  const tick = () => {
+    writers.forEach((write) => write());
+    let moved = false;
+    for (let i = 0; i < CHANNELS; i++) {
+      if (!off[i]) levels[i] = held[i];
+      if (levels[i] !== last[i]) {
+        last[i] = levels[i];
+        moved = true;
+      }
+    }
+    if (!moved) return;
+    frame();
+    changed();
+    outputChanged();
+  };
 
-/** A channel that is switched off sends 0, and keeps its level for when it is switched on again. All start off. */
-const off = new Uint8Array(CHANNELS).fill(1);
-export const isActive = (channel: number) => !off[channel - 1];
-export const setActive = (channel: number, active: boolean) => {
-  off[channel - 1] = active ? 0 : 1;
-  send();
-  changed();
-  outputChanged();
-};
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let ticking = false;
 
-const levelListeners = new Set<() => void>();
-const changed = () => levelListeners.forEach((listener) => listener());
-/** Calls `listener` whenever a fader's level or a switch changes. Returns how to stop. */
-export const onLevels = (listener: () => void) => {
-  levelListeners.add(listener);
-  return () => void levelListeners.delete(listener);
-};
+  return {
+    /** What is sent on a channel: what the last tick sent. */
+    getLevel: (channel: number) => last[channel - 1],
+    /** What a slider shows: where it is set while it is on, else what is sent. */
+    shownLevel: (channel: number) => (off[channel - 1] ? last[channel - 1] : held[channel - 1]),
+    isActive: (channel: number) => !off[channel - 1],
 
-const outputListeners = new Set<() => void>();
-const outputChanged = () => outputListeners.forEach((listener) => listener());
-/** Calls `listener` whenever anything that is sent changes: the faders, their switches or the running effect. Returns how to stop. */
-export const onOutput = (listener: () => void) => {
-  outputListeners.add(listener);
-  return () => void outputListeners.delete(listener);
-};
+    /** Sets a slider, which switches its channel on. It is sent with the next tick. */
+    setLevel(channel: number, value: number) {
+      held[channel - 1] = value;
+      off[channel - 1] = 0;
+      outputChanged();
+    },
+    /** Switches a slider on, where its channel is now, or off. Switched off, the channel stays as it is until something else writes it. */
+    setActive(channel: number, active: boolean) {
+      const i = channel - 1;
+      if (active && off[i]) held[i] = levels[i];
+      if (!active && !off[i]) levels[i] = held[i];
+      off[i] = active ? 0 : 1;
+      outputChanged();
+    },
 
-/** What the faders send on a channel: their level, or 0 while it is switched off. */
-export const sentLevel = (channel: number) => (off[channel - 1] ? 0 : levels[channel - 1]);
+    /** Sets a channel for an effect. It is sent with the next tick, unless the channel's slider is on. An effect writes only what it lights: a 0 for a channel it isn't lighting is ignored, so it never clears what something else has set. A 0 for one it was lighting turns it off. */
+    setEffectLevel(channel: number, value: number) {
+      const i = channel - 1;
+      if (value === 0 && !touched[i]) return;
+      levels[i] = value;
+      touched[i] = value > 0 ? 1 : 0;
+    },
+    /** The effect is over: the channels it was lighting go to 0, and nothing else. A channel whose slider is on is put back at the next tick. */
+    clearEffect() {
+      for (let i = 0; i < CHANNELS; i++) {
+        if (touched[i]) levels[i] = 0;
+        touched[i] = 0;
+      }
+    },
+    /** Calls `write` at the start of every tick, to write the channels. Returns how to stop. */
+    onTick(write: () => void) {
+      writers.add(write);
+      return () => void writers.delete(write);
+    },
 
-/** What a channel shows: its fader's level, or the effect's if that is higher. */
-export const shownLevel = (channel: number) => Math.max(levels[channel - 1], effectLevels[channel - 1]);
+    /** Calls `listener` whenever what is sent changes, whoever changed it. The 3D view draws from this. Returns how to stop. */
+    onLevels(listener: () => void) {
+      levelListeners.add(listener);
+      return () => void levelListeners.delete(listener);
+    },
+    /** Calls `listener` whenever what is sent or a slider's switch changes. Returns how to stop. */
+    onOutput(listener: () => void) {
+      outputListeners.add(listener);
+      return () => void outputListeners.delete(listener);
+    },
+
+    /** Hands out what was last sent again, for a helper that has just connected. */
+    resend: frame,
+    /** Ticks at the frame rate it is given, else 33 a second; waits out what a tick took, and doesn't rush to catch up. */
+    start() {
+      if (ticking) return;
+      ticking = true;
+      let next = performance.now();
+      const loop = () => {
+        tick();
+        const rate = hz?.() ?? null;
+        const now = performance.now();
+        next = Math.max(next + 1000 / (rate !== null && rate >= MIN_HZ && rate <= MAX_HZ ? rate : DEFAULT_HZ), now);
+        timer = setTimeout(loop, next - now);
+      };
+      loop();
+    },
+    /** Stops ticking, for good: what is sent stays as it is. */
+    stop() {
+      ticking = false;
+      clearTimeout(timer);
+    },
+  };
+}
+
+/** One DMX output. */
+export type Dmx = ReturnType<typeof createDmx>;
 
 /** missing: no helper answers. nodongle: the helper runs but has no dongle. ready: it is sending. */
 export type HelperStatus = "missing" | "nodongle" | "ready";
@@ -137,24 +210,21 @@ async function checkForUpdate(installed: string) {
   }
 }
 
-/** Hands the helper what is sent, up to the last channel that isn't 0. */
-function send() {
-  if (socket?.readyState !== WebSocket.OPEN) return;
-  const out = new Uint8Array(CHANNELS);
-  let length = 1;
-  for (let i = 0; i < CHANNELS; i++) {
-    out[i] = Math.max(off[i] ? 0 : levels[i], effectLevels[i]);
-    if (out[i]) length = i + 1;
-  }
-  socket.send(out.subarray(0, length));
+/** Hands the helper a frame, if it is there. */
+function sendFrame(frame: Uint8Array) {
+  if (socket?.readyState === WebSocket.OPEN) socket.send(frame);
 }
+
+/** The live output: what goes to the helper, and so to the lights, and what the 3D view shows. */
+export const dmx = createDmx({ send: sendFrame, hz: () => rate });
+export const { isActive, shownLevel, setLevel, setActive, onOutput } = dmx;
 
 function connect() {
   const ws = new WebSocket(`ws://127.0.0.1:${HELPER_PORT}/`);
   socket = ws;
   ws.onopen = () => {
     change("nodongle"); // The helper says right away whether it has the dongle.
-    send();
+    dmx.resend();
   };
   ws.onmessage = (event) => {
     try {
@@ -208,5 +278,6 @@ export const dmxHelper = {
     if (started) return;
     started = true;
     connect();
+    dmx.start();
   },
 };

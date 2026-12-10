@@ -16,7 +16,7 @@ import { Button } from "@app/ui/components/button";
 import { Input } from "@app/ui/components/input";
 import { Slider } from "@app/ui/components/slider";
 import type { Autosave } from "../lib/autosave.ts";
-import { CHANNELS, getLevel, isActive, onOutput, setActive, setLevel } from "../lib/dmx.ts";
+import { CHANNELS, isActive, onOutput, setActive, setLevel, shownLevel } from "../lib/dmx.ts";
 import { copy } from "../lib/copy.ts";
 import { channelOwners, lightsOf, type Light } from "../lib/lights.ts";
 import { effectRunner, type Running } from "../lib/effect-runner.ts";
@@ -150,10 +150,11 @@ function Stage({ truss, lights, objects, patch }: { truss: Autosave; lights: Aut
     () => ({ truss: parseTrussData(truss.data()) ?? { pieces: [] }, lights: parseLightsData(lights.data()) ?? { fixtures: [] }, objects: parseObjectsData(objects.data()) ?? { objects: [] } }),
     [truss, lights, objects],
   );
-  const levels = useLevels(lights, patch);
-  // The running effect is drawn as its sim has it: its volume where it is by the clock, and the lights it hits lit.
+  // The lights show what the running effect sends: the live output, or the preview's own.
+  const levels = useLevels(lights, patch, running?.dmx);
+  // A preview's volume is drawn where its sim has it by the clock; its lights show what it sends, like any other.
   const volumeOf = effects.find((f) => f.id === running?.id)?.volume;
-  const effect: (EffectShow & { key: string }) | null = running && volumeOf ? { key: String(running.start), sim: running.sim, start: running.start, volume: volumeOf, showVolume: !running.live } : null;
+  const effect: (EffectShow & { key: string }) | null = running && !running.live && volumeOf ? { key: String(running.start), sim: running.sim, start: running.start, volume: volumeOf } : null;
   // The drawer lies over the bottom half.
   return (
     <div data-stage className="absolute inset-0">
@@ -819,10 +820,10 @@ function Effects() {
 const components = { faders: Faders, paths: Paths, volumes: Volumes, effects: Effects };
 
 const Fader = memo(function Fader({ channel, function: fn }: { channel: number; function?: ChannelFunction }) {
-  // What is sent follows the effect as well as the fader (the last to write wins), so the slider moves with an effect that is running.
+  // A slider that is off shows what is sent, so it moves with an effect that is running; one that is on shows where it is set.
   const value = useSyncExternalStore(
     onOutput,
-    () => getLevel(channel),
+    () => shownLevel(channel),
     () => 0,
   );
   const active = useSyncExternalStore(
@@ -845,7 +846,6 @@ const Fader = memo(function Fader({ channel, function: fn }: { channel: number; 
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
-      if (!isActive(channel)) return;
       const step = Math.sign(-e.deltaY) * Math.max(1, Math.round(Math.abs(e.deltaY) / 10));
       const next = Math.min(255, Math.max(0, level.current + step));
       if (next !== level.current) change(next);
@@ -867,7 +867,6 @@ const Fader = memo(function Fader({ channel, function: fn }: { channel: number; 
           min={0}
           max={255}
           value={[value]}
-          disabled={!active}
           aria-label={t.channel(channel)}
           className="min-h-0 flex-1 justify-center"
           onValueChange={(next) => change(typeof next === "number" ? next : next[0])}
