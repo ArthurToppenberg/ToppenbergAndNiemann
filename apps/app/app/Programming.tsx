@@ -24,7 +24,7 @@ import { parsePatchData } from "../lib/patch.ts";
 import { VOLUMES, type VolumeId } from "../lib/volumes.ts";
 import { MAX_TIME, MODES, parseEffectsData, type Effect, type EffectsData } from "../lib/effects.ts";
 import { MAX_NAME, nameFree, nextName, parsePathsData, type Path, type PathsData, type Selected } from "../lib/paths.ts";
-import { useLevels } from "../lib/use-levels.ts";
+import { useLevelsSource } from "../lib/use-levels.ts";
 import { ChannelIcon } from "./ChannelIcon";
 import { Tab, restoreLayout, rememberLayout } from "./Dock";
 import { Panel } from "./Panel";
@@ -151,7 +151,7 @@ function Stage({ truss, lights, objects, patch }: { truss: Autosave; lights: Aut
     [truss, lights, objects],
   );
   // The lights show what the running effect sends: the live output, or the preview's own.
-  const levels = useLevels(lights, patch, running?.dmx);
+  const levels = useLevelsSource(lights, patch, running?.dmx);
   // A preview's volume is drawn where its sim has it by the clock; its lights show what it sends, like any other.
   const volumeOf = effects.find((f) => f.id === running?.id)?.volume;
   const effect: (EffectShow & { key: string }) | null = running && !running.live && volumeOf ? { key: String(running.start), sim: running.sim, start: running.start, volume: volumeOf } : null;

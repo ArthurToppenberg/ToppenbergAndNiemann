@@ -10,10 +10,17 @@ import type { EffectShow, MountedShow, Nodes, Point, VolumeKind } from "./show-e
 
 export type { EffectShow, Nodes, Point, VolumeKind };
 
+/** What the lights send, by the light's id: asked for, and told about whenever it changes. The stage draws from it directly, so a change doesn't pass through React. */
+export type LevelsSource = {
+  get: () => Record<string, number[]>;
+  subscribe: (listener: () => void) => () => void;
+};
+
 /**
  * The whole stage in 3D, to look at while programming the lights: read-only, only the camera moves. The lights
  * throw beams through haze, in the colours `levels` give them: the level (0-255) of each channel of each placed
- * light, in the order of its profile, by the light's id. A light that isn't in it is dark.
+ * light, in the order of its profile, by the light's id. A light that isn't in it is dark. It is a source, drawn from on every change it
+ * tells of, so pass the same one between renders; a different one is drawn from at once.
  * `covered` is how much of the bottom of the view something else is laid over, from 0 to 1.
  * Fills its container. Rebuilt whenever `truss`, `lights`, `objects` or `covered` change, so pass the same objects between
  * renders. `nodes` are the points of a path to move about (null: none, and the stage as usual): the haze and glow are off while
@@ -37,7 +44,7 @@ export function StageShow({
   truss: TrussData;
   lights: LightsData;
   objects: ObjectsData;
-  levels: Record<string, number[]>;
+  levels: LevelsSource;
   covered?: number;
   nodes?: (Nodes & { key: string }) | null;
   onNodeMove?: (index: number, at: Point) => void;
@@ -48,6 +55,7 @@ export function StageShow({
   const [host, setHost] = useState<HTMLDivElement | null>(null);
   const mounted = useRef<MountedShow | null>(null);
   const levelsNow = useRef(levels);
+  levelsNow.current = levels;
   const nodesNow = useRef(nodes);
   nodesNow.current = nodes;
   const effectNow = useRef(effect);
@@ -63,7 +71,7 @@ export function StageShow({
       .then(({ mountShow }) => {
         if (cancelled) return;
         mounted.current = mountShow(host, truss, lights, objects, covered, { onNodeMove: (index, at) => moveNow.current?.(index, at) });
-        mounted.current.setLevels(levelsNow.current);
+        mounted.current.setLevels(levelsNow.current.get());
         setStatus("ready");
       })
       .catch(() => setStatus("failed"));
@@ -76,9 +84,23 @@ export function StageShow({
   }, [host, truss, lights, objects, covered]);
 
   useEffect(() => {
-    levelsNow.current = levels;
-    mounted.current?.setLevels(levels);
-  }, [levels]);
+    if (status !== "ready") return;
+    // Drawn from an animation frame, not inside the DMX tick that tells of the change: a failure in drawing must never stop the output, and several changes before a frame are drawn once.
+    let frame = 0;
+    const show = () => mounted.current?.setLevels(levels.get());
+    const later = () => {
+      frame ||= requestAnimationFrame(() => {
+        frame = 0;
+        show();
+      });
+    };
+    show();
+    const stop = levels.subscribe(later);
+    return () => {
+      stop();
+      cancelAnimationFrame(frame);
+    };
+  }, [status, levels]);
 
   useEffect(() => {
     if (status === "ready") mounted.current?.setVolume(volume ?? null);

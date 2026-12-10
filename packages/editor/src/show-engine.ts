@@ -483,6 +483,8 @@ export function mountShow(host: HTMLElement, truss: TrussData, lights: LightsDat
     run.sim.pose(t, pose);
     planeAt.set(...pose.at);
     planeTurn.setFromUnitVectors(forward, direction.set(...pose.direction));
+    // The plane moves every frame, so it is drawn every frame, not only when the levels change.
+    render();
     // A once-effect has gone its way when it is over: the volume stays where it ended.
     if (t < run.sim.endsAt) frame = requestAnimationFrame(tick);
   };
