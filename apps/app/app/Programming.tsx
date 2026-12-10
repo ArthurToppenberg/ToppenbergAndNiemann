@@ -880,7 +880,7 @@ const Fader = memo(function Fader({ channel, function: fn }: { channel: number; 
         className="flex h-10 w-11 flex-col items-center justify-center gap-1.5 rounded-[3px] border border-black bg-gradient-to-b from-zinc-600 to-zinc-800 shadow-[0_2px_3px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.15)] outline-none focus-visible:ring-3 focus-visible:ring-ring/60 active:translate-y-px active:brightness-90"
         onClick={() => setActive(channel, !active)}
       >
-        <span aria-hidden className={`h-1.5 w-6 rounded-full ${active ? "bg-signal shadow-[0_0_6px_var(--signal)]" : "bg-black/70"}`} />
+        <span aria-hidden className={`h-1.5 w-6 rounded-full ${active ? "bg-signal shadow-[0_0_6px_var(--signal)]" : "bg-black/70"} ${active && value === 0 ? "animate-[left-at-zero_2.4s_ease-in-out_1.5s_infinite] motion-reduce:animate-none" : ""}`} />
         <span aria-hidden className="text-[10px] leading-none font-bold tracking-wider text-zinc-200">
           {t.on}
         </span>

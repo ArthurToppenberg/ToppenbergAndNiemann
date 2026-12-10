@@ -25,6 +25,17 @@ body {
   }
 }
 
+/* A slider that is on and sitting at 0: its light fades slowly down and up, as a reminder. */
+@keyframes left-at-zero {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
 /* The workspace fills the window and never scrolls, so no room is kept for a scrollbar. */
 html {
   scrollbar-gutter: auto;
