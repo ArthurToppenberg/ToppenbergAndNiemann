@@ -75,8 +75,8 @@ function beamMaterial() {
 /** The premade volumes there are. A plane is infinite in two axes: here it stands up, X and Y, facing along Z. */
 export type VolumeKind = "plane";
 
-/** An effect to play in the scene: its sim, and when it began (`performance.now()`). Its volume is where the sim says at that time since the start, and the lights it hits show what the sim says they do. A plane stands across the way it goes. */
-export type EffectShow = { sim: EffectSim; start: number; volume: VolumeKind };
+/** An effect to play in the scene: its sim, and when it began (`performance.now()`). Its volume is where the sim says at that time since the start, and the lights it hits show what the sim says they do. A plane stands across the way it goes. `showVolume` is whether the volume is drawn, and the air cleared for it: a preview does, an effect that really drives the lights doesn't, and is seen as a viewer would. */
+export type EffectShow = { sim: EffectSim; start: number; volume: VolumeKind; showVolume: boolean };
 
 /** What the scene tells the page. */
 export type ShowHandlers = {
@@ -267,8 +267,8 @@ export function mountShow(host: HTMLElement, truss: TrussData, lights: LightsDat
   const render = () => {
     if (plane.visible) {
       // Turned and put where the effect has it (standing at the middle of the stage when it is only shown), and then level with the camera in its own plane wherever that is, so it never seems to end.
-      const turn = playing ? planeTurn : plane.quaternion.identity();
-      const origin = playing ? planeAt : toCamera.set(0, 0, 0);
+      const turn = playing?.showVolume ? planeTurn : plane.quaternion.identity();
+      const origin = playing?.showVolume ? planeAt : toCamera.set(0, 0, 0);
       facing.set(0, 0, 1).applyQuaternion(turn);
       const uniforms = plane.material.uniforms;
       uniforms.uOrigin.value.copy(origin);
@@ -464,7 +464,7 @@ export function mountShow(host: HTMLElement, truss: TrussData, lights: LightsDat
   };
   let volumeKind: VolumeKind | null = null;
   const showPlane = () => {
-    plane.visible = playing !== null || volumeKind === "plane";
+    plane.visible = playing?.showVolume === true || (playing === null && volumeKind === "plane");
     volumeShown = plane.visible;
     clearAir();
   };

@@ -9,6 +9,7 @@
     "clean": "pnpm exec turbo run clean && pnpm exec rimraf .turbo",
     "format": "pnpm exec turbo run format",
     "dev": "pnpm exec turbo run dev",
+    "dev:app": "pnpm --filter app dev",
     "build": "pnpm exec turbo run build",
     "start": "pnpm exec turbo run start",
     "lint": "pnpm exec turbo run lint",

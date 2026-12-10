@@ -149,7 +149,7 @@ function Stage({ truss, lights, patch }: { truss: Autosave; lights: Autosave; pa
   const levels = useLevels(lights, patch);
   // The running effect is drawn as its sim has it: its volume where it is by the clock, and the lights it hits lit.
   const volumeOf = effects.find((f) => f.id === running?.id)?.volume;
-  const effect: (EffectShow & { key: string }) | null = running && volumeOf ? { key: String(running.start), sim: running.sim, start: running.start, volume: volumeOf } : null;
+  const effect: (EffectShow & { key: string }) | null = running && volumeOf ? { key: String(running.start), sim: running.sim, start: running.start, volume: volumeOf, showVolume: !running.live } : null;
   // The drawer lies over the bottom half.
   return (
     <div data-stage className="absolute inset-0">
