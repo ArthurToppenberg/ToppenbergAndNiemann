@@ -4,8 +4,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
 import { parseLightsData } from "@app/fixtures";
+import { DJ_BOOTH_ID, NEW_UNIVERSE_OBJECTS, OBJECT_PIECES, OBJECT_STOCK, parseObjectsData, type ObjectsData } from "@app/objects";
 import { TRUSS_PIECES, TRUSS_STOCK, parseTrussData, type TrussData } from "@app/truss";
-import { TURNS, X, Y, restoreDesign, swingOf, swingQuaternion, toData } from "../src/design";
+import { TURNS, X, Y, restoreDesign, restoreObjects, swingOf, swingQuaternion, toData, toObjects } from "../src/design";
 
 // Where each turn takes the x and y axes. A saved piece is a place in this list, so if this fails, fix
 // TURNS, not the list.
@@ -77,4 +78,23 @@ test("a light saved with only its tilt is not swung the other ways", () => {
   const light = { id: "a", type: "stairville", position: [0, 0, 0], turn: 0, yaw: 0, tilt: 90 };
   assert.deepEqual(parseLightsData({ fixtures: [light] })?.fixtures[0], { ...light, pan: 0, roll: 0 });
   assert.equal(parseLightsData({ fixtures: [{ ...light, pan: 360 }] }), null);
+});
+
+test("objects are saved as objects, never as truss, and restore as they were saved", () => {
+  const data: ObjectsData = { objects: OBJECT_PIECES.map((piece, i) => ({ id: `o${i}`, type: piece.id, position: [i * 1500, 0, -300] as [number, number, number], turn: 0, yaw: 30 })) };
+  const stock = { ...OBJECT_STOCK };
+  const { pieces, complete } = restoreObjects(data, stock);
+  assert.ok(complete);
+  assert.deepEqual(parseObjectsData(toObjects(pieces)), data);
+  assert.deepEqual(toData(pieces), { pieces: [] });
+  assert.equal(parseTrussData({ pieces: data.objects }), null);
+  assert.equal(parseObjectsData({ objects: [{ ...data.objects[0], type: "straight-2500" }] }), null);
+});
+
+test("a new universe starts with the DJ booth in the middle", () => {
+  const { pieces, complete } = restoreObjects(NEW_UNIVERSE_OBJECTS, OBJECT_STOCK);
+  assert.ok(complete);
+  assert.deepEqual(parseObjectsData(NEW_UNIVERSE_OBJECTS), NEW_UNIVERSE_OBJECTS);
+  assert.equal(pieces[0].piece.id, DJ_BOOTH_ID);
+  assert.deepEqual(pieces[0].position.toArray(), [0, 0, 0]);
 });

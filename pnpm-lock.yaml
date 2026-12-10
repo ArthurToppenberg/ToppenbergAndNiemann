@@ -41,6 +41,9 @@ importers:
       '@app/fixtures':
         specifier: workspace:*
         version: link:../../packages/fixtures
+      '@app/objects':
+        specifier: workspace:*
+        version: link:../../packages/objects
       '@app/truss':
         specifier: workspace:*
         version: link:../../packages/truss

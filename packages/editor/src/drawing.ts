@@ -1,30 +1,26 @@
-// What the truss editor draws: the room with its camera and DJ booth, the pieces and how they are
+// What the truss editor draws: the room with its camera, the pieces and how they are
 // painted, and the pictures in the toolbox. The scene is in mm, y up.
 
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { TABLE_WIDTH, djTable } from "@app/objects";
-import { table } from "@app/objects/3d";
-import { person } from "@app/objects/person";
+import { OBJECT_MODELS } from "@app/objects/placeable";
 import { FIXTURES, emitterColor } from "@app/fixtures";
 import { LIGHT_MODELS } from "@app/fixtures/3d";
-import { Parts, createRenderer, disposeMeshes, studioLights } from "@app/render/3d";
+import { createRenderer, disposeMeshes, studioLights } from "@app/render/3d";
 import { TRUSS_KINDS } from "@app/truss";
 import { buildRig as build, trussModel, type Model3D } from "@app/truss/3d";
 import { EMITTER_DEPTH, PIECES, posed, type Piece, type Placed } from "./design";
 import type { End } from "./joining";
 
-const BOOTH_PERSON = 560;
-
-/** How each part looks, by its kind: the truss, the fixtures and the DJ table. */
-const MODELS: Record<string, Model3D<never>> = { ...Object.fromEntries(TRUSS_KINDS.map((kind) => [kind, trussModel])), ...LIGHT_MODELS, table };
+/** How each part looks, by its kind: the truss, the fixtures and the objects. */
+const MODELS: Record<string, Model3D<never>> = { ...Object.fromEntries(TRUSS_KINDS.map((kind) => [kind, trussModel])), ...LIGHT_MODELS, ...OBJECT_MODELS };
 
 const buildRig = (parts: Parameters<typeof build>[0]) => build(parts, MODELS);
 
 const SIGNAL = "#f5c242";
 const LOOSE = "#e5383b";
 
-/** The canvas in `host`, the floor with the DJ booth, and the camera that can be turned around them. */
+/** The canvas in `host`, the floor, and the camera that can be turned around it. */
 export function createView(host: HTMLElement) {
   const renderer = createRenderer();
   const canvas = renderer.domElement;
@@ -35,20 +31,6 @@ export function createView(host: HTMLElement) {
   const lights = studioLights();
   const grid = new THREE.GridHelper(20000, 40, "#5a4f33", "#2c2718");
   scene.add(...lights, grid);
-
-  // The DJ booth is always there, in the middle of the grid. Its model stands behind a rig's front,
-  // so move it forward until its middle is on the origin. Not part of the pieces: it can't be selected.
-  const booth = buildRig([djTable("dj", -TABLE_WIDTH / 2)]);
-  const middle = new THREE.Box3().setFromObject(booth).getCenter(new THREE.Vector3());
-  booth.position.set(-middle.x, 0, -middle.z);
-  scene.add(booth);
-  // A person of 1.80 m stands in the booth behind the table, for scale. Added after the booth is
-  // centred, so the table stays on the origin.
-  const dj = new Parts();
-  person(dj);
-  const figure = new THREE.Group().add(...dj.meshes());
-  figure.position.set(middle.x, 0, middle.z - BOOTH_PERSON);
-  booth.add(figure);
 
   const camera = new THREE.PerspectiveCamera(40, 1, 50, 200000);
   camera.position.set(-3500, 3500, 6500);
@@ -86,7 +68,6 @@ export function createView(host: HTMLElement) {
       return raycaster.ray;
     },
     dispose() {
-      disposeMeshes(booth);
       renderer.dispose();
       canvas.remove();
     },
@@ -166,6 +147,8 @@ export function createModels(scene: THREE.Scene, { outlines = true }: { outlines
     loose: new THREE.MeshStandardMaterial({ color: LOOSE, emissive: LOOSE, emissiveIntensity: 0.35 }),
     selected: new THREE.MeshStandardMaterial({ color: SIGNAL, emissive: SIGNAL, emissiveIntensity: 0.6 }),
     joined: new THREE.MeshStandardMaterial({ color: "#8a6d24", roughness: 0.6 }),
+    /** Nearly black, to take a piece out of the picture while leaving its shape. */
+    dim: new THREE.MeshStandardMaterial({ color: "#060607", roughness: 1, metalness: 0 }),
   };
   const outline = new THREE.Box3Helper(new THREE.Box3(), "#ffffff");
   Object.assign(outline.material, { depthTest: false, transparent: true });

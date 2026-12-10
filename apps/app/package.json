@@ -17,6 +17,7 @@
     "@app/db": "workspace:*",
     "@app/editor": "workspace:*",
     "@app/fixtures": "workspace:*",
+    "@app/objects": "workspace:*",
     "@app/truss": "workspace:*",
     "@app/ui": "workspace:*",
     "better-auth": "^1.7.29",

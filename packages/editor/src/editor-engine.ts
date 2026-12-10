@@ -12,11 +12,12 @@
 // Turns that would leave the piece looking the same (its `alike` axes) are left out. A snapped
 // piece with more than one kind of end numbers its free ends 1, 2, ...: pressing a number joins it by that
 // end instead. Ends the piece's symmetry makes alike (both ends of a straight, a corner's two legs, a tee's
-// two arms) count as one. The DJ booth always stands at the origin. The scene is in mm, y up.
+// two arms) count as one. Objects (the DJ booth, the Europallet) join to nothing: they stand on the floor, and are placed,
+// moved, turned and deleted like the other pieces. The scene is in mm, y up.
 // There are only as many of each piece to build with as the stock holds; a saved design with more loses the extras.
 // A light placed by pointing at the side of a straight section clamps onto it, R taking it round the section;
 // elsewhere it stands on the floor on its brackets. The lights on a section move and turn with it.
-// The truss is given out as `TrussData` and the lights as `LightsData`, which tn app saves.
+// The truss is given out as `TrussData`, the lights as `LightsData` and the objects as `ObjectsData`, which tn app saves.
 // Browser only; editor.tsx loads it with import().
 //
 // This file holds what is on screen and what the pointer and keys do. How pieces fit together is in
@@ -24,8 +25,9 @@
 
 import * as THREE from "three";
 import type { LightsData } from "@app/fixtures";
+import type { ObjectsData } from "@app/objects";
 import type { TrussData } from "@app/truss";
-import { PIECES, X, Y, Z, isLight, newId, posed, quarter, restoreDesign, restoreLights, squared, stockLeft, swingOf, toData, toLights, yawBy, yawOf, type Piece, type Placed } from "./design";
+import { PIECES, X, Y, Z, isLight, isObject, isTruss, newId, posed, quarter, restoreDesign, restoreLights, restoreObjects, squared, stockLeft, swingOf, toData, toLights, toObjects, yawBy, yawOf, type Piece, type Placed } from "./design";
 import { createDragging } from "./dragging";
 import { rememberCamera } from "./camera-memory";
 import { createModels, createView, drawPreviews } from "./drawing";
@@ -53,6 +55,8 @@ export type EditorState = {
   design: TrussData;
   /** Every placed light, as it is saved. */
   lights: LightsData;
+  /** Every placed object, as it is saved. */
+  objects: ObjectsData;
   /** Why the last piece could not be placed with the mirror on, and the name of that piece. */
   blocked: { why: "stock" | "middle"; piece: string } | null;
 };
@@ -64,6 +68,8 @@ export type MountedEditor = {
   complete: boolean;
   /** The same for the starting lights. */
   lightsComplete: boolean;
+  /** The same for the starting objects. */
+  objectsComplete: boolean;
   /** The piece the next click places, or null to only select. Placing it, or clicking a placed piece, drops it. */
   setTool: (id: string | null) => void;
   /**
@@ -78,7 +84,7 @@ export type MountedEditor = {
   remove: () => void;
   /** Moves the selected piece alone sideways until it is joined to nothing. It stays selected. */
   detach: () => void;
-  /** Moves all pieces straight down together until the lowest one stands on the floor. */
+  /** Moves the truss and the lights straight down together until the lowest one stands on the floor. */
   ground: () => void;
   /**
    * Turns the mirror on or off. While it is on, a piece placed on one side of the DJ is placed on the other too, and
@@ -101,7 +107,7 @@ export type MountedEditor = {
  * `stock` is how many of each piece there are, by piece id.
  * `keys` are the arrow-key icons: the editor moves them to the arrowheads and shows or hides them.
  * `numbers` are the icons for keys 1, 2, ..., which it puts by the free ends of a snapped piece the same way.
- * `design` and `lights` are what to start with, e.g. a saved `EditorState.design` and `.lights`.
+ * `design`, `lights` and `objects` are what to start with, e.g. a saved `EditorState.design`, `.lights` and `.objects`.
  */
 export function mountEditor(
   host: HTMLElement,
@@ -111,6 +117,7 @@ export function mountEditor(
   onChange: (state: EditorState) => void,
   design: TrussData = { pieces: [] },
   lights: LightsData = { fixtures: [] },
+  objects: ObjectsData = { objects: [] },
 ): MountedEditor {
   const view = createView(host);
   const { canvas, scene, camera, controls, toScreen } = view;
@@ -145,7 +152,8 @@ export function mountEditor(
 
   const truss = restoreDesign(design, stock);
   const lit = restoreLights(lights, stock);
-  let pieces = [...truss.pieces, ...lit.pieces];
+  const standing = restoreObjects(objects, stock);
+  let pieces = [...truss.pieces, ...lit.pieces, ...standing.pieces];
   /** How many more of a piece there are to build with. */
   const leftOf = (piece: Piece) => stockLeft(stock, pieces, piece);
   let tool: Piece | null = null;
@@ -182,6 +190,9 @@ export function mountEditor(
   const alike = () =>
     tool && target ? (tool.alike ?? []).map((a) => vec(a).applyQuaternion(target!.quaternion)) : (turning?.alike ?? []);
 
+  /** The truss and the lights: what "on the floor" is about. Objects stand wherever they are put. */
+  const rig = () => pieces.filter((p) => !isObject(p.piece));
+
   /** The section a light hangs on. */
   const hangingOn = (light: Placed) => pieces.find((on) => clampedOn(light, on));
 
@@ -216,9 +227,10 @@ export function mountEditor(
   /** The placed piece under the pointer. */
   const pieceAt = (at: { x: number; y: number }) => models.pieceOn(view.rayAt(at));
 
-  /** Where `piece` joins what is under the pointer: truss onto an open end, a light onto the side of a section. */
+  /** Where `piece` joins what is under the pointer: truss onto an open end, a light onto the side of a section, an object nowhere. */
   const joinAt = (piece: Piece, at: { x: number; y: number }) => {
-    if (!isLight(piece)) {
+    if (isObject(piece)) return null;
+    if (isTruss(piece)) {
       const near = endAt(at);
       return near ? ontoEnd(piece, by, spins, near) : null;
     }
@@ -261,12 +273,12 @@ export function mountEditor(
     const assembly = chosen ? assemblyOf(chosen, pieces) : new Set<Placed>();
     const moving = chosen ? movedWith(chosen, pieces) : new Set<Placed>();
     // The first truss piece is never loose, and neither is a light.
-    const first = pieces.find((p) => !isLight(p.piece));
+    const first = pieces.find((p) => isTruss(p.piece));
     pieces.forEach((p) => {
       const group = models.add(p);
       if (p === chosen) models.paint(group, "selected");
       else if (moving.has(p)) models.paint(group, "joined");
-      else if (p !== first && !isLight(p.piece) && assemblyOf(p, pieces).size === 1) models.paint(group, "loose");
+      else if (p !== first && isTruss(p.piece) && assemblyOf(p, pieces).size === 1) models.paint(group, "loose");
       // The box, the arrows and the centre point sit on the piece that was clicked.
       if (p === chosen) {
         models.select(group);
@@ -279,15 +291,16 @@ export function mountEditor(
         if (p.piece.part.kind === "straight") models.showCentre(p.position);
       }
     });
-    models.mark(tool && !isLight(tool) ? openEnds(pieces) : []);
+    models.mark(tool && isTruss(tool) ? openEnds(pieces) : []);
     onChange({
       tool: tool?.id ?? null,
       selected: selected !== null,
       joined: assembly.size > 1,
-      floating: pieces.length > 0 && models.heightOf(pieces) >= 5,
+      floating: rig().length > 0 && models.heightOf(rig()) >= 5,
       left: Object.fromEntries(PIECES.map((p) => [p.id, leftOf(p)])),
       design: toData(pieces),
       lights: toLights(pieces),
+      objects: toObjects(pieces),
       blocked,
     });
     updateGhost();
@@ -475,6 +488,7 @@ export function mountEditor(
     previews: drawPreviews(),
     complete: truss.complete,
     lightsComplete: lit.complete,
+    objectsComplete: standing.complete,
     turn(way, fine) {
       if (!tool) {
         if (way !== "spin") turnChosen(way, Boolean(fine));
@@ -508,9 +522,9 @@ export function mountEditor(
     detach: detachSelected,
     ground() {
       // Not mid-drag: the arrows are holding the piece.
-      if (dragging.active() || !pieces.length) return;
-      const drop = new THREE.Vector3(0, models.heightOf(pieces), 0);
-      update(pieces.map((p) => ({ ...p, position: p.position.clone().sub(drop) })));
+      if (dragging.active() || !rig().length) return;
+      const drop = new THREE.Vector3(0, models.heightOf(rig()), 0);
+      update(pieces.map((p) => (isObject(p.piece) ? p : { ...p, position: p.position.clone().sub(drop) })));
     },
     mirrorAll: mirrorEverything,
     setMirror(on) {

@@ -33,7 +33,7 @@ export function Universe({ user, universe }: { user: User; universe: UniverseDat
   const autosaves = useMemo(() => {
     if (!inBrowser) return null;
     const of = (part: Part) => createAutosave(opened.id, part, storedPart(part, opened.parts[part]));
-    return { truss: of("truss"), lights: of("lights"), patch: of("patch"), paths: of("paths"), effects: of("effects") };
+    return { truss: of("truss"), lights: of("lights"), objects: of("objects"), patch: of("patch"), paths: of("paths"), effects: of("effects") };
   }, [inBrowser, opened]);
 
   useEffect(() => {
@@ -48,13 +48,14 @@ export function Universe({ user, universe }: { user: User; universe: UniverseDat
 }
 
 function Open({ user, id, name, autosaves }: { user: User; id: number; name: string; autosaves: Record<Part, Autosave> }) {
-  const { truss, lights, patch, paths, effects } = autosaves;
+  const { truss, lights, objects, patch, paths, effects } = autosaves;
   const trussState = useSyncExternalStore(truss.subscribe, truss.state, truss.state);
   const lightsState = useSyncExternalStore(lights.subscribe, lights.state, lights.state);
+  const objectsState = useSyncExternalStore(objects.subscribe, objects.state, objects.state);
   const patchState = useSyncExternalStore(patch.subscribe, patch.state, patch.state);
   const pathsState = useSyncExternalStore(paths.subscribe, paths.state, paths.state);
   const effectsState = useSyncExternalStore(effects.subscribe, effects.state, effects.state);
-  const { status, dirty, held } = combined([trussState, lightsState, patchState, pathsState, effectsState]);
+  const { status, dirty, held } = combined([trussState, lightsState, objectsState, patchState, pathsState, effectsState]);
   const last = usePathname().split("/")[3] ?? "";
   const section = isSectionSlug(last) ? last : "";
 
@@ -82,11 +83,11 @@ function Open({ user, id, name, autosaves }: { user: User; id: number; name: str
       )}
 
       {section === "" ? (
-        <Workspace truss={truss} lights={lights} patch={patch} />
+        <Workspace truss={truss} lights={lights} objects={objects} patch={patch} />
       ) : section === "konfiguration" ? (
-        <Configuration truss={truss} lights={lights} patch={patch} />
+        <Configuration truss={truss} lights={lights} objects={objects} patch={patch} />
       ) : section === "programmering" ? (
-        <Programming truss={truss} lights={lights} patch={patch} paths={paths} effects={effects} />
+        <Programming truss={truss} lights={lights} objects={objects} patch={patch} paths={paths} effects={effects} />
       ) : (
         <WorkInProgress />
       )}

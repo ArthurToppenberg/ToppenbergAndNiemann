@@ -51,6 +51,7 @@ export const copy = {
     view3d: "3D",
     truss: "Truss",
     lights: "Lys",
+    objects: "Objekter",
   },
   universes: {
     heading: "Universer",

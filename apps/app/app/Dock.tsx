@@ -60,9 +60,9 @@ export function rememberLayout(api: DockviewApi, key: string) {
   });
 }
 
-const KINDS = ["truss", "lights"] as const;
+const KINDS = ["truss", "lights", "objects"] as const;
 
-/** The toolbox panel: its truss and its lights, one at a time. */
+/** The toolbox panel: its truss, its lights and its objects, one at a time. */
 function Components() {
   const [kind, setKind] = useState<(typeof KINDS)[number]>("truss");
   return (

@@ -4,6 +4,7 @@
 import { deleteUniverse, insertUniverse, listUniverses, renameUniverse as setUniverseName, type UniverseSummary } from "@app/db";
 import { changeUsername, createStarterAccount, findAccount, USERNAME } from "../lib/accounts.ts";
 import { cleanName, isId } from "../lib/input.ts";
+import { NEW_UNIVERSE } from "../lib/parts.ts";
 import { currentUser, type User } from "../lib/session.ts";
 
 export type UniverseResult =
@@ -29,7 +30,7 @@ const missing = { ok: false, error: "missing" } as const;
 export async function createUniverse(name: string): Promise<UniverseResult> {
   return change(async (user) => {
     const clean = cleanName(name);
-    return clean ? insertUniverse(clean, user.id) : invalid;
+    return clean ? insertUniverse(clean, user.id, NEW_UNIVERSE) : invalid;
   });
 }
 

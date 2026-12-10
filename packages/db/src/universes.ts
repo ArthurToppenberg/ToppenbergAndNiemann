@@ -29,8 +29,17 @@ export async function getUniverse(id: number): Promise<UniverseData | null> {
   return row && { id: row.id, name: row.name, parts: Object.fromEntries(row.parts.map((p) => [p.part, p.data])) };
 }
 
-export async function insertUniverse(name: string, userId: string): Promise<number> {
-  const { id } = await db().universe.create({ data: { name, createdById: userId, updatedById: userId }, select: { id: true } });
+/** `parts` is the data a new universe starts with, by part name, checked by the caller. A part it leaves out starts with nothing in it. */
+export async function insertUniverse(name: string, userId: string, parts: Record<string, Prisma.InputJsonValue> = {}): Promise<number> {
+  const { id } = await db().universe.create({
+    data: {
+      name,
+      createdById: userId,
+      updatedById: userId,
+      parts: { create: Object.entries(parts).map(([part, data]) => ({ part, data, updatedById: userId })) },
+    },
+    select: { id: true },
+  });
   return id;
 }
 

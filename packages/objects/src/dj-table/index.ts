@@ -8,6 +8,9 @@ export const TABLE_WIDTH = 1500;
 
 export const TABLE_HEIGHT = 1000;
 
+/** Front to back, in the 3D view. */
+export const TABLE_DEPTH = 700;
+
 /**
  * The gear on the DJ table: two players with the mixer between them. Max external dimensions from
  * Pioneer DJ's operating instructions, width × height × depth, mm. The mixer's depth is with its

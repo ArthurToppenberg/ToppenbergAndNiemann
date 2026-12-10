@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Logo } from "@app/ui/components/logo";
 import { cn } from "@app/ui/lib/utils";
 import type { LightsData } from "@app/fixtures";
+import type { ObjectsData } from "@app/objects";
 import type { TrussData } from "@app/truss";
 import type { EffectShow, MountedShow, Nodes, Point, VolumeKind } from "./show-engine";
 
@@ -14,7 +15,7 @@ export type { EffectShow, Nodes, Point, VolumeKind };
  * throw beams through haze, in the colours `levels` give them: the level (0-255) of each channel of each placed
  * light, in the order of its profile, by the light's id. A light that isn't in it is dark.
  * `covered` is how much of the bottom of the view something else is laid over, from 0 to 1.
- * Fills its container. Rebuilt whenever `truss`, `lights` or `covered` change, so pass the same objects between
+ * Fills its container. Rebuilt whenever `truss`, `lights`, `objects` or `covered` change, so pass the same objects between
  * renders. `nodes` are the points of a path to move about (null: none, and the stage as usual): the haze and glow are off while
  * there are, the one that is `active` has X Y Z arrows, and `onNodeMove` is told where it is put. They are set again only when `key`,
  * the number of points or `active` change, so the positions can follow the drag.
@@ -24,6 +25,7 @@ export type { EffectShow, Nodes, Point, VolumeKind };
 export function StageShow({
   truss,
   lights,
+  objects,
   levels,
   covered,
   nodes,
@@ -34,6 +36,7 @@ export function StageShow({
 }: {
   truss: TrussData;
   lights: LightsData;
+  objects: ObjectsData;
   levels: Record<string, number[]>;
   covered?: number;
   nodes?: (Nodes & { key: string }) | null;
@@ -59,7 +62,7 @@ export function StageShow({
     import("./show-engine")
       .then(({ mountShow }) => {
         if (cancelled) return;
-        mounted.current = mountShow(host, truss, lights, covered, { onNodeMove: (index, at) => moveNow.current?.(index, at) });
+        mounted.current = mountShow(host, truss, lights, objects, covered, { onNodeMove: (index, at) => moveNow.current?.(index, at) });
         mounted.current.setLevels(levelsNow.current);
         setStatus("ready");
       })
@@ -70,7 +73,7 @@ export function StageShow({
       mounted.current = null;
       setStatus("loading");
     };
-  }, [host, truss, lights, covered]);
+  }, [host, truss, lights, objects, covered]);
 
   useEffect(() => {
     levelsNow.current = levels;

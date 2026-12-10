@@ -6,3 +6,7 @@ export * from "./dj-table";
 export * from "./smoke-machine";
 export * from "./speaker";
 export * from "./subwoofer";
+export * from "./pieces";
+export * from "./data";
+export { DJ_BOOTH_ID } from "./dj-booth";
+export { EUROPALLET_ID } from "./europallet";

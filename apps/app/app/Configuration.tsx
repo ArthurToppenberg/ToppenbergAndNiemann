@@ -6,6 +6,7 @@ import "dockview-react/dist/styles/dockview.css";
 import { Trash2 } from "lucide-react";
 import { FixtureLocator } from "@app/editor/locator";
 import { parseLightsData, type Channel, type LightsData } from "@app/fixtures";
+import { parseObjectsData } from "@app/objects";
 import { parseTrussData, type TrussData } from "@app/truss";
 import { cn } from "@app/ui/lib/utils";
 import type { Autosave } from "../lib/autosave.ts";
@@ -74,8 +75,11 @@ const HOVER_WIDTH = LOCATOR.width + CHANNEL_MAP.gap + CHANNEL_MAP.width;
 /** The configuration of a universe: the DMX lights that are placed on the stage, every DMX address, and the
  * DIP switches next to the addresses of the lights that have one. A light dragged onto an address takes its channels from there,
  * and a patched light dropped on the garbage can that covers the list of lights goes back to having no address. */
-export function Configuration({ truss, lights, patch }: { truss: Autosave; lights: Autosave; patch: Autosave }) {
-  const stage = useMemo(() => ({ truss: parseTrussData(truss.data()) ?? { pieces: [] }, lights: parseLightsData(lights.data()) ?? { fixtures: [] } }), [truss, lights]);
+export function Configuration({ truss, lights, objects, patch }: { truss: Autosave; lights: Autosave; objects: Autosave; patch: Autosave }) {
+  const stage = useMemo(
+    () => ({ truss: parseTrussData(truss.data()) ?? { pieces: [] }, lights: parseLightsData(lights.data()) ?? { fixtures: [] }, objects: parseObjectsData(objects.data()) ?? { objects: [] } }),
+    [truss, lights, objects],
+  );
 
   const fixtures = useMemo(() => lightsOf(stage.lights), [stage]);
   const byId = useMemo(() => new Map(fixtures.map((f) => [f.id, f])), [fixtures]);
@@ -197,7 +201,7 @@ export function Configuration({ truss, lights, patch }: { truss: Autosave; light
           style={{ left: hover.left, top: hover.top, gap: CHANNEL_MAP.gap, height: LOCATOR.height }}
         >
           <div className="shrink-0 overflow-hidden rounded-lg border bg-card shadow-lg" style={{ width: LOCATOR.width }}>
-            <FixtureLocator truss={stage.truss} lights={stage.lights} fixtureId={hover.id} />
+            <FixtureLocator truss={stage.truss} lights={stage.lights} objects={stage.objects} fixtureId={hover.id} />
           </div>
           <ChannelMap channels={byId.get(hover.id)?.channelList ?? []} address={addresses.get(hover.id)} />
         </div>

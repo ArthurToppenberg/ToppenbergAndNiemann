@@ -3,11 +3,15 @@
 
 import * as THREE from "three";
 import { LIGHT_PIECES, STAIRVILLE, type LightPiece, type LightsData, type PlacedLight, type Swing } from "@app/fixtures";
+import { OBJECT_PIECES, type ObjectPiece, type ObjectsData } from "@app/objects";
 import { CHORD_R, TRUSS_PIECES, type PlacedPiece, type TrussData, type TrussPiece } from "@app/truss";
 
-export type Piece = TrussPiece | LightPiece;
-export const PIECES: Piece[] = [...TRUSS_PIECES, ...LIGHT_PIECES];
+export type Piece = TrussPiece | LightPiece | ObjectPiece;
+export const PIECES: Piece[] = [...TRUSS_PIECES, ...LIGHT_PIECES, ...OBJECT_PIECES];
 export const isLight = (piece: Piece): piece is LightPiece => "light" in piece;
+export const isObject = (piece: Piece): piece is ObjectPiece => "object" in piece;
+/** Truss: neither a light nor an object. */
+export const isTruss = (piece: Piece): piece is TrussPiece => !isLight(piece) && !isObject(piece);
 
 /** How deep an emitter's box is, in mm: the LEDs it holds stand inside it. */
 export const EMITTER_DEPTH = 16;
@@ -82,7 +86,8 @@ const saved = (p: Placed): PlacedPiece => {
   return { id: p.id, type: p.piece.id, position: [x, y, z], turn: turnOf(squared(p.quaternion)), yaw: yawOf(p.quaternion) };
 };
 
-export const toData = (pieces: Placed[]): TrussData => ({ pieces: pieces.filter((p) => !isLight(p.piece)).map(saved) });
+export const toData = (pieces: Placed[]): TrussData => ({ pieces: pieces.filter((p) => isTruss(p.piece)).map(saved) });
+export const toObjects = (pieces: Placed[]): ObjectsData => ({ objects: pieces.filter((p) => isObject(p.piece)).map(saved) });
 export const toLights = (pieces: Placed[]): LightsData => ({
   fixtures: pieces.filter((p) => isLight(p.piece)).map((p) => ({ ...saved(p), tilt: p.tilt, pan: p.pan, roll: p.roll })),
 });
@@ -110,9 +115,10 @@ function restore(list: (PlacedPiece & Partial<PlacedLight>)[] | undefined, types
 
 export const restoreDesign = (data: TrussData, stock: Record<string, number>) => restore(data?.pieces, TRUSS_PIECES, stock);
 export const restoreLights = (data: LightsData, stock: Record<string, number>) => restore(data?.fixtures, LIGHT_PIECES, stock);
+export const restoreObjects = (data: ObjectsData, stock: Record<string, number>) => restore(data?.objects, OBJECT_PIECES, stock);
 
-/** Every saved piece, truss and lights, as placed pieces. Nothing is left out for lack of stock. */
-export function restoreAll(truss: TrussData, lights: LightsData): Placed[] {
+/** Every saved piece, truss, lights and objects, as placed pieces. Nothing is left out for lack of stock. */
+export function restoreAll(truss: TrussData, lights: LightsData, objects: ObjectsData): Placed[] {
   const stock = Object.fromEntries(PIECES.map((p) => [p.id, Number.POSITIVE_INFINITY]));
-  return [...restoreDesign(truss, stock).pieces, ...restoreLights(lights, stock).pieces];
+  return [...restoreDesign(truss, stock).pieces, ...restoreLights(lights, stock).pieces, ...restoreObjects(objects, stock).pieces];
 }

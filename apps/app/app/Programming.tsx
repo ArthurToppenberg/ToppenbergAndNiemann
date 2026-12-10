@@ -10,12 +10,13 @@ import { nodeColor } from "@app/editor/node-colors";
 import type { EffectSpec } from "@app/editor/effect-sim";
 import { StageShow, type EffectShow, type Point } from "@app/editor/show";
 import { parseLightsData } from "@app/fixtures";
+import { parseObjectsData } from "@app/objects";
 import { parseTrussData } from "@app/truss";
 import { Button } from "@app/ui/components/button";
 import { Input } from "@app/ui/components/input";
 import { Slider } from "@app/ui/components/slider";
 import type { Autosave } from "../lib/autosave.ts";
-import { CHANNELS, isActive, onOutput, setActive, setLevel, shownLevel } from "../lib/dmx.ts";
+import { CHANNELS, getLevel, isActive, onOutput, setActive, setLevel } from "../lib/dmx.ts";
 import { copy } from "../lib/copy.ts";
 import { channelOwners, lightsOf, type Light } from "../lib/lights.ts";
 import { effectRunner, type Running } from "../lib/effect-runner.ts";
@@ -139,13 +140,16 @@ function specOf(effect: Effect, paths: Path[]): EffectSpec | null {
 }
 
 /** The stage in 3D behind the page, to see what the lights do. Read-only: what is on it can't be changed from here, only the points of the selected path. */
-function Stage({ truss, lights, patch }: { truss: Autosave; lights: Autosave; patch: Autosave }) {
+function Stage({ truss, lights, objects, patch }: { truss: Autosave; lights: Autosave; objects: Autosave; patch: Autosave }) {
   const { paths, selected, move } = useContext(PathsContext);
   const volume = useContext(VolumeContext).selected;
   const { effects, running } = useContext(EffectsContext);
   const path = selected && paths.find((p) => p.id === selected.id);
   const nodes = useMemo(() => (path && selected ? { key: String(path.id), points: path.points, active: selected.point } : null), [path, selected]);
-  const stage = useMemo(() => ({ truss: parseTrussData(truss.data()) ?? { pieces: [] }, lights: parseLightsData(lights.data()) ?? { fixtures: [] } }), [truss, lights]);
+  const stage = useMemo(
+    () => ({ truss: parseTrussData(truss.data()) ?? { pieces: [] }, lights: parseLightsData(lights.data()) ?? { fixtures: [] }, objects: parseObjectsData(objects.data()) ?? { objects: [] } }),
+    [truss, lights, objects],
+  );
   const levels = useLevels(lights, patch);
   // The running effect is drawn as its sim has it: its volume where it is by the clock, and the lights it hits lit.
   const volumeOf = effects.find((f) => f.id === running?.id)?.volume;
@@ -153,14 +157,14 @@ function Stage({ truss, lights, patch }: { truss: Autosave; lights: Autosave; pa
   // The drawer lies over the bottom half.
   return (
     <div data-stage className="absolute inset-0">
-      <StageShow truss={stage.truss} lights={stage.lights} levels={levels} covered={0.5} nodes={nodes} onNodeMove={move} volume={volume} effect={effect} />
+      <StageShow truss={stage.truss} lights={stage.lights} objects={stage.objects} levels={levels} covered={0.5} nodes={nodes} onNodeMove={move} volume={volume} effect={effect} />
     </div>
   );
 }
 
 /** The stage in 3D, and over its bottom half a panel, named like those of the truss section, with a fader for every channel.
  * It slides in and out of the bottom of the page like a drawer; the bar on its top edge stays in view. */
-export function Programming({ truss, lights, patch, paths: saved, effects: savedEffects }: { truss: Autosave; lights: Autosave; patch: Autosave; paths: Autosave; effects: Autosave }) {
+export function Programming({ truss, lights, objects, patch, paths: saved, effects: savedEffects }: { truss: Autosave; lights: Autosave; objects: Autosave; patch: Autosave; paths: Autosave; effects: Autosave }) {
   // Only ever drawn in the browser, so it can start as it was left.
   const [open, setOpenNow] = useState(() => {
     try {
@@ -334,7 +338,7 @@ export function Programming({ truss, lights, patch, paths: saved, effects: saved
       <EffectsContext.Provider value={effectsApi}>
         <VolumeContext.Provider value={volumeApi}>
           <div className="relative flex min-h-0 flex-1 flex-col justify-end overflow-hidden">
-            <Stage truss={truss} lights={lights} patch={patch} />
+            <Stage truss={truss} lights={lights} objects={objects} patch={patch} />
             {/* Always the full height, so the faders are laid out once; it slides with a transform, which doesn't resize them. */}
             <div
               className={`relative flex h-1/2 shrink-0 flex-col border-t bg-background transition-transform duration-300 ease-out motion-reduce:transition-none ${open ? "" : "translate-y-[calc(100%-2.25rem)]"}`}
@@ -815,10 +819,10 @@ function Effects() {
 const components = { faders: Faders, paths: Paths, volumes: Volumes, effects: Effects };
 
 const Fader = memo(function Fader({ channel, function: fn }: { channel: number; function?: ChannelFunction }) {
-  // What is sent follows the effect as well as the fader, so the slider moves with an effect that is running.
+  // What is sent follows the effect as well as the fader (the last to write wins), so the slider moves with an effect that is running.
   const value = useSyncExternalStore(
     onOutput,
-    () => shownLevel(channel),
+    () => getLevel(channel),
     () => 0,
   );
   const active = useSyncExternalStore(
@@ -834,8 +838,6 @@ const Fader = memo(function Fader({ channel, function: fn }: { channel: number; 
   const change = (next: number) => {
     setLevel(channel, next);
     level.current = next;
-    // Dragging a channel up switches it on; it stays on until the button switches it off.
-    if (next > 0 && !isActive(channel)) setActive(channel, true);
   };
   /** The mouse wheel over the slider moves it: up raises it. Native, since a React wheel listener can't stop the page from scrolling. */
   useEffect(() => {
@@ -843,6 +845,7 @@ const Fader = memo(function Fader({ channel, function: fn }: { channel: number; 
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
+      if (!isActive(channel)) return;
       const step = Math.sign(-e.deltaY) * Math.max(1, Math.round(Math.abs(e.deltaY) / 10));
       const next = Math.min(255, Math.max(0, level.current + step));
       if (next !== level.current) change(next);
@@ -864,6 +867,7 @@ const Fader = memo(function Fader({ channel, function: fn }: { channel: number; 
           min={0}
           max={255}
           value={[value]}
+          disabled={!active}
           aria-label={t.channel(channel)}
           className="min-h-0 flex-1 justify-center"
           onValueChange={(next) => change(typeof next === "number" ? next : next[0])}

@@ -75,7 +75,7 @@ export function buildEffectSim(truss: TrussData, lights: LightsData, spec: Effec
   const levels: Record<string, number[]> = {};
   const rgb: Vec = [1, 3, 5].map((i) => parseInt(spec.color.slice(i, i + 2), 16)) as Vec;
   const emitters: { hit: Hit; centre: Vec; axes: Vec[]; half: Vec }[] = [];
-  for (const placed of restoreAll(truss, lights)) {
+  for (const placed of restoreAll(truss, lights, { objects: [] })) {
     const fixture = isLight(placed.piece) ? fixtureById(placed.piece.id) : undefined;
     if (!fixture) continue;
     const { profile } = fixture;

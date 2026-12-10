@@ -20,6 +20,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./3d": "./src/3d.ts",
+    "./placeable": "./src/placeable.ts",
     "./person": "./src/person/3d.ts"
   }
 }

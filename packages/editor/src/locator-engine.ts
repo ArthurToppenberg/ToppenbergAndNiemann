@@ -4,6 +4,7 @@
 
 import * as THREE from "three";
 import type { LightsData } from "@app/fixtures";
+import type { ObjectsData } from "@app/objects";
 import type { TrussData } from "@app/truss";
 import { isLight, posed, restoreAll } from "./design";
 import { createModels, createView } from "./drawing";
@@ -20,9 +21,9 @@ export type MountedLocator = { dispose: () => void };
  * Puts every piece in `scene`, the light `fixtureId` in the selected look, and says where the camera should
  * stand and look: null if there is no such light.
  */
-export function buildStage(scene: THREE.Scene, truss: TrussData, lights: LightsData, fixtureId: string) {
+export function buildStage(scene: THREE.Scene, truss: TrussData, lights: LightsData, objects: ObjectsData, fixtureId: string) {
   const models = createModels(scene);
-  const pieces = restoreAll(truss, lights);
+  const pieces = restoreAll(truss, lights, objects);
 
   let chosen: (typeof pieces)[number] | undefined;
   for (const p of pieces) {
@@ -48,12 +49,12 @@ export function buildStage(scene: THREE.Scene, truss: TrussData, lights: LightsD
 }
 
 /** Builds the stage in `host` with the light `fixtureId` highlighted and the camera on it. */
-export function mountLocator(host: HTMLElement, truss: TrussData, lights: LightsData, fixtureId: string): MountedLocator {
+export function mountLocator(host: HTMLElement, truss: TrussData, lights: LightsData, objects: ObjectsData, fixtureId: string): MountedLocator {
   const view = createView(host);
   const { scene, camera, controls } = view;
   let models: ReturnType<typeof buildStage>["models"] | undefined;
   try {
-    const stage = buildStage(scene, truss, lights, fixtureId);
+    const stage = buildStage(scene, truss, lights, objects, fixtureId);
     models = stage.models;
     if (stage.look) {
       controls.target.copy(stage.look.target);

@@ -17,7 +17,7 @@ const lights = {
 
 test("builds the whole stage and highlights one light", () => {
   const scene = new THREE.Scene();
-  const { models, look } = buildStage(scene, truss, lights, "b");
+  const { models, look } = buildStage(scene, truss, lights, { objects: [] }, "b");
   assert.ok(look);
   assert.ok(look.target.distanceTo(new THREE.Vector3(4000, 3000, -300)) < 600);
   assert.ok(look.position.distanceTo(look.target) > 2000);
@@ -36,13 +36,13 @@ test("builds the whole stage and highlights one light", () => {
 });
 
 test("an unknown id builds the stage with nothing highlighted", () => {
-  const { models, look } = buildStage(new THREE.Scene(), truss, lights, "nope");
+  const { models, look } = buildStage(new THREE.Scene(), truss, lights, { objects: [] }, "nope");
   assert.equal(look, null);
   models.dispose();
 });
 
 test("an id of a truss piece is not a light", () => {
-  const { models, look } = buildStage(new THREE.Scene(), truss, lights, "t0");
+  const { models, look } = buildStage(new THREE.Scene(), truss, lights, { objects: [] }, "t0");
   assert.equal(look, null);
   models.dispose();
 });

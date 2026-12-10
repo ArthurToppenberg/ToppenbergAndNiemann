@@ -1,6 +1,6 @@
 // The read-only 3D view the lights are programmed against: the whole stage as the editor draws it, but in a dim
 // room with haze, so what the lights do shows. Each emitter of a light throws a beam through the haze, lights the
-// floor and the truss like a spotlight, and glows. Nothing on the stage can be picked, moved or deleted here: the camera
+// floor like a spotlight, and glows. The truss and every object but the DJ booth are nearly black. Nothing on the stage can be picked, moved or deleted here: the camera
 // turns and zooms, and the only things that can be moved are the loose nodes of a path (setNodes), with X Y Z arrows on one of them. Browser only; show.tsx loads it with import(). The scene is in mm, y up.
 
 import * as THREE from "three";
@@ -10,6 +10,7 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { TransformControls } from "three/addons/controls/TransformControls.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { emitterColor, fixtureById, type Fixture, type LightsData } from "@app/fixtures";
+import { DJ_BOOTH_ID, type ObjectsData } from "@app/objects";
 import type { TrussData } from "@app/truss";
 import { isLight, restoreAll } from "./design";
 import { rememberCamera } from "./camera-memory";
@@ -185,14 +186,14 @@ type Emitter = { id: string; fixture: Fixture; index: number; beam: THREE.Mesh<T
  * Builds the stage in `host`. `covered` is how much of the bottom of `host` something is laid over, from 0 to 1:
  * the stage is put in the part that shows.
  */
-export function mountShow(host: HTMLElement, truss: TrussData, lights: LightsData, covered = 0, { onNodeMove }: ShowHandlers = {}): MountedShow {
+export function mountShow(host: HTMLElement, truss: TrussData, lights: LightsData, objects: ObjectsData, covered = 0, { onNodeMove }: ShowHandlers = {}): MountedShow {
   const view = createView(host);
   const { renderer, scene, camera, controls } = view;
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
   const models = createModels(scene, { outlines: false });
   const emitters: Emitter[] = [];
   const beamMaterials: THREE.ShaderMaterial[] = [];
-  /** Everything on the stage, starting with the DJ booth in the middle. */
+  /** Everything on the stage, starting with a space round the middle, where the DJ stands. */
   const stage = new THREE.Box3(new THREE.Vector3(-1000, 0, -600), new THREE.Vector3(1000, 1800, 600));
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(40000, 40000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#2b2822", roughness: 0.75 }));
 
@@ -206,8 +207,10 @@ export function mountShow(host: HTMLElement, truss: TrussData, lights: LightsDat
     floor.position.y = -2;
     scene.add(floor);
 
-    for (const p of restoreAll(truss, lights)) {
+    for (const p of restoreAll(truss, lights, objects)) {
       const group = models.add(p);
+      // The lights and the DJ booth stay as they are; the truss and every other object are nearly black, so the lights are the focus.
+      if (!isLight(p.piece) && p.piece.id !== DJ_BOOTH_ID) models.paint(group, "dim");
       stage.expandByObject(group);
       const fixture = isLight(p.piece) ? fixtureById(p.piece.id) : undefined;
       if (!fixture) continue;
@@ -286,11 +289,11 @@ export function mountShow(host: HTMLElement, truss: TrussData, lights: LightsDat
   let placing = false;
   let nodesShown = false;
   let volumeShown = false;
-  /** What is shown: what the faders send and, while an effect is shown, what it lights if that is more. */
+  /** What is shown: what the faders send and, while an effect is shown, what it lights. */
   let levels: Record<string, number[]> = {};
   let sent: Record<string, number[]> = {};
   let lit: Record<string, number[]> | null = null;
-  /** What `sent` and the effect give together, filled in again each frame. */
+  /** What the effect lights, filled in again each frame. */
   const mixed: Record<string, number[]> = {};
   const showLevels = () => {
     // A light that isn't patched sends nothing.
@@ -484,12 +487,11 @@ export function mountShow(host: HTMLElement, truss: TrussData, lights: LightsDat
     run.sim.pose(t, pose);
     planeAt.set(...pose.at);
     planeTurn.setFromUnitVectors(forward, direction.set(...pose.direction));
-    // The faders and the effect together: the higher of each channel, like the lights themselves.
+    // What the effect says, as it says it: nothing else has priority over it.
     const effect = run.sim.levels(t);
     for (const id in effect) {
-      const from = sent[id];
       const into = (mixed[id] ??= []);
-      for (let i = 0; i < effect[id].length; i++) into[i] = Math.max(effect[id][i], from?.[i] ?? 0);
+      for (let i = 0; i < effect[id].length; i++) into[i] = effect[id][i];
     }
     // A once-effect has gone its way and faded off when it is over: the volume stays where it ended, and the faders alone light the lights.
     const over = t >= run.sim.endsAt;

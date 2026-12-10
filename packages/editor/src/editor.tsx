@@ -7,11 +7,13 @@ import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMe
 import { cn } from "@app/ui/lib/utils";
 import type { EditorState, MountedEditor } from "./editor-engine";
 import { LIGHT_PIECES, type LightsData } from "@app/fixtures";
+import { NEW_UNIVERSE_OBJECTS, OBJECT_PIECES, OBJECT_STOCK, type ObjectsData } from "@app/objects";
 import { TRUSS_PIECES, type TrussData } from "@app/truss";
 import type { Turn, TurnKeys } from "./turn-hints";
 
 const NOTHING: TrussData = { pieces: [] };
 const NO_LIGHTS: LightsData = { fixtures: [] };
+const NO_OBJECTS: ObjectsData = { objects: [] };
 const NONE: Record<string, number> = {};
 const NONE_LEVELS: Record<string, number[]> = {};
 
@@ -19,7 +21,7 @@ const NONE_LEVELS: Record<string, number[]> = {};
 const EMITTERS_STORAGE = "tn-editor:emitters";
 
 /** What the toolbox can show. */
-const TOOLBOXES = { truss: TRUSS_PIECES, lights: LIGHT_PIECES };
+const TOOLBOXES = { truss: TRUSS_PIECES, lights: LIGHT_PIECES, objects: OBJECT_PIECES };
 
 /** The look of a keyboard key. */
 const KEY = "items-center justify-center border border-b-4 border-ink bg-bone text-ink";
@@ -113,10 +115,12 @@ export function StageEditorProvider({
   design: initialDesign = NOTHING,
   lightStock = NONE,
   lights: initialLights = NO_LIGHTS,
+  objects: initialObjects = NO_OBJECTS,
   levels = NONE_LEVELS,
   onLoad,
   onDesign,
   onLights,
+  onObjects,
   children,
 }: {
   labels: EditorLabels;
@@ -128,24 +132,28 @@ export function StageEditorProvider({
   lightStock?: Record<string, number>;
   /** The lights to start with, as `onLights` gave them. Read once. */
   lights?: LightsData;
+  /** The same for the objects. */
+  objects?: ObjectsData;
   /** What the emitters glow, while they are shown: the level (0-255) of each channel of each placed light, in the order of its profile, by the light's id. A light that isn't in it is grey. */
   levels?: Record<string, number[]>;
   /** Called once the starting design is built; false for whatever of it could not be. */
-  onLoad?: (complete: { truss: boolean; lights: boolean }) => void;
+  onLoad?: (complete: { truss: boolean; lights: boolean; objects: boolean }) => void;
   /** Called with the design on screen, once loaded and after every change. */
   onDesign?: (design: TrussData) => void;
   /** The same for the lights. */
   onLights?: (lights: LightsData) => void;
+  /** The same for the objects. */
+  onObjects?: (objects: ObjectsData) => void;
   children: ReactNode;
 }) {
   /** What a view that mounts builds: the starting design, then whatever was last on screen. */
-  const latest = useRef({ design: initialDesign, lights: initialLights });
+  const latest = useRef({ design: initialDesign, lights: initialLights, objects: initialObjects });
   const firstLoad = useRef(onLoad);
   const editor = useRef<MountedEditor>(null);
   const turnKeys = useRef<TurnKeys>({});
   const endKeys = useRef<HTMLElement[]>([]);
   const [host, setHost] = useState<HTMLDivElement | null>(null);
-  const [state, setState] = useState<EditorState>({ tool: null, selected: false, joined: false, floating: false, left: {}, design: NOTHING, lights: NO_LIGHTS, blocked: null });
+  const [state, setState] = useState<EditorState>({ tool: null, selected: false, joined: false, floating: false, left: {}, design: NOTHING, lights: NO_LIGHTS, objects: NO_OBJECTS, blocked: null });
   const [emitters, showEmitters] = useState(false);
   /** What a view that mounts starts with. */
   const emittersShown = useRef(false);
@@ -164,16 +172,16 @@ export function StageEditorProvider({
       .then(({ mountEditor }) => {
         if (cancelled) return;
         const changed = (next: EditorState) => {
-          latest.current = { design: next.design, lights: next.lights };
+          latest.current = { design: next.design, lights: next.lights, objects: next.objects };
           setState(next);
         };
-        const { design, lights } = latest.current;
-        editor.current = mountEditor(host, { ...stock, ...lightStock }, turnKeys.current, endKeys.current, changed, design, lights);
+        const { design, lights, objects } = latest.current;
+        editor.current = mountEditor(host, { ...stock, ...lightStock, ...OBJECT_STOCK }, turnKeys.current, endKeys.current, changed, design, lights, objects);
         editor.current.setLevels(levelsNow.current);
         editor.current.showEmitters(emittersShown.current);
         editor.current.setMirror(mirrored.current);
         setPreviews(editor.current.previews);
-        firstLoad.current?.({ truss: editor.current.complete, lights: editor.current.lightsComplete });
+        firstLoad.current?.({ truss: editor.current.complete, lights: editor.current.lightsComplete, objects: editor.current.objectsComplete });
         firstLoad.current = undefined;
         setStatus("ready");
       })
@@ -197,6 +205,10 @@ export function StageEditorProvider({
   useEffect(() => {
     if (status === "ready") onLights?.(state.lights);
   }, [state.lights, status, onLights]);
+
+  useEffect(() => {
+    if (status === "ready") onObjects?.(state.objects);
+  }, [state.objects, status, onObjects]);
 
   const setTool = useCallback((id: string | null) => editor.current?.setTool(id), []);
   const detach = useCallback(() => editor.current?.detach(), []);
@@ -288,7 +300,7 @@ export function StageToolbox({ kind = "truss", className }: { kind?: keyof typeo
               <span className="block h-16 w-24 max-w-full" />
             )}
             {piece.name}
-            {piece.id in state.left && (
+            {Number.isFinite(state.left[piece.id]) && (
               <span className="text-xs opacity-70">
                 {state.left[piece.id]} {labels.left}
               </span>
@@ -401,7 +413,7 @@ export function StageEditor({ labels, stock }: { labels: EditorLabels; stock: Re
   }, []);
 
   return (
-    <StageEditorProvider labels={labels} stock={stock}>
+    <StageEditorProvider labels={labels} stock={stock} objects={NEW_UNIVERSE_OBJECTS}>
       <main className="fixed inset-0 z-[60] flex bg-background">
         <aside className="flex w-36 shrink-0 flex-col gap-2 overflow-y-auto overscroll-contain bg-card p-2 sm:w-56 sm:p-3">
           <h1 className="font-display text-xl font-bold">{labels.toolbox}</h1>
