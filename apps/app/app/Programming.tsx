@@ -828,7 +828,9 @@ const Fader = memo(function Fader({ channel, function: fn }: { channel: number; 
   );
   const slider = useRef<HTMLDivElement>(null);
   const level = useRef(value);
-  level.current = value;
+  useEffect(() => {
+    level.current = value;
+  }, [value]);
   const change = (next: number) => {
     setLevel(channel, next);
     level.current = next;
