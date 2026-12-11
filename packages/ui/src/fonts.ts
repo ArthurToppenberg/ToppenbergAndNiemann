@@ -1,4 +1,4 @@
-import { Hanken_Grotesk, Libre_Franklin, Source_Serif_4 } from "next/font/google";
+import { Hanken_Grotesk, Libre_Franklin, Michroma, Source_Serif_4 } from "next/font/google";
 
 // Hanken Grotesk is only for the logo name-plate, which keeps its original lettering.
 const hanken = Hanken_Grotesk({
@@ -19,5 +19,13 @@ const sourceSerif = Source_Serif_4({
   style: ["normal", "italic"],
 });
 
+// Wide, squared-off lettering in the style of Eurostile, for the frame counter of the 3D views.
+const michroma = Michroma({
+  variable: "--font-michroma",
+  subsets: ["latin"],
+  weight: "400",
+  preload: false,
+});
+
 /** Goes on <body>: defines the font variables styles/tn.css uses. */
-export const fontVariables = `${hanken.variable} ${franklin.variable} ${sourceSerif.variable}`;
+export const fontVariables = `${hanken.variable} ${franklin.variable} ${sourceSerif.variable} ${michroma.variable}`;

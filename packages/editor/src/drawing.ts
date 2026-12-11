@@ -6,7 +6,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { OBJECT_MODELS } from "@app/objects/placeable";
 import { FIXTURES, emitterColor } from "@app/fixtures";
 import { LIGHT_MODELS } from "@app/fixtures/3d";
-import { createRenderer, disposeMeshes, studioLights } from "@app/render/3d";
+import { createFpsMeter, createRenderer, disposeMeshes, studioLights } from "@app/render/3d";
 import { TRUSS_KINDS } from "@app/truss";
 import { buildRig as build, trussModel, type Model3D } from "@app/truss/3d";
 import { EMITTER_DEPTH, PIECES, posed, type Piece, type Placed } from "./design";
@@ -26,6 +26,7 @@ export function createView(host: HTMLElement) {
   const canvas = renderer.domElement;
   canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;touch-action:none";
   host.appendChild(canvas);
+  const fps = createFpsMeter(host);
 
   const scene = new THREE.Scene();
   const lights = studioLights();
@@ -51,7 +52,12 @@ export function createView(host: HTMLElement) {
     /** The studio lights and the floor grid, for a view that wants them another way. */
     lights,
     grid,
-    render: () => renderer.render(scene, camera),
+    render: () => {
+      renderer.render(scene, camera);
+      fps.frame();
+    },
+    /** Counts a picture drawn by something other than `render`, such as a composer. */
+    frame: fps.frame,
     resize(w: number, h: number) {
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
@@ -68,6 +74,7 @@ export function createView(host: HTMLElement) {
       return raycaster.ray;
     },
     dispose() {
+      fps.dispose();
       renderer.dispose();
       canvas.remove();
     },

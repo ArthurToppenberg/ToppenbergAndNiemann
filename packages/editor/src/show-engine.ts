@@ -283,6 +283,7 @@ export function mountShow(host: HTMLElement, truss: TrussData, lights: LightsDat
     }
     camera.updateMatrixWorld();
     composer.render();
+    view.frame();
   };
 
   /** The haze, beams and glow are off while a path is being placed or a volume is shown. */
