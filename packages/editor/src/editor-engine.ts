@@ -1,6 +1,5 @@
 // The truss editor's 3D view: place pieces on the floor or onto the open end of another piece,
-// select them, drag them along one axis at a time, turn them and delete them. Joined pieces move as one, and a piece joined
-// to nothing is red (the first one aside). When no piece touches the floor, the whole design can be
+// select them, drag them along one axis at a time, turn them and delete them. Joined pieces move as one. When no piece touches the floor, the whole design can be
 // moved down onto it. A piece being placed on the floor can be turned around all
 // three axes with I J K L U O, and a snapped one spun around its joint with R; curved arrows show
 // which way. A selected piece turns with the same keys and arrows, about its own middle, taking what is
@@ -272,13 +271,10 @@ export function mountEditor(
     const chosen = pieces.find((p) => p.id === selected);
     const assembly = chosen ? assemblyOf(chosen, pieces) : new Set<Placed>();
     const moving = chosen ? movedWith(chosen, pieces) : new Set<Placed>();
-    // The first truss piece is never loose, and neither is a light.
-    const first = pieces.find((p) => isTruss(p.piece));
     pieces.forEach((p) => {
       const group = models.add(p);
       if (p === chosen) models.paint(group, "selected");
       else if (moving.has(p)) models.paint(group, "joined");
-      else if (p !== first && isTruss(p.piece) && assemblyOf(p, pieces).size === 1) models.paint(group, "loose");
       // The box, the arrows and the centre point sit on the piece that was clicked.
       if (p === chosen) {
         models.select(group);

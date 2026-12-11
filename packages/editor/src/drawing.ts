@@ -18,7 +18,6 @@ const MODELS: Record<string, Model3D<never>> = { ...Object.fromEntries(TRUSS_KIN
 const buildRig = (parts: Parameters<typeof build>[0]) => build(parts, MODELS);
 
 const SIGNAL = "#f5c242";
-const LOOSE = "#e5383b";
 
 /** The canvas in `host`, the floor, and the camera that can be turned around it. */
 export function createView(host: HTMLElement) {
@@ -151,7 +150,6 @@ export function createModels(scene: THREE.Scene, { outlines = true }: { outlines
   // joined to it (and moves with it) turns a duller yellow.
   const looks = {
     ghost: new THREE.MeshBasicMaterial({ color: SIGNAL, transparent: true, opacity: 0.4, depthWrite: false }),
-    loose: new THREE.MeshStandardMaterial({ color: LOOSE, emissive: LOOSE, emissiveIntensity: 0.35 }),
     selected: new THREE.MeshStandardMaterial({ color: SIGNAL, emissive: SIGNAL, emissiveIntensity: 0.6 }),
     joined: new THREE.MeshStandardMaterial({ color: "#8a6d24", roughness: 0.6 }),
     /** Nearly black, to take a piece out of the picture while leaving its shape. */
