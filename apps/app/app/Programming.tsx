@@ -64,10 +64,6 @@ const cellAt = (x: number, y: number): Drag["over"] => {
 
 const EffectsContext = createContext<{
   effects: Effect[];
-  /** The effect that is selected (its row is highlighted). */
-  selected: number | null;
-  select: (id: number) => void;
-  deselect: () => void;
   /** The effect that is running, and the only one: previewed in the scene, or `live`, with the lights really driven. It is kept outside the page (`effectRunner`), so a live one goes on while another section is open. It runs until it is stopped, or it has gone once if it is live. */
   running: Running | null;
   /** Starts the effect in the scene only, or live. Does nothing for one that has no path with two points placed and no volume. */
@@ -81,9 +77,6 @@ const EffectsContext = createContext<{
   show: (tab: "paths" | "volumes") => void;
 }>({
   effects: [],
-  selected: null,
-  select: () => {},
-  deselect: () => {},
   running: null,
   preview: () => {},
   play: () => {},
@@ -211,7 +204,6 @@ export function Programming({ truss, lights, objects, patch, paths: saved, effec
   };
   const effects = effectsData.effects;
   const [emitterData, setEmitterData] = useState<{ next: number; emitters: Emitter[] }>({ next: 0, emitters: [] });
-  const [picked, setPicked] = useState<number | null>(null);
   const running = useSyncExternalStore(effectRunner.subscribe, effectRunner.get, () => null);
   const [selected, setSelected] = useState<Selected | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -307,9 +299,6 @@ export function Programming({ truss, lights, objects, patch, paths: saved, effec
   const effectsApi = useMemo(
     () => ({
       effects,
-      selected: picked,
-      select: (id: number) => setPicked(id),
-      deselect: () => setPicked(null),
       running,
       preview: (id: number) => start(id, false),
       play: (id: number) => start(id, true),
@@ -323,7 +312,7 @@ export function Programming({ truss, lights, objects, patch, paths: saved, effec
       show: (tab: "paths" | "volumes") => dock.current?.getPanel(tab)?.api.setActive(),
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [effects, picked, running],
+    [effects, running],
   );
   const pathsApi = useMemo(
     () => ({
@@ -677,7 +666,7 @@ function Emitters() {
 }
 
 /** A time in seconds (what an effect takes, or how long it fades off), typed over in place, with an icon beside it. What is typed is only kept while it is a time that can be used; it is marked while it isn't, and the time that is kept comes back when the cell is left. */
-function TimeCell({ time, label, icon: Icon, onChange }: { time: number; label: string; icon: LucideIcon; onChange: (time: number) => void }) {
+function TimeCell({ time, label, icon: Icon, width = "w-14", onChange }: { time: number; label: string; icon: LucideIcon; width?: string; onChange: (time: number) => void }) {
   const [draft, setDraft] = useState<string | null>(null);
   const shown = draft ?? String(time);
   const ok = (text: string) => text.trim() !== "" && Number(text) > 0 && Number(text) <= MAX_TIME;
@@ -706,7 +695,7 @@ function TimeCell({ time, label, icon: Icon, onChange }: { time: number; label: 
     <div ref={cell} className="flex items-center pl-2 text-muted-foreground">
       <Icon aria-hidden className="size-4 shrink-0" />
       <Input
-        className="h-8 w-14 rounded-none border-0 bg-transparent px-1 text-center text-foreground shadow-none dark:bg-transparent"
+        className={`h-8 ${width} rounded-none border-0 bg-transparent px-1 text-center text-foreground shadow-none dark:bg-transparent`}
         type="number"
         min={0}
         max={MAX_TIME}
@@ -726,7 +715,7 @@ function TimeCell({ time, label, icon: Icon, onChange }: { time: number; label: 
 }
 
 /** The cell of an effect that takes a path or a volume dragged from its tab. While one is dragged every cell of its kind shows it can take it, and the one it is over shows it will. Pressing it shows the tab to drag from. */
-function DropCell({ effect, kind, name, onClear }: { effect: number; kind: "path" | "volume"; name?: string; onClear: () => void }) {
+function DropCell({ effect, kind, name, onClear, children }: { effect: number; kind: "path" | "volume"; name?: string; onClear: () => void; children?: ReactNode }) {
   const { drag } = useContext(PathsContext);
   const { show } = useContext(EffectsContext);
   const Icon = kind === "path" ? Route : Box;
@@ -739,25 +728,29 @@ function DropCell({ effect, kind, name, onClear }: { effect: number; kind: "path
       data-drop-kind={kind}
       className={`border border-border p-0 group relative ${drag?.kind === kind ? (drag.over?.effect === effect && drag.over.kind === kind ? "bg-sky-500/50" : "bg-sky-500/15") : ""}`}
     >
-      <button
-        type="button"
-        aria-label={label}
-        title={hint}
-        className="flex h-8 w-32 items-center justify-center font-bold outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
-        onClick={() => show(kind === "path" ? "paths" : "volumes")}
-      >
-        {name ? (
-          <span className="flex items-center gap-1.5">
-            <Icon aria-hidden className="size-4" />
-            {name}
-          </span>
-        ) : (
-          <span className="flex items-center gap-1.5 font-normal text-muted-foreground">
-            {label}
-            <Import aria-hidden className="size-4" />
-          </span>
-        )}
-      </button>
+      <div className="flex flex-col">
+        <button
+          type="button"
+          aria-label={label}
+          title={hint}
+          className="flex h-8 w-full min-w-32 items-center justify-center font-bold outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+          onClick={() => show(kind === "path" ? "paths" : "volumes")}
+        >
+          {name ? (
+            <span className="flex items-center gap-1.5">
+              <Icon aria-hidden className="size-4" />
+              {name}
+            </span>
+          ) : (
+            <span className="flex items-center gap-1.5 font-normal text-muted-foreground">
+              {label}
+              <Import aria-hidden className="size-4" />
+            </span>
+          )}
+        </button>
+        {/* What belongs to the one dropped here, underneath it. */}
+        {children && <div className="flex border-t border-border">{children}</div>}
+      </div>
       {/* Over one that is set: takes it off the effect again. What was taken off stays. */}
       {name && !drag && (
         <button
@@ -776,14 +769,13 @@ function DropCell({ effect, kind, name, onClear }: { effect: number; kind: "path
 
 /** The right half of the page: the effects made so far as a table like the paths, one row each. The path and volume cells take what is dragged from the Paths and Volumes tabs. */
 function Effects() {
-  const { effects, selected, select, deselect, running, preview, play, stop, add, change } = useContext(EffectsContext);
+  const { effects, running, preview, play, stop, add, change } = useContext(EffectsContext);
   const { paths } = useContext(PathsContext);
   const cell = "border border-border p-0";
   return (
     <div className="relative size-full">
       <Bin kind="effect" />
-      {/* A click beside the table lets the selected effect go. */}
-      <div className="flex size-full flex-col gap-2 overflow-auto p-2" onClick={(ev) => ev.target === ev.currentTarget && deselect()}>
+      <div className="flex size-full flex-col gap-2 overflow-auto p-2">
         <Button variant="ghost" size="icon-sm" className="self-start" aria-label={t.add} title={t.add} onClick={add}>
           <Plus aria-hidden />
         </Button>
@@ -792,16 +784,42 @@ function Effects() {
             {effects.map((e) => {
               const path = paths.find((p) => p.id === e.pathId);
               return (
-                <tr key={e.id} className={selected === e.id ? "bg-sky-500/20" : ""} onClick={() => select(e.id)}>
+                <tr key={e.id}>
                   <HandleCell kind="effect" id={e.id} />
                   <HeadCell kind="effect" id={e.id} header>
                     <NameCell name={e.name} taken={(name) => !nameFree(effects, name, e.id)} onRename={(name) => nameFree(effects, name, e.id) && change(e.id, { name: name.trim() })} />
                   </HeadCell>
-                  <DropCell effect={e.id} kind="path" name={path?.name} onClear={() => change(e.id, { pathId: null })} />
+                  <DropCell effect={e.id} kind="path" name={path?.name} onClear={() => change(e.id, { pathId: null })}>
+                    <TimeCell time={e.time} label={t.time} icon={Timer} width="w-10" onChange={(time) => change(e.id, { time })} />
+                    {/* On: the path is cut down to the part between the first and the last emitter, so it starts at the first one. */}
+                    <button
+                      type="button"
+                      aria-pressed={e.trim}
+                      aria-label={t.trim}
+                      title={t.trim}
+                      className={`flex h-8 w-10 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring/60 ${e.trim ? "bg-sky-500/40 text-foreground" : "text-muted-foreground hover:bg-sky-500/10"}`}
+                      onClick={() => change(e.id, { trim: !e.trim })}
+                    >
+                      <Scissors aria-hidden className="size-4" />
+                    </button>
+                    {/* Pressing goes on to the next: an arrow to a stop runs through once, the loop arrows start again, the arrows both ways go back and forth. */}
+                    <button
+                      type="button"
+                      aria-label={t.modes[e.mode]}
+                      title={t.modes[e.mode]}
+                      className={`flex h-8 w-10 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring/60 ${e.mode !== "once" ? "bg-sky-500/40 text-foreground" : "text-muted-foreground hover:bg-sky-500/10"}`}
+                      onClick={() => change(e.id, { mode: MODES[(MODES.indexOf(e.mode) + 1) % MODES.length] })}
+                    >
+                      {e.mode === "once" ? (
+                        <ArrowRightToLine aria-hidden className="size-4" />
+                      ) : e.mode === "repeat" ? (
+                        <Repeat aria-hidden className="size-4" />
+                      ) : (
+                        <ArrowLeftRight aria-hidden className="size-4" />
+                      )}
+                    </button>
+                  </DropCell>
                   <DropCell effect={e.id} kind="volume" name={e.volume && t.volumeNames[e.volume]} onClear={() => change(e.id, { volume: undefined })} />
-                  <td className={cell}>
-                    <TimeCell time={e.time} label={t.time} icon={Timer} onChange={(time) => change(e.id, { time })} />
-                  </td>
                   <td className={cell}>
                     <TimeCell time={e.fade} label={t.fade} icon={Hourglass} onChange={(fade) => change(e.id, { fade })} />
                   </td>
@@ -817,48 +835,14 @@ function Effects() {
                     />
                   </td>
                   <td className={cell}>
-                    {/* On: the path is cut down to the part between the first and the last emitter, so it starts at the first one. */}
-                    <button
-                      type="button"
-                      aria-pressed={e.trim}
-                      aria-label={t.trim}
-                      title={t.trim}
-                      className={`flex h-8 w-12 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring/60 ${e.trim ? "bg-sky-500/40 text-foreground" : "text-muted-foreground hover:bg-sky-500/10"}`}
-                      onClick={() => change(e.id, { trim: !e.trim })}
-                    >
-                      <Scissors aria-hidden className="size-4" />
-                    </button>
-                  </td>
-                  <td className={cell}>
-                    {/* Pressing goes on to the next: an arrow to a stop runs through once, the loop arrows start again, the arrows both ways go back and forth. */}
-                    <button
-                      type="button"
-                      aria-label={t.modes[e.mode]}
-                      title={t.modes[e.mode]}
-                      className={`flex h-8 w-14 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring/60 ${e.mode !== "once" ? "bg-sky-500/40 text-foreground" : "text-muted-foreground hover:bg-sky-500/10"}`}
-                      onClick={() => change(e.id, { mode: MODES[(MODES.indexOf(e.mode) + 1) % MODES.length] })}
-                    >
-                      {e.mode === "once" ? (
-                        <ArrowRightToLine aria-hidden className="size-4" />
-                      ) : e.mode === "repeat" ? (
-                        <Repeat aria-hidden className="size-4" />
-                      ) : (
-                        <ArrowLeftRight aria-hidden className="size-4" />
-                      )}
-                    </button>
-                  </td>
-                  <td className={cell}>
-                    {/* Preview shows the effect in the scene only, play drives the lights. Neither stops by itself while it goes on: stop does, and flashes while there is something to stop. None of them selects the row. */}
+                    {/* Preview shows the effect in the scene only, play drives the lights. Neither stops by itself while it goes on: stop does, and flashes while there is something to stop. */}
                     <div className="flex">
                       <button
                         type="button"
                         aria-label={t.preview}
                         title={t.preview}
                         className="flex h-8 w-10 items-center justify-center text-muted-foreground outline-none hover:bg-sky-500/15 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
-                        onClick={(ev) => {
-                          ev.stopPropagation();
-                          preview(e.id);
-                        }}
+                        onClick={() => preview(e.id)}
                       >
                         <Eye aria-hidden className="size-4" />
                       </button>
@@ -869,10 +853,7 @@ function Effects() {
                         title={t.play}
                         disabled={running?.id === e.id && running.live}
                         className="flex h-8 w-10 items-center justify-center text-green-500 outline-none hover:bg-green-500/15 focus-visible:ring-2 focus-visible:ring-ring/60 disabled:pointer-events-none disabled:text-muted-foreground/40"
-                        onClick={(ev) => {
-                          ev.stopPropagation();
-                          play(e.id);
-                        }}
+                        onClick={() => play(e.id)}
                       >
                         <Play aria-hidden className="size-4 fill-current" />
                       </button>
@@ -881,10 +862,7 @@ function Effects() {
                         aria-label={t.stop}
                         title={t.stop}
                         className={`flex h-8 w-10 items-center justify-center text-red-500 outline-none hover:bg-red-500/15 focus-visible:ring-2 focus-visible:ring-ring/60 ${running?.id === e.id ? "animate-[pulse_0.7s_ease-in-out_infinite] bg-red-500/30" : ""}`}
-                        onClick={(ev) => {
-                          ev.stopPropagation();
-                          if (running?.id === e.id) stop();
-                        }}
+                        onClick={() => running?.id === e.id && stop()}
                       >
                         <Square aria-hidden className="size-4 fill-current" />
                       </button>
