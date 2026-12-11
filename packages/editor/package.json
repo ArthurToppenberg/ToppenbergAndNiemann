@@ -30,6 +30,7 @@
   "exports": {
     ".": "./src/editor.tsx",
     "./copy": "./src/editor-copy.ts",
+    "./curve": "./src/curve.ts",
     "./effect-sim": "./src/effect-sim.ts",
     "./locator": "./src/locator.tsx",
     "./node-colors": "./src/node-colors.ts",

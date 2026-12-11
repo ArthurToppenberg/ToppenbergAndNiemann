@@ -2,12 +2,7 @@
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { LucideIcon } from "lucide-react";
-
-/** A point of a curve: `x` is how far into the duration (0 to 1), `y` the intensity (0 to 1). */
-export type CurvePoint = { x: number; y: number };
-
-/** The curve of an emitter: always three points. The first is where it starts when the volume hits the emitter (at the start of the duration), the second is where it goes to and stays while the volume is in contact, and the third is the end of the duration, reached once the volume lets go. */
-export type Curve = [CurvePoint, CurvePoint, CurvePoint];
+import { between, type Curve, type CurvePoint } from "@app/editor/curve";
 
 /** The drawing is W by H, with PAD round it so the points on the edges aren't cut off. */
 const W = 320;
@@ -27,11 +22,11 @@ const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const px = (x: number) => PAD + x * (W - 2 * PAD);
 const py = (y: number) => PAD_TOP + (1 - y) * (H - PAD_TOP - PAD_BOTTOM);
 
-/** The smooth stretch from one point to the next: it leaves the first level and arrives at the second level, flat at both ends. */
+/** The smooth stretch from one point to the next, as straight pieces. */
 function stretch(a: CurvePoint, b: CurvePoint): CurvePoint[] {
   return Array.from({ length: STEPS + 1 }, (_, i) => {
-    const t = i / STEPS;
-    return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t * t * (3 - 2 * t) };
+    const x = a.x + ((b.x - a.x) * i) / STEPS;
+    return { x, y: between(a, b, x) };
   });
 }
 

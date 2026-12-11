@@ -4,6 +4,7 @@ import { NEW_UNIVERSE_OBJECTS, parseObjectsData } from "@app/objects";
 import { parseTrussData } from "@app/truss";
 import { parsePatchData } from "./patch.ts";
 import { parseEffectsData } from "./effects.ts";
+import { parseEmittersData } from "./emitters.ts";
 import { parsePathsData } from "./paths.ts";
 
 export const PARTS = {
@@ -13,6 +14,7 @@ export const PARTS = {
   patch: { empty: { fixtures: [] }, parse: parsePatchData },
   paths: { empty: { next: 0, paths: [] }, parse: parsePathsData },
   effects: { empty: { next: 0, effects: [] }, parse: parseEffectsData },
+  emitters: { empty: { next: 0, emitters: [] }, parse: parseEmittersData },
 };
 
 export type Part = keyof typeof PARTS;

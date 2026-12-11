@@ -7,6 +7,7 @@
 // across the path, so it meets an emitter at the distance along the path where it first touches the emitter's box
 // (and goes through it by the box's far side). Everything after that is arithmetic on the time.
 
+import { curveAt, type Curve } from "./curve";
 import { emitterFunctions } from "./emitter-functions";
 import { EMITTER_DEPTH, isLight, posed, restoreAll } from "./design";
 import { fixtureById, type LightsData } from "@app/fixtures";
@@ -22,9 +23,8 @@ export type EffectSpec = {
   /** Seconds the volume takes along the whole path (shortened by `trim`). */
   time: number;
   mode: EffectMode;
-  /** What a hit emitter shows, #rrggbb, and how long it then takes to fade off, in seconds. */
-  color: string;
-  fade: number;
+  /** What a light does when the volume hits it: its curve (intensity over `duration` seconds) and the colour it shows, #rrggbb. */
+  emitter: { duration: number; color: string; curve: Curve };
   /** The path is cut down to the part from the near edge of the first emitter the volume meets to the far edge of the last. */
   trim: boolean;
 };
@@ -41,9 +41,6 @@ export type EffectSim = {
   levels: (t: number) => Record<string, number[]>;
 };
 
-/** How long an emitter keeps its full colour after it was hit, in seconds. */
-export const HOLD = 0.3;
-
 type Vec = [number, number, number];
 const sub = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a: Vec, b: Vec) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -53,8 +50,8 @@ const length = (a: Vec) => Math.hypot(a[0], a[1], a[2]);
 type Hit = {
   /** Where in the light's levels each of its colours goes: 0 red, 1 green, 2 blue, 3 dimmer. */
   slots: { into: number[]; at: number; kind: 0 | 1 | 2 | 3 }[];
-  /** Each time the volume meets it, as a part of the way along the path (0 to 1). */
-  meets: number[];
+  /** Each time the volume goes through it, from where it meets it to where it has gone through it, as parts of the way along the path (0 to 1). */
+  passes: { enter: number; leave: number }[];
 };
 
 /** The sim of `spec` on this stage, or null if the path has no two points apart to go between. */
@@ -73,7 +70,7 @@ export function buildEffectSim(truss: TrussData, lights: LightsData, spec: Effec
 
   // Every emitter of every placed light: where it is, how far it reaches along a direction, and which channels it lights.
   const levels: Record<string, number[]> = {};
-  const rgb: Vec = [1, 3, 5].map((i) => parseInt(spec.color.slice(i, i + 2), 16)) as Vec;
+  const rgb: Vec = [1, 3, 5].map((i) => parseInt(spec.emitter.color.slice(i, i + 2), 16)) as Vec;
   const emitters: { hit: Hit; centre: Vec; axes: Vec[]; half: Vec }[] = [];
   for (const placed of restoreAll(truss, lights, { objects: [] })) {
     const fixture = isLight(placed.piece) ? fixtureById(placed.piece.id) : undefined;
@@ -97,7 +94,7 @@ export function buildEffectSim(truss: TrussData, lights: LightsData, spec: Effec
         return kind === undefined ? [] : [{ into, at: number - 1, kind }];
       });
       emitters.push({
-        hit: { slots, meets: [] },
+        hit: { slots, passes: [] },
         centre: [position.x + local[0], position.y + local[1], position.z + local[2]],
         axes,
         half: [emitter.size[0] / 2, emitter.size[1] / 2, EMITTER_DEPTH / 2],
@@ -124,29 +121,41 @@ export function buildEffectSim(truss: TrussData, lights: LightsData, spec: Effec
     if (last - first >= 1) [start, end] = [first, last];
   }
   const way = end - start;
-  for (const { emitter, from } of touches) emitter.hit.meets.push((from - start) / way);
+  for (const { emitter, from, to } of touches) emitter.hit.passes.push({ enter: (from - start) / way, leave: (to - start) / way });
 
-  const { time, mode, fade } = spec;
+  const { time, mode } = spec;
+  const { duration, curve } = spec.emitter;
+  /** How long into the duration the curve goes before it holds, while the volume is in contact. */
+  const hold = curve[1].x * duration;
   const hits = emitters.map((e) => e.hit);
-  // Over when the volume has gone its way and the last emitter has faded off.
-  const endsAt = mode === "once" ? Math.max(time, ...hits.flatMap((h) => h.meets.map((f) => f * time + HOLD + fade))) : Infinity;
+  /** How long the curve takes once the volume has been in contact for `contact` seconds: the time in contact over the hold is spent waiting. */
+  const lasts = (contact: number) => duration + Math.max(0, contact - hold);
+  // Over when the volume has gone its way and the last emitter has played its curve. An emitter whose curve ends above 0 stays lit, so it is never over.
+  const endsAt =
+    mode === "once" && curve[2].y === 0
+      ? Math.max(time, ...hits.flatMap((h) => h.passes.map((p) => p.enter * time + lasts((p.leave - p.enter) * time))))
+      : Infinity;
 
   /** How far along its way the volume is at `t`, from 0 to 1. */
   const progress = (t: number) => {
     const turns = t / time;
     return mode === "repeat" ? turns % 1 : mode === "pingpong" ? 1 - Math.abs((turns % 2) - 1) : Math.min(turns, 1);
   };
-  /** When the emitter was last hit at or before `t`, in seconds, or -Infinity. */
-  const lastHit = (meets: number[], t: number) => {
+  /** The latest time at or before `t` that the volume went into the emitter, and how many seconds it was in contact then. `enter` is -Infinity if it hasn't yet. */
+  const lastHit = (passes: Hit["passes"], t: number) => {
     const period = mode === "once" ? Infinity : mode === "repeat" ? time : 2 * time;
-    let latest = -Infinity;
-    for (const f of meets) {
-      // Going: after f of the time. Coming back, in ping pong: after 2 - f.
-      for (const phase of mode === "pingpong" ? [f * time, (2 - f) * time] : [f * time]) {
-        if (t >= phase) latest = Math.max(latest, period === Infinity ? phase : phase + period * Math.floor((t - phase) / period));
+    let enter = -Infinity;
+    let contact = 0;
+    for (const { enter: a, leave: b } of passes) {
+      // Going: from a to b of the time. Coming back, in ping pong, the way through is turned round: from 2 - b to 2 - a.
+      for (const [from, to] of mode === "pingpong" ? [[a, b], [2 - b, 2 - a]] : [[a, b]]) {
+        const phase = from * time;
+        if (t < phase) continue;
+        const at = period === Infinity ? phase : phase + period * Math.floor((t - phase) / period);
+        if (at > enter) [enter, contact] = [at, (to - from) * time];
       }
     }
-    return latest;
+    return { enter, contact };
   };
 
   return {
@@ -168,11 +177,16 @@ export function buildEffectSim(truss: TrussData, lights: LightsData, spec: Effec
     },
     levels(t) {
       for (const id in levels) levels[id].fill(0);
-      for (const { meets, slots } of hits) {
-        const since = t - lastHit(meets, t);
-        const bright = since < HOLD ? 1 : Math.max(0, 1 - (since - HOLD) / fade);
-        if (!(bright > 0)) continue;
-        for (const { into, at, kind } of slots) into[at] = kind === 3 ? 255 : Math.round(rgb[kind] * bright);
+      for (const { passes, slots } of hits) {
+        const { enter, contact } = lastHit(passes, t);
+        // Not hit yet: left as it is.
+        if (enter === -Infinity) continue;
+        // The curve plays from the hit, waits at its second point while the volume is in contact, and plays on once it has let go.
+        const since = t - enter;
+        const played = since - Math.max(0, Math.min(since, contact) - hold);
+        const intensity = curveAt(curve, played / duration);
+        // Only the colours are scaled. The dimmer channel isn't driven by an effect (kind 3).
+        for (const { into, at, kind } of slots) if (kind !== 3) into[at] = Math.round(rgb[kind] * intensity);
       }
       return levels;
     },

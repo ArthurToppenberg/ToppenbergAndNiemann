@@ -3,7 +3,7 @@
 import { createContext, memo, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
 import { DockviewReact, themeDark, type DockviewApi } from "dockview-react";
 import "dockview-react/dist/styles/dockview.css";
-import { ArrowLeftRight, ArrowRightToLine, ChevronDown, ChevronUp, Box, Flag, GripVertical, Eye, Hourglass, Import, Link2, LogIn, Play, Plus, Repeat, Route, Scissors, Square, Timer, Trash2 } from "lucide-react";
+import { ArrowLeftRight, ArrowRightToLine, ChevronDown, ChevronUp, Box, Flag, GripVertical, Eye, Import, Link2, LogIn, Play, Plus, Repeat, Route, Scissors, Square, Timer, Trash2, Zap } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ChannelFunction } from "@app/fixtures";
 import { nodeColor } from "@app/editor/node-colors";
@@ -22,11 +22,12 @@ import { channelOwners, lightsOf, type Light } from "../lib/lights.ts";
 import { effectRunner, type Running } from "../lib/effect-runner.ts";
 import { parsePatchData } from "../lib/patch.ts";
 import { VOLUMES, type VolumeId } from "../lib/volumes.ts";
+import { parseEmittersData, type Emitter, type EmittersData } from "../lib/emitters.ts";
 import { MAX_TIME, MODES, parseEffectsData, type Effect, type EffectsData } from "../lib/effects.ts";
 import { MAX_NAME, nameFree, nextName, parsePathsData, type Path, type PathsData, type Selected } from "../lib/paths.ts";
 import { useLevelsSource } from "../lib/use-levels.ts";
 import { ChannelIcon } from "./ChannelIcon";
-import { CurveEditor, type Curve } from "./CurveEditor";
+import { CurveEditor } from "./CurveEditor";
 import { Tab, restoreLayout, rememberLayout } from "./Dock";
 import { Panel } from "./Panel";
 
@@ -44,14 +45,21 @@ type Group = { light: Light | null; channels: { channel: number; function?: Chan
 
 const GroupsContext = createContext<Group[]>([]);
 
-/** What is being dragged by its handle. A path, an effect or an emitter dropped on the garbage can of its window is deleted. A path dropped on an effect's path cell, or a volume (`id` is its place in `VOLUMES`) on its volume cell, is given to that effect. */
+/** What is being dragged by its handle. A path, an effect or an emitter dropped on the garbage can of its window is deleted. A path dropped on an effect's path cell, a volume (`id` is its place in `VOLUMES`) on its volume cell, or an emitter on its emitter cell, is given to that effect. */
 type Drag = {
   kind: "path" | "effect" | "volume" | "emitter";
   id: number;
   x: number;
   y: number;
   bin: boolean;
-  /** The cell of an effect that the pointer is over. */ over: { effect: number; kind: "path" | "volume" } | null;
+  /** The cell of an effect that the pointer is over. */ over: { effect: number; kind: "path" | "volume" | "emitter" } | null;
+};
+
+/** The effect with its emitter taken off. */
+const withoutEmitter = (effect: Effect): Effect => {
+  const without = { ...effect };
+  delete without.emitterId;
+  return without;
 };
 
 const overBin = (x: number, y: number) => document.elementFromPoint(x, y)?.closest("[data-bin]") != null;
@@ -59,7 +67,7 @@ const overBin = (x: number, y: number) => document.elementFromPoint(x, y)?.close
 /** The cell of an effect that takes a path or a volume, at a point, if any. */
 const cellAt = (x: number, y: number): Drag["over"] => {
   const cell = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-drop-effect]");
-  return cell ? { effect: Number(cell.dataset.dropEffect), kind: cell.dataset.dropKind as "path" | "volume" } : null;
+  return cell ? { effect: Number(cell.dataset.dropEffect), kind: cell.dataset.dropKind as "path" | "volume" | "emitter" } : null;
 };
 
 const EffectsContext = createContext<{
@@ -73,8 +81,8 @@ const EffectsContext = createContext<{
   stop: () => void;
   add: () => void;
   change: (id: number, patch: Partial<Effect>) => void;
-  /** Shows the Paths or Volumes tab, to drag from. */
-  show: (tab: "paths" | "volumes") => void;
+  /** Shows the Paths, Volumes or Emitters tab, to drag from. */
+  show: (tab: "paths" | "volumes" | "emitters") => void;
 }>({
   effects: [],
   running: null,
@@ -88,9 +96,6 @@ const EffectsContext = createContext<{
 
 /** Which premade volume is selected, and so shown in the scene. */
 const VolumeContext = createContext<{ selected: VolumeId | null; select: (volume: VolumeId) => void; deselect: () => void }>({ selected: null, select: () => {}, deselect: () => {} });
-
-/** An emitter: how a light reacts when a volume hits it. Its curve is the intensity over its duration: it starts when a volume hits it, holds at its second point while the volume is in contact, and plays on to its end once the volume lets go. Only drawn so far: it is kept here while the page is open and isn't saved or used by anything. */
-type Emitter = { id: number; name: string; duration: number; color: string; curve: Curve };
 
 /** The icons of the three points of a curve: the volume entering, being in the volume, and the end of the duration. */
 const CURVE_ICONS: [LucideIcon, LucideIcon, LucideIcon] = [LogIn, Box, Flag];
@@ -136,10 +141,11 @@ function routeOf(effect: Effect | undefined, paths: Path[]) {
   return route && route.length >= 2 ? route : null;
 }
 
-/** What an effect does, for its sim: its path (the placed points), time, mode, colour, fade and trim. Null if it can't run. */
-function specOf(effect: Effect, paths: Path[]): EffectSpec | null {
+/** What an effect does, for its sim: its path (the placed points), time, mode, emitter and trim. Null if it can't run: it needs an emitter too. */
+function specOf(effect: Effect, paths: Path[], emitters: Emitter[]): EffectSpec | null {
   const points = routeOf(effect, paths);
-  return points && { points, time: effect.time, mode: effect.mode, color: effect.color, fade: effect.fade, trim: effect.trim };
+  const emitter = emitters.find((m) => m.id === effect.emitterId);
+  return points && emitter ? { points, time: effect.time, mode: effect.mode, emitter: { duration: emitter.duration, color: emitter.color, curve: emitter.curve }, trim: effect.trim } : null;
 }
 
 /** The stage in 3D behind the page, to see what the lights do. Read-only: what is on it can't be changed from here, only the points of the selected path. */
@@ -168,7 +174,7 @@ function Stage({ truss, lights, objects, patch }: { truss: Autosave; lights: Aut
 
 /** The stage in 3D, and over its bottom half a panel, named like those of the truss section, with a fader for every channel.
  * It slides in and out of the bottom of the page like a drawer; the bar on its top edge stays in view. */
-export function Programming({ truss, lights, objects, patch, paths: saved, effects: savedEffects }: { truss: Autosave; lights: Autosave; objects: Autosave; patch: Autosave; paths: Autosave; effects: Autosave }) {
+export function Programming({ truss, lights, objects, patch, paths: saved, effects: savedEffects, emitters: savedEmitters }: { truss: Autosave; lights: Autosave; objects: Autosave; patch: Autosave; paths: Autosave; effects: Autosave; emitters: Autosave }) {
   // Only ever drawn in the browser, so it can start as it was left.
   const [open, setOpenNow] = useState(() => {
     try {
@@ -203,7 +209,14 @@ export function Programming({ truss, lights, objects, patch, paths: saved, effec
     savedEffects.change(latestEffects.current);
   };
   const effects = effectsData.effects;
-  const [emitterData, setEmitterData] = useState<{ next: number; emitters: Emitter[] }>({ next: 0, emitters: [] });
+  // The emitters are saved with the universe the same way.
+  const [emitterData, setEmitterData] = useState<EmittersData>(() => parseEmittersData(savedEmitters.data()) ?? { next: 0, emitters: [] });
+  const latestEmitters = useRef(emitterData);
+  const updateEmitters = (change: (now: EmittersData) => EmittersData) => {
+    latestEmitters.current = change(latestEmitters.current);
+    setEmitterData(latestEmitters.current);
+    savedEmitters.change(latestEmitters.current);
+  };
   const running = useSyncExternalStore(effectRunner.subscribe, effectRunner.get, () => null);
   const [selected, setSelected] = useState<Selected | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -224,8 +237,13 @@ export function Programming({ truss, lights, objects, patch, paths: saved, effec
         // A premade volume is never deleted: it is only given to an effect.
         if (over?.kind === "volume") updateEffects((now) => ({ ...now, effects: now.effects.map((f) => (f.id === over.effect ? { ...f, volume: VOLUMES[dragged] } : f)) }));
       } else if (draggedKind === "emitter") {
-        // An emitter only goes to the garbage can.
-        if (overBin(e.clientX, e.clientY)) setEmitterData((now) => ({ ...now, emitters: now.emitters.filter((m) => m.id !== dragged) }));
+        if (overBin(e.clientX, e.clientY)) {
+          updateEmitters((now) => ({ ...now, emitters: now.emitters.filter((m) => m.id !== dragged) }));
+          // The effects that used it have none now; they stay.
+          updateEffects((now) => ({ ...now, effects: now.effects.map((f) => (f.emitterId === dragged ? withoutEmitter(f) : f)) }));
+        } else if (over?.kind === "emitter") {
+          updateEffects((now) => ({ ...now, effects: now.effects.map((f) => (f.id === over.effect ? { ...f, emitterId: dragged } : f)) }));
+        }
       } else if (draggedKind === "effect") {
         // An effect only goes to the garbage can; the path it follows stays.
         if (overBin(e.clientX, e.clientY)) {
@@ -258,21 +276,22 @@ export function Programming({ truss, lights, objects, patch, paths: saved, effec
     () => ({
       emitters: emitterData.emitters,
       add: () =>
-        setEmitterData((now) => ({
+        updateEmitters((now) => ({
           next: now.next + 1,
           emitters: [
             ...now.emitters,
             { id: now.next, name: nextName(now.emitters), duration: 0.5, color: "#ffffff", curve: [{ x: 0, y: 0.5 }, { x: 0.2, y: 1 }, { x: 1, y: 0 }] },
           ],
         })),
-      change: (id: number, patch: Partial<Emitter>) => setEmitterData((now) => ({ ...now, emitters: now.emitters.map((m) => (m.id === id ? { ...m, ...patch } : m)) })),
+      change: (id: number, patch: Partial<Emitter>) => updateEmitters((now) => ({ ...now, emitters: now.emitters.map((m) => (m.id === id ? { ...m, ...patch } : m)) })),
     }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [emitterData],
   );
   const dock = useRef<DockviewApi | null>(null);
   const start = async (id: number, live: boolean) => {
     const effect = latestEffects.current.effects.find((f) => f.id === id);
-    const spec = effect && specOf(effect, latest.current.paths);
+    const spec = effect && specOf(effect, latest.current.paths, latestEmitters.current.emitters);
     if (!effect || !spec) return;
     // The sim is built on the stage as it is saved. It is loaded when first needed, so three.js stays out of the page until then.
     const { buildEffectSim } = await import("@app/editor/effect-sim");
@@ -281,7 +300,7 @@ export function Programming({ truss, lights, objects, patch, paths: saved, effec
   };
   // What runs follows its effect: it starts again from the beginning when its settings, path or volume change, and stops when it can't run any more (its path or volume taken off, or it is gone).
   const current = effects.find((f) => f.id === running?.id);
-  const spec = current && specOf(current, paths);
+  const spec = current && specOf(current, paths, emitterData.emitters);
   const specKey = spec ? JSON.stringify(spec) : null;
   useEffect(() => {
     if (!running) return;
@@ -306,10 +325,10 @@ export function Programming({ truss, lights, objects, patch, paths: saved, effec
       add: () =>
         updateEffects((now) => ({
           next: now.next + 1,
-          effects: [...now.effects, { id: now.next, name: nextName(now.effects), pathId: null, time: 0.5, mode: "once", color: "#ffffff", fade: 0.5, trim: true }],
+          effects: [...now.effects, { id: now.next, name: nextName(now.effects), pathId: null, time: 0.5, mode: "once", trim: true }],
         })),
       change: (id: number, patch: Partial<Effect>) => updateEffects((now) => ({ ...now, effects: now.effects.map((f) => (f.id === id ? { ...f, ...patch } : f)) })),
-      show: (tab: "paths" | "volumes") => dock.current?.getPanel(tab)?.api.setActive(),
+      show: (tab: "paths" | "volumes" | "emitters") => dock.current?.getPanel(tab)?.api.setActive(),
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [effects, running],
@@ -628,11 +647,11 @@ function Emitters() {
         <div className="flex flex-wrap items-start gap-3">
           {emitters.map((m) => (
             <div key={m.id} className={`flex rounded-lg border bg-card ${drag?.kind === "emitter" && drag.id === m.id ? "opacity-40" : ""}`}>
-              {/* The handle the whole emitter is grabbed by, six dots down its left side: it is dragged to the garbage can. */}
+              {/* The handle the whole emitter is grabbed by, six dots down its left side: it is dragged to an effect or the garbage can. */}
               <span
                 role="button"
-                aria-label={t.dragRow}
-                title={t.dragRow}
+                aria-label={t.dragEmitter}
+                title={t.dragEmitter}
                 className="flex w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-l-lg border-r bg-muted/50 text-muted-foreground hover:text-foreground"
                 onPointerDown={(e) => grab(e, "emitter", m.id)}
               >
@@ -665,7 +684,7 @@ function Emitters() {
   );
 }
 
-/** A time in seconds (what an effect takes, or how long it fades off), typed over in place, with an icon beside it. What is typed is only kept while it is a time that can be used; it is marked while it isn't, and the time that is kept comes back when the cell is left. */
+/** A time in seconds (what an effect takes, or how long an emitter lasts), typed over in place, with an icon beside it. What is typed is only kept while it is a time that can be used; it is marked while it isn't, and the time that is kept comes back when the cell is left. */
 function TimeCell({ time, label, icon: Icon, width = "w-14", onChange }: { time: number; label: string; icon: LucideIcon; width?: string; onChange: (time: number) => void }) {
   const [draft, setDraft] = useState<string | null>(null);
   const shown = draft ?? String(time);
@@ -715,13 +734,13 @@ function TimeCell({ time, label, icon: Icon, width = "w-14", onChange }: { time:
 }
 
 /** The cell of an effect that takes a path or a volume dragged from its tab. While one is dragged every cell of its kind shows it can take it, and the one it is over shows it will. Pressing it shows the tab to drag from. */
-function DropCell({ effect, kind, name, onClear, children }: { effect: number; kind: "path" | "volume"; name?: string; onClear: () => void; children?: ReactNode }) {
+function DropCell({ effect, kind, name, onClear, children }: { effect: number; kind: "path" | "volume" | "emitter"; name?: string; onClear: () => void; children?: ReactNode }) {
   const { drag } = useContext(PathsContext);
   const { show } = useContext(EffectsContext);
-  const Icon = kind === "path" ? Route : Box;
-  const label = kind === "path" ? t.path : t.volume;
-  const hint = kind === "path" ? t.dropPath : t.dropVolume;
-  const unlink = kind === "path" ? t.unlinkPath : t.unlinkVolume;
+  const Icon = kind === "path" ? Route : kind === "volume" ? Box : Zap;
+  const label = kind === "path" ? t.path : kind === "volume" ? t.volume : t.emitter;
+  const hint = kind === "path" ? t.dropPath : kind === "volume" ? t.dropVolume : t.dropEmitter;
+  const unlink = kind === "path" ? t.unlinkPath : kind === "volume" ? t.unlinkVolume : t.unlinkEmitter;
   return (
     <td
       data-drop-effect={effect}
@@ -734,7 +753,7 @@ function DropCell({ effect, kind, name, onClear, children }: { effect: number; k
           aria-label={label}
           title={hint}
           className="flex h-8 w-full min-w-32 items-center justify-center font-bold outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
-          onClick={() => show(kind === "path" ? "paths" : "volumes")}
+          onClick={() => show(kind === "path" ? "paths" : kind === "volume" ? "volumes" : "emitters")}
         >
           {name ? (
             <span className="flex items-center gap-1.5">
@@ -771,7 +790,7 @@ function DropCell({ effect, kind, name, onClear, children }: { effect: number; k
 function Effects() {
   const { effects, running, preview, play, stop, add, change } = useContext(EffectsContext);
   const { paths } = useContext(PathsContext);
-  const cell = "border border-border p-0";
+  const { emitters } = useContext(EmittersContext);
   return (
     <div className="relative size-full">
       <Bin kind="effect" />
@@ -783,6 +802,7 @@ function Effects() {
           <tbody>
             {effects.map((e) => {
               const path = paths.find((p) => p.id === e.pathId);
+              const emitter = emitters.find((m) => m.id === e.emitterId);
               return (
                 <tr key={e.id}>
                   <HandleCell kind="effect" id={e.id} />
@@ -820,21 +840,8 @@ function Effects() {
                     </button>
                   </DropCell>
                   <DropCell effect={e.id} kind="volume" name={e.volume && t.volumeNames[e.volume]} onClear={() => change(e.id, { volume: undefined })} />
-                  <td className={cell}>
-                    <TimeCell time={e.fade} label={t.fade} icon={Hourglass} onChange={(fade) => change(e.id, { fade })} />
-                  </td>
-                  <td className={cell}>
-                    {/* What an emitter shows when the volume hits it. */}
-                    <input
-                      type="color"
-                      aria-label={t.color}
-                      title={t.color}
-                      className="block h-8 w-10 cursor-pointer border-0 bg-transparent p-1"
-                      value={e.color}
-                      onChange={(ev) => change(e.id, { color: ev.target.value })}
-                    />
-                  </td>
-                  <td className={cell}>
+                  <DropCell effect={e.id} kind="emitter" name={emitter?.name} onClear={() => change(e.id, { emitterId: undefined })} />
+                  <td className="border border-border p-0">
                     {/* Preview shows the effect in the scene only, play drives the lights. Neither stops by itself while it goes on: stop does, and flashes while there is something to stop. */}
                     <div className="flex">
                       <button
