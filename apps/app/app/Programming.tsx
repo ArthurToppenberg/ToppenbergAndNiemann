@@ -3,7 +3,7 @@
 import { createContext, memo, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
 import { DockviewReact, themeDark, type DockviewApi } from "dockview-react";
 import "dockview-react/dist/styles/dockview.css";
-import { ArrowLeftRight, ArrowRightToLine, ChevronDown, ChevronUp, Box, GripVertical, Eye, Hourglass, Import, Link2, Play, Plus, Repeat, Route, Scissors, Square, Timer, Trash2 } from "lucide-react";
+import { ArrowLeftRight, ArrowRightToLine, ChevronDown, ChevronUp, Box, Flag, GripVertical, Eye, Hourglass, Import, Link2, LogIn, Play, Plus, Repeat, Route, Scissors, Square, Timer, Trash2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ChannelFunction } from "@app/fixtures";
 import { nodeColor } from "@app/editor/node-colors";
@@ -26,6 +26,7 @@ import { MAX_TIME, MODES, parseEffectsData, type Effect, type EffectsData } from
 import { MAX_NAME, nameFree, nextName, parsePathsData, type Path, type PathsData, type Selected } from "../lib/paths.ts";
 import { useLevelsSource } from "../lib/use-levels.ts";
 import { ChannelIcon } from "./ChannelIcon";
+import { CurveEditor, type Curve } from "./CurveEditor";
 import { Tab, restoreLayout, rememberLayout } from "./Dock";
 import { Panel } from "./Panel";
 
@@ -43,9 +44,9 @@ type Group = { light: Light | null; channels: { channel: number; function?: Chan
 
 const GroupsContext = createContext<Group[]>([]);
 
-/** What is being dragged by its handle. A path or an effect dropped on the garbage can of its window is deleted. A path dropped on an effect's path cell, or a volume (`id` is its place in `VOLUMES`) on its volume cell, is given to that effect. */
+/** What is being dragged by its handle. A path, an effect or an emitter dropped on the garbage can of its window is deleted. A path dropped on an effect's path cell, or a volume (`id` is its place in `VOLUMES`) on its volume cell, is given to that effect. */
 type Drag = {
-  kind: "path" | "effect" | "volume";
+  kind: "path" | "effect" | "volume" | "emitter";
   id: number;
   x: number;
   y: number;
@@ -94,6 +95,15 @@ const EffectsContext = createContext<{
 
 /** Which premade volume is selected, and so shown in the scene. */
 const VolumeContext = createContext<{ selected: VolumeId | null; select: (volume: VolumeId) => void; deselect: () => void }>({ selected: null, select: () => {}, deselect: () => {} });
+
+/** An emitter: how a light reacts when a volume hits it. Its curve is the intensity over its duration: it starts when a volume hits it, holds at its second point while the volume is in contact, and plays on to its end once the volume lets go. Only drawn so far: it is kept here while the page is open and isn't saved or used by anything. */
+type Emitter = { id: number; name: string; duration: number; color: string; curve: Curve };
+
+/** The icons of the three points of a curve: the volume entering, being in the volume, and the end of the duration. */
+const CURVE_ICONS: [LucideIcon, LucideIcon, LucideIcon] = [LogIn, Box, Flag];
+
+/** The emitters made so far. Kept here, not in the tab, which is gone while another tab shows. */
+const EmittersContext = createContext<{ emitters: Emitter[]; add: () => void; change: (id: number, patch: Partial<Emitter>) => void }>({ emitters: [], add: () => {}, change: () => {} });
 
 /** The paths made so far and which one is selected. Kept here, not in the tab, which is gone while another tab shows. */
 const PathsContext = createContext<{
@@ -200,6 +210,7 @@ export function Programming({ truss, lights, objects, patch, paths: saved, effec
     savedEffects.change(latestEffects.current);
   };
   const effects = effectsData.effects;
+  const [emitterData, setEmitterData] = useState<{ next: number; emitters: Emitter[] }>({ next: 0, emitters: [] });
   const [picked, setPicked] = useState<number | null>(null);
   const running = useSyncExternalStore(effectRunner.subscribe, effectRunner.get, () => null);
   const [selected, setSelected] = useState<Selected | null>(null);
@@ -220,6 +231,9 @@ export function Programming({ truss, lights, objects, patch, paths: saved, effec
       if (draggedKind === "volume") {
         // A premade volume is never deleted: it is only given to an effect.
         if (over?.kind === "volume") updateEffects((now) => ({ ...now, effects: now.effects.map((f) => (f.id === over.effect ? { ...f, volume: VOLUMES[dragged] } : f)) }));
+      } else if (draggedKind === "emitter") {
+        // An emitter only goes to the garbage can.
+        if (overBin(e.clientX, e.clientY)) setEmitterData((now) => ({ ...now, emitters: now.emitters.filter((m) => m.id !== dragged) }));
       } else if (draggedKind === "effect") {
         // An effect only goes to the garbage can; the path it follows stays.
         if (overBin(e.clientX, e.clientY)) {
@@ -248,6 +262,21 @@ export function Programming({ truss, lights, objects, patch, paths: saved, effec
   }, [dragged, draggedKind]);
   const [volume, setVolume] = useState<VolumeId | null>(null);
   const volumeApi = useMemo(() => ({ selected: volume, select: (v: VolumeId) => setVolume((now) => (now === v ? null : v)), deselect: () => setVolume(null) }), [volume]);
+  const emittersApi = useMemo(
+    () => ({
+      emitters: emitterData.emitters,
+      add: () =>
+        setEmitterData((now) => ({
+          next: now.next + 1,
+          emitters: [
+            ...now.emitters,
+            { id: now.next, name: nextName(now.emitters), duration: 0.5, color: "#ffffff", curve: [{ x: 0, y: 0.5 }, { x: 0.2, y: 1 }, { x: 1, y: 0 }] },
+          ],
+        })),
+      change: (id: number, patch: Partial<Emitter>) => setEmitterData((now) => ({ ...now, emitters: now.emitters.map((m) => (m.id === id ? { ...m, ...patch } : m)) })),
+    }),
+    [emitterData],
+  );
   const dock = useRef<DockviewApi | null>(null);
   const start = async (id: number, live: boolean) => {
     const effect = latestEffects.current.effects.find((f) => f.id === id);
@@ -352,22 +381,25 @@ export function Programming({ truss, lights, objects, patch, paths: saved, effec
               {/* Isolated, so dockview's own stacking stays under dialogs and menus. */}
               <section className="isolate min-h-0 flex-1 overflow-hidden">
                 <GroupsContext.Provider value={groups}>
-                  <DockviewReact
-                    theme={themeDark}
-                    disableDnd
-                    components={components}
-                    defaultTabComponent={Tab}
-                    onReady={({ api }) => {
-                      dock.current = api;
-                      restoreLayout(api, LAYOUT, ["faders", "paths", "volumes", "effects"], (api) => {
-                        api.addPanel({ id: "faders", component: "faders", title: t.title });
-                        api.addPanel({ id: "paths", component: "paths", title: t.paths, position: { referencePanel: "faders", direction: "within" }, inactive: true });
-                        api.addPanel({ id: "volumes", component: "volumes", title: t.volumes, position: { referencePanel: "faders", direction: "within" }, inactive: true });
-                        api.addPanel({ id: "effects", component: "effects", title: t.effects, position: { referencePanel: "faders", direction: "right" } });
-                      });
-                      rememberLayout(api, LAYOUT);
-                    }}
-                  />
+                  <EmittersContext.Provider value={emittersApi}>
+                    <DockviewReact
+                      theme={themeDark}
+                      disableDnd
+                      components={components}
+                      defaultTabComponent={Tab}
+                      onReady={({ api }) => {
+                        dock.current = api;
+                        restoreLayout(api, LAYOUT, ["faders", "paths", "volumes", "emitters", "effects"], (api) => {
+                          api.addPanel({ id: "faders", component: "faders", title: t.title });
+                          api.addPanel({ id: "paths", component: "paths", title: t.paths, position: { referencePanel: "faders", direction: "within" }, inactive: true });
+                          api.addPanel({ id: "volumes", component: "volumes", title: t.volumes, position: { referencePanel: "faders", direction: "within" }, inactive: true });
+                          api.addPanel({ id: "emitters", component: "emitters", title: t.emitters, position: { referencePanel: "faders", direction: "within" }, inactive: true });
+                          api.addPanel({ id: "effects", component: "effects", title: t.effects, position: { referencePanel: "faders", direction: "right" } });
+                        });
+                        rememberLayout(api, LAYOUT);
+                      }}
+                    />
+                  </EmittersContext.Provider>
                 </GroupsContext.Provider>
               </section>
             </div>
@@ -378,7 +410,7 @@ export function Programming({ truss, lights, objects, patch, paths: saved, effec
               className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 rounded-lg border bg-card px-3 py-2 text-sm font-bold shadow-lg"
               style={{ left: drag.x, top: drag.y }}
             >
-              {drag.kind === "volume" ? t.volumeNames[VOLUMES[drag.id]] : (drag.kind === "path" ? paths : effects).find((p) => p.id === drag.id)?.name}
+              {drag.kind === "volume" ? t.volumeNames[VOLUMES[drag.id]] : (drag.kind === "path" ? paths : drag.kind === "emitter" ? emitterData.emitters : effects).find((p) => p.id === drag.id)?.name}
             </div>
           )}
         </VolumeContext.Provider>
@@ -421,13 +453,13 @@ function Faders() {
 }
 
 /** The name of a path, typed over in place. What is typed is only kept while it is a name no other path has; it is marked while it isn't, and the name that is kept comes back when the cell is left. */
-function NameCell({ name, taken, onRename }: { name: string; taken: (name: string) => boolean; onRename: (name: string) => void }) {
+function NameCell({ name, taken, onRename, label = t.pathName }: { name: string; taken: (name: string) => boolean; onRename: (name: string) => void; label?: string }) {
   const [draft, setDraft] = useState<string | null>(null);
   const shown = draft ?? name;
   return (
     <Input
       className="h-8 w-28 rounded-none border-0 bg-transparent text-center font-bold shadow-none dark:bg-transparent"
-      aria-label={t.pathName}
+      aria-label={label}
       aria-invalid={shown.trim() === "" || taken(shown)}
       maxLength={MAX_NAME}
       value={shown}
@@ -589,6 +621,57 @@ function Volumes() {
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+/** A tab next to Volumes: the emitters made so far, a card each with its name, duration, colour and curve. */
+function Emitters() {
+  const { emitters, add, change } = useContext(EmittersContext);
+  const { drag, grab } = useContext(PathsContext);
+  return (
+    <div className="relative size-full">
+      <Bin kind="emitter" />
+      <div className="flex size-full flex-col gap-2 overflow-auto p-2">
+        <Button variant="ghost" size="icon-sm" className="self-start" aria-label={t.addEmitter} title={t.addEmitter} onClick={add}>
+          <Plus aria-hidden />
+        </Button>
+        <div className="flex flex-wrap items-start gap-3">
+          {emitters.map((m) => (
+            <div key={m.id} className={`flex rounded-lg border bg-card ${drag?.kind === "emitter" && drag.id === m.id ? "opacity-40" : ""}`}>
+              {/* The handle the whole emitter is grabbed by, six dots down its left side: it is dragged to the garbage can. */}
+              <span
+                role="button"
+                aria-label={t.dragRow}
+                title={t.dragRow}
+                className="flex w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-l-lg border-r bg-muted/50 text-muted-foreground hover:text-foreground"
+                onPointerDown={(e) => grab(e, "emitter", m.id)}
+              >
+                <GripVertical aria-hidden className="size-4" />
+              </span>
+              <div className="flex flex-col gap-2 p-2">
+                <div className="flex items-center gap-2">
+                  <div className="rounded-md border border-border">
+                    <NameCell label={t.emitterName} name={m.name} taken={(name) => !nameFree(emitters, name, m.id)} onRename={(name) => nameFree(emitters, name, m.id) && change(m.id, { name: name.trim() })} />
+                  </div>
+                  <div className="rounded-md border border-border">
+                    <TimeCell time={m.duration} label={t.duration} icon={Timer} onChange={(duration) => change(m.id, { duration })} />
+                  </div>
+                  <input
+                    type="color"
+                    aria-label={t.color}
+                    title={t.color}
+                    className="block h-8 w-10 cursor-pointer rounded-md border border-border bg-transparent p-1"
+                    value={m.color}
+                    onChange={(ev) => change(m.id, { color: ev.target.value })}
+                  />
+                </div>
+                <CurveEditor value={m.curve} title={t.intensity} duration={m.duration} color={m.color} label={t.curve} icons={CURVE_ICONS} tips={t.curvePoints} onChange={(curve) => change(m.id, { curve })} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
@@ -817,7 +900,7 @@ function Effects() {
   );
 }
 
-const components = { faders: Faders, paths: Paths, volumes: Volumes, effects: Effects };
+const components = { faders: Faders, paths: Paths, volumes: Volumes, emitters: Emitters, effects: Effects };
 
 const Fader = memo(function Fader({ channel, function: fn }: { channel: number; function?: ChannelFunction }) {
   // A slider that is off shows what is sent, so it moves with an effect that is running; one that is on shows where it is set.
